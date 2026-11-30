@@ -9,7 +9,7 @@ This is a release candidate, not published. The npm baseline remains 0.9.5.
 - Pins the runtime kernel to `triviumdb@0.9.4`.
 - `ctx_find` labels graph-only candidates and preserves a current-revision pointer for superseded records where the response budget permits. It drops optional annotations before dropping records.
 - `ctx_read` preserves the original text of superseded decisions and supplies a separate current-revision pointer. This does not rewrite or rerank memories, add a tool or alter default switches.
-- Pelorus ANN is not a runtime feature of this package. See the [independent English/Chinese gate](reviews/PELORUS-RELEASE-GATE-2026-11-30.md).
+- Adds the [opt-in Pelorus ANN CLI](pelorus-experiment.en.md) for a synthetic demo or user-supplied vectors. It compares ANN, exact hyperbolic search and cosine in a temporary index; it does not open the workspace or change normal search.
 
 ## Existing libraries: prepare and roll back
 

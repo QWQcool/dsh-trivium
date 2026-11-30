@@ -19,6 +19,7 @@
     "scripts/prefs-export.mjs",
     "scripts/query-snapshot.mjs",
     "scripts/upgrade-kernel.mjs",
+    "scripts/pelorus-experiment.mjs",
     "cordis.patch.yml",
     "README.md",
     "README.zh-CN.md",
@@ -29,7 +30,8 @@
     "dsh-trivium-clear-until": "scripts/clear-expired-until.mjs",
     "dsh-trivium-prefs": "scripts/prefs-export.mjs",
     "dsh-trivium-query": "scripts/query-snapshot.mjs",
-    "dsh-trivium-upgrade": "scripts/upgrade-kernel.mjs"
+    "dsh-trivium-upgrade": "scripts/upgrade-kernel.mjs",
+    "dsh-trivium-pelorus": "scripts/pelorus-experiment.mjs"
   },
   "dsh": {
     "bundle": {

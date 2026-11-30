@@ -446,6 +446,7 @@ See [Unreleased changes and rollback steps](docs/UNRELEASED.md) for development 
 - GitHub: https://github.com/QWQcool/dsh-trivium
 - Published package: `0.9.5` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.5) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.5)
 - Local release candidate: `0.9.6` (not published). [Candidate notes](docs/release-0.9.6.en.md)
+- **Pelorus ANN (optional experiment):** `npx --yes --package=dsh-trivium@0.9.6 dsh-trivium-pelorus --enable-experimental --demo` after 0.9.6 is available. Opt in per command; no changes to DSH search or workspace data. [Usage](docs/pelorus-experiment.en.md)
 - Tested for 0.9.5: official DSH `0.2.2-rc.5` on Windows, with an isolated Web profile and synthetic workspaces. [Verification scope](docs/release-0.9.5.en.md#verification-scope)
 - License: MIT (depends on [TriviumDB](https://github.com/YoKONCy/TriviumDB), Apache-2.0)
 

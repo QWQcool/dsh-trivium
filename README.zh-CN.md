@@ -451,6 +451,7 @@ npx --package=dsh-trivium dsh-trivium-prefs --help
 - GitHub: https://github.com/QWQcool/dsh-trivium
 - 已发布包：`0.9.5` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.5) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.5)
 - 本地发布候选：`0.9.6`（尚未发布）。[候选说明](docs/release-0.9.6.md)
+- **双曲 ANN（默认关闭的实验）**：0.9.6 上线后可运行 `npx --yes --package=dsh-trivium@0.9.6 dsh-trivium-pelorus --enable-experimental --demo`。仅单次开启，不接管检索，也不打开工作区记忆库。[使用说明](docs/pelorus-experiment.md)
 - 0.9.5 在 Windows 上用官方 DSH `0.2.2-rc.5` 的隔离 Web profile 与合成工作区验收。[验证范围](docs/release-0.9.5.md#验证边界)
 - License: MIT（依赖 [TriviumDB](https://github.com/YoKONCy/TriviumDB) 为 Apache-2.0）
 
