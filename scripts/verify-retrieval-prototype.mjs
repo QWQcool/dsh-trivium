@@ -40,7 +40,7 @@ export async function seed({ store, revisions }, cwd, { long = false } = {}) {
   add(ids.partial, 'experience', '校对笔记', '校对说明。'.repeat(100));
   const expected = Object.values(ids);
   for (let i = 0; long && i < 14; i++) {
-    add(310 + i, 'experience', '打包测试 ' + i, ('记录' + i + '，校对资料并保留原样。').repeat(10));
+    add(310 + i, 'experience', '打包测试 ' + i, ('记录' + i + '，校对资料并保留原样。').repeat(11));
     expected.push(310 + i);
   }
   for (const id of expected.filter(id => id !== ids.entity)) db.link(id, ids.entity, 'about', 1);
@@ -135,7 +135,9 @@ async function main() {
   assert.ok(!missing.observations.some(c => c.id === ids.partial), 'a clipped graph preview is not a read');
   const budget = row(b, 'budget');
   assert.match(budget.raw, /omitted/);
-  assert.ok(budget.estimate > 1000);
+  assert.ok(budget.estimate > 1150);
+  const graphRows = budget.raw.split('\n\n').flatMap(block => displayedIds(block).filter(id=>id>=310).map(() => block));
+  assert.ok(graphRows.some(block=>budget.candidates.some(c=>c.id===displayedIds(block)[0] && c.graph) && !/^retrieval=graph_candidate$/m.test(block)), 'when annotations would displace rows, skip them');
   assert.match(row(b, 'current').raw, /只能到店自取/);
   const summary = { node: process.version, kernel: a.kernel, pairedCases: cases.length,
     checks: 'same ordered candidates and shown IDs; identical read observations; original text and current ID kept separate; output budget',
