@@ -7,3 +7,7 @@
 ## 内核升级候选：TriviumDB 0.9.4
 
 未发布。已有格式 15 工作区须先停宿主、备份完整 `.dsh`、用候选工具检查，并按 `prepareRequired` 完成首次可写准备。回滚不会合并升级后的新写入。参见 [中文发布说明](release-tdb-0.9.4-candidate.md) · [English release notes](release-tdb-0.9.4-candidate.en.md)。
+
+## 0.9.6 本地发布候选（尚未发布）
+
+[中文](release-0.9.6.md) · [English](release-0.9.6.en.md)。升级内核至 TriviumDB 0.9.4，为图邻接候选补充来源标记，并在直接读取历史决策时给出当前版本指针。双曲 ANN 仍为离线研究，不作为插件检索路径交付。

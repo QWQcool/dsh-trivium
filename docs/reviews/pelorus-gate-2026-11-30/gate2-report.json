@@ -1,0 +1,2520 @@
+{
+  "engine": "0.9.4",
+  "node": "v24.15.0",
+  "method": "Frozen independent synthetic docs; fixed Top5 and 300 estimated tokens; not final answer generation.",
+  "en": {
+    "answers": 10,
+    "noAnswer": 3,
+    "unknownQueryTokens": 0,
+    "totalQueryTokens": 140,
+    "orderedSame": 13,
+    "rows": 14,
+    "scores": {
+      "baseCosine": {
+        "mrr": 0.9333333333333333,
+        "full": 10,
+        "nonemptyNoAnswer": 3
+      },
+      "hitCosine": {
+        "mrr": 0.8833333333333334,
+        "full": 10,
+        "nonemptyNoAnswer": 3
+      },
+      "hitEuclidean": {
+        "mrr": 0.8833333333333334,
+        "full": 10,
+        "nonemptyNoAnswer": 3
+      },
+      "pelorusExact": {
+        "mrr": 0.8833333333333334,
+        "full": 10,
+        "nonemptyNoAnswer": 3
+      },
+      "pelorusAnn": {
+        "mrr": 0.8833333333333334,
+        "full": 10,
+        "nonemptyNoAnswer": 3
+      }
+    },
+    "lifecycle": "invalid reject, insert, delete, filtered read-only reopen asserted",
+    "data": [
+      {
+        "query": "When can we move beyond a canary?",
+        "gold": [
+          "rollout"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "rollout",
+              "retire",
+              "quota",
+              "stop",
+              "offline"
+            ],
+            "pack": [
+              "rollout",
+              "retire",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "rollout",
+              "stop",
+              "offline",
+              "retire",
+              "replay"
+            ],
+            "pack": [
+              "rollout",
+              "stop",
+              "offline"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "rollout",
+              "stop",
+              "offline",
+              "quota",
+              "retire"
+            ],
+            "pack": [
+              "rollout",
+              "stop",
+              "offline"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "rollout",
+              "stop",
+              "quota",
+              "offline",
+              "replay"
+            ],
+            "pack": [
+              "rollout",
+              "stop",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "rollout",
+              "stop",
+              "quota",
+              "offline",
+              "replay"
+            ],
+            "pack": [
+              "rollout",
+              "stop",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "What triggers a pause while widening availability?",
+        "gold": [
+          "stop"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "stop",
+              "rollout",
+              "recover",
+              "replay",
+              "offline"
+            ],
+            "pack": [
+              "stop",
+              "rollout",
+              "recover"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "stop",
+              "rollout",
+              "offline",
+              "recover",
+              "replay"
+            ],
+            "pack": [
+              "stop",
+              "rollout",
+              "offline"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "stop",
+              "rollout",
+              "offline",
+              "recover",
+              "replay"
+            ],
+            "pack": [
+              "stop",
+              "rollout",
+              "offline"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "stop",
+              "rollout",
+              "offline",
+              "quota",
+              "recover"
+            ],
+            "pack": [
+              "stop",
+              "rollout",
+              "offline"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "stop",
+              "rollout",
+              "offline",
+              "quota",
+              "recover"
+            ],
+            "pack": [
+              "stop",
+              "rollout",
+              "offline"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "What goes back in service and what must remain suspended during rollback?",
+        "gold": [
+          "recover"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "recover",
+              "replay",
+              "retire",
+              "cache",
+              "offline"
+            ],
+            "pack": [
+              "recover",
+              "replay",
+              "retire"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "recover",
+              "offline",
+              "receipt",
+              "quota",
+              "stop"
+            ],
+            "pack": [
+              "recover",
+              "offline",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "recover",
+              "offline",
+              "receipt",
+              "quota",
+              "rollout"
+            ],
+            "pack": [
+              "recover",
+              "offline",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "recover",
+              "receipt",
+              "offline",
+              "quota",
+              "rollout"
+            ],
+            "pack": [
+              "recover",
+              "receipt",
+              "offline"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "recover",
+              "receipt",
+              "offline",
+              "quota",
+              "rollout"
+            ],
+            "pack": [
+              "recover",
+              "receipt",
+              "offline"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "Which images can this deploy runner accept?",
+        "gold": [
+          "signed"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "signed",
+              "recover",
+              "quota",
+              "rollout",
+              "receipt"
+            ],
+            "pack": [
+              "signed",
+              "recover",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "signed",
+              "quota",
+              "recover",
+              "overlap",
+              "retire"
+            ],
+            "pack": [
+              "signed",
+              "quota",
+              "recover"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "signed",
+              "quota",
+              "recover",
+              "overlap",
+              "retire"
+            ],
+            "pack": [
+              "signed",
+              "quota",
+              "recover"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "signed",
+              "quota",
+              "recover",
+              "overlap",
+              "receipt"
+            ],
+            "pack": [
+              "signed",
+              "quota",
+              "recover"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "signed",
+              "quota",
+              "recover",
+              "overlap",
+              "receipt"
+            ],
+            "pack": [
+              "signed",
+              "quota",
+              "recover"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "For how long are public verifier keys held locally?",
+        "gold": [
+          "cache"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "cache",
+              "overlap",
+              "retire",
+              "rotate",
+              "recover"
+            ],
+            "pack": [
+              "cache",
+              "overlap",
+              "retire",
+              "rotate"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "cache",
+              "overlap",
+              "retire",
+              "rotate",
+              "recover"
+            ],
+            "pack": [
+              "cache",
+              "overlap",
+              "retire",
+              "rotate"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "cache",
+              "overlap",
+              "retire",
+              "recover",
+              "rotate"
+            ],
+            "pack": [
+              "cache",
+              "overlap",
+              "retire",
+              "recover"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "cache",
+              "overlap",
+              "retire",
+              "quota",
+              "recover"
+            ],
+            "pack": [
+              "cache",
+              "overlap",
+              "retire",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "cache",
+              "overlap",
+              "retire",
+              "quota",
+              "recover"
+            ],
+            "pack": [
+              "cache",
+              "overlap",
+              "retire",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "How do we introduce, overlap and finally remove signing keys?",
+        "gold": [
+          "rotate",
+          "overlap",
+          "retire"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "overlap",
+              "rotate",
+              "retire",
+              "cache",
+              "recover"
+            ],
+            "pack": [
+              "overlap",
+              "rotate",
+              "retire",
+              "cache"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "retire",
+              "rotate",
+              "overlap",
+              "cache",
+              "receipt"
+            ],
+            "pack": [
+              "retire",
+              "rotate",
+              "overlap",
+              "cache"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "retire",
+              "rotate",
+              "overlap",
+              "cache",
+              "receipt"
+            ],
+            "pack": [
+              "retire",
+              "rotate",
+              "overlap",
+              "cache"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "rotate",
+              "retire",
+              "overlap",
+              "receipt",
+              "cache"
+            ],
+            "pack": [
+              "rotate",
+              "retire",
+              "overlap",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "rotate",
+              "retire",
+              "overlap",
+              "receipt",
+              "cache"
+            ],
+            "pack": [
+              "rotate",
+              "retire",
+              "overlap",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "Where do airplane-mode requests wait?",
+        "gold": [
+          "offline"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "offline",
+              "cache",
+              "replay",
+              "stop",
+              "quota"
+            ],
+            "pack": [
+              "offline",
+              "cache",
+              "replay",
+              "stop"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "offline",
+              "replay",
+              "stop",
+              "receipt",
+              "quota"
+            ],
+            "pack": [
+              "offline",
+              "replay",
+              "stop",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "offline",
+              "replay",
+              "stop",
+              "receipt",
+              "quota"
+            ],
+            "pack": [
+              "offline",
+              "replay",
+              "stop",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "offline",
+              "replay",
+              "quota",
+              "receipt",
+              "stop"
+            ],
+            "pack": [
+              "offline",
+              "replay",
+              "quota",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "offline",
+              "replay",
+              "quota",
+              "receipt",
+              "stop"
+            ],
+            "pack": [
+              "offline",
+              "replay",
+              "quota",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "What happens when a forty-first upload is queued?",
+        "gold": [
+          "quota"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "quota",
+              "receipt",
+              "replay",
+              "offline",
+              "rollout"
+            ],
+            "pack": [
+              "quota",
+              "receipt",
+              "replay",
+              "offline"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "quota",
+              "recover",
+              "receipt",
+              "rollout",
+              "stop"
+            ],
+            "pack": [
+              "quota",
+              "recover",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "quota",
+              "rollout",
+              "receipt",
+              "recover",
+              "stop"
+            ],
+            "pack": [
+              "quota",
+              "rollout",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "quota",
+              "rollout",
+              "receipt",
+              "recover",
+              "stop"
+            ],
+            "pack": [
+              "quota",
+              "rollout",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "quota",
+              "rollout",
+              "receipt",
+              "recover",
+              "stop"
+            ],
+            "pack": [
+              "quota",
+              "rollout",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "Which credential prevents duplicate processing after reconnect?",
+        "gold": [
+          "replay"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "replay",
+              "cache",
+              "overlap",
+              "recover",
+              "rotate"
+            ],
+            "pack": [
+              "replay",
+              "cache",
+              "overlap",
+              "recover"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "receipt",
+              "replay",
+              "recover",
+              "offline",
+              "cache"
+            ],
+            "pack": [
+              "receipt",
+              "replay",
+              "recover",
+              "cache"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "hitEuclidean": {
+            "ids": [
+              "receipt",
+              "replay",
+              "recover",
+              "offline",
+              "cache"
+            ],
+            "pack": [
+              "receipt",
+              "replay",
+              "recover",
+              "cache"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "pelorusExact": {
+            "ids": [
+              "receipt",
+              "replay",
+              "recover",
+              "offline",
+              "quota"
+            ],
+            "pack": [
+              "receipt",
+              "replay",
+              "recover"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "pelorusAnn": {
+            "ids": [
+              "receipt",
+              "replay",
+              "recover",
+              "offline",
+              "quota"
+            ],
+            "pack": [
+              "receipt",
+              "replay",
+              "recover"
+            ],
+            "full": true,
+            "rr": 0.5
+          }
+        }
+      },
+      {
+        "query": "What proof do we need before deleting a buffered upload?",
+        "gold": [
+          "receipt"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "quota",
+              "recover",
+              "receipt",
+              "cache",
+              "retire"
+            ],
+            "pack": [
+              "quota",
+              "recover",
+              "receipt",
+              "cache"
+            ],
+            "full": true,
+            "rr": 0.3333333333333333
+          },
+          "hitCosine": {
+            "ids": [
+              "recover",
+              "quota",
+              "receipt",
+              "signed",
+              "cache"
+            ],
+            "pack": [
+              "recover",
+              "quota",
+              "receipt",
+              "cache"
+            ],
+            "full": true,
+            "rr": 0.3333333333333333
+          },
+          "hitEuclidean": {
+            "ids": [
+              "recover",
+              "quota",
+              "receipt",
+              "signed",
+              "cache"
+            ],
+            "pack": [
+              "recover",
+              "quota",
+              "receipt",
+              "cache"
+            ],
+            "full": true,
+            "rr": 0.3333333333333333
+          },
+          "pelorusExact": {
+            "ids": [
+              "recover",
+              "quota",
+              "receipt",
+              "signed",
+              "rollout"
+            ],
+            "pack": [
+              "recover",
+              "quota",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 0.3333333333333333
+          },
+          "pelorusAnn": {
+            "ids": [
+              "recover",
+              "quota",
+              "receipt",
+              "signed",
+              "rollout"
+            ],
+            "pack": [
+              "recover",
+              "quota",
+              "receipt"
+            ],
+            "full": true,
+            "rr": 0.3333333333333333
+          }
+        }
+      },
+      {
+        "query": "What is the CDN cost per region?",
+        "gold": [],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "replay",
+              "offline",
+              "receipt",
+              "cache",
+              "signed"
+            ],
+            "pack": [
+              "replay",
+              "offline",
+              "receipt",
+              "cache"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitCosine": {
+            "ids": [
+              "quota",
+              "offline",
+              "replay",
+              "cache",
+              "stop"
+            ],
+            "pack": [
+              "quota",
+              "offline",
+              "replay",
+              "cache"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitEuclidean": {
+            "ids": [
+              "quota",
+              "offline",
+              "replay",
+              "receipt",
+              "stop"
+            ],
+            "pack": [
+              "quota",
+              "offline",
+              "replay",
+              "receipt"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusExact": {
+            "ids": [
+              "quota",
+              "offline",
+              "receipt",
+              "rollout",
+              "replay"
+            ],
+            "pack": [
+              "quota",
+              "offline",
+              "receipt",
+              "replay"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusAnn": {
+            "ids": [
+              "quota",
+              "offline",
+              "receipt",
+              "rollout",
+              "replay"
+            ],
+            "pack": [
+              "quota",
+              "offline",
+              "receipt",
+              "replay"
+            ],
+            "full": false,
+            "rr": 0
+          }
+        }
+      },
+      {
+        "query": "Who approves refunds for field purchases?",
+        "gold": [],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "receipt",
+              "stop",
+              "replay",
+              "quota",
+              "recover"
+            ],
+            "pack": [
+              "receipt",
+              "stop",
+              "replay",
+              "quota"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitCosine": {
+            "ids": [
+              "recover",
+              "receipt",
+              "quota",
+              "replay",
+              "offline"
+            ],
+            "pack": [
+              "recover",
+              "receipt",
+              "quota"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitEuclidean": {
+            "ids": [
+              "recover",
+              "receipt",
+              "quota",
+              "replay",
+              "offline"
+            ],
+            "pack": [
+              "recover",
+              "receipt",
+              "quota"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusExact": {
+            "ids": [
+              "receipt",
+              "recover",
+              "quota",
+              "offline",
+              "replay"
+            ],
+            "pack": [
+              "receipt",
+              "recover",
+              "quota"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusAnn": {
+            "ids": [
+              "receipt",
+              "recover",
+              "quota",
+              "offline",
+              "replay"
+            ],
+            "pack": [
+              "receipt",
+              "recover",
+              "quota"
+            ],
+            "full": false,
+            "rr": 0
+          }
+        }
+      },
+      {
+        "query": "Which firmware version is supported by the badge reader?",
+        "gold": [],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "cache",
+              "signed",
+              "replay",
+              "quota",
+              "overlap"
+            ],
+            "pack": [
+              "cache",
+              "signed",
+              "replay",
+              "overlap"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitCosine": {
+            "ids": [
+              "signed",
+              "retire",
+              "cache",
+              "overlap",
+              "rotate"
+            ],
+            "pack": [
+              "signed",
+              "retire",
+              "cache"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitEuclidean": {
+            "ids": [
+              "signed",
+              "retire",
+              "cache",
+              "overlap",
+              "rotate"
+            ],
+            "pack": [
+              "signed",
+              "retire",
+              "cache"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusExact": {
+            "ids": [
+              "signed",
+              "retire",
+              "cache",
+              "rotate",
+              "overlap"
+            ],
+            "pack": [
+              "signed",
+              "retire",
+              "cache"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusAnn": {
+            "ids": [
+              "signed",
+              "retire",
+              "cache",
+              "rotate",
+              "overlap"
+            ],
+            "pack": [
+              "signed",
+              "retire",
+              "cache"
+            ],
+            "full": false,
+            "rr": 0
+          }
+        }
+      }
+    ]
+  },
+  "zh": {
+    "answers": 10,
+    "noAnswer": 3,
+    "unknownQueryTokens": 179,
+    "totalQueryTokens": 233,
+    "orderedSame": 13,
+    "rows": 14,
+    "scores": {
+      "baseCosine": {
+        "mrr": 0.6333333333333334,
+        "full": 9,
+        "nonemptyNoAnswer": 3
+      },
+      "hitCosine": {
+        "mrr": 0.625,
+        "full": 8,
+        "nonemptyNoAnswer": 3
+      },
+      "hitEuclidean": {
+        "mrr": 0.6333333333333333,
+        "full": 7,
+        "nonemptyNoAnswer": 3
+      },
+      "pelorusExact": {
+        "mrr": 0.5833333333333333,
+        "full": 8,
+        "nonemptyNoAnswer": 3
+      },
+      "pelorusAnn": {
+        "mrr": 0.5833333333333333,
+        "full": 8,
+        "nonemptyNoAnswer": 3
+      }
+    },
+    "lifecycle": "invalid reject, insert, delete, filtered read-only reopen asserted",
+    "data": [
+      {
+        "query": "预约新功能怎么判断可以扩大开放？",
+        "gold": [
+          "route"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "issue",
+              "route",
+              "quota",
+              "undo",
+              "guest"
+            ],
+            "pack": [
+              "issue",
+              "route",
+              "quota",
+              "undo",
+              "guest"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "hitCosine": {
+            "ids": [
+              "issue",
+              "route",
+              "switch",
+              "guest",
+              "renew"
+            ],
+            "pack": [
+              "issue",
+              "route",
+              "switch",
+              "guest",
+              "renew"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "hitEuclidean": {
+            "ids": [
+              "issue",
+              "route",
+              "switch",
+              "renew",
+              "guest"
+            ],
+            "pack": [
+              "issue",
+              "route",
+              "switch",
+              "renew",
+              "guest"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "pelorusExact": {
+            "ids": [
+              "issue",
+              "renew",
+              "route",
+              "switch",
+              "undo"
+            ],
+            "pack": [
+              "issue",
+              "renew",
+              "route",
+              "switch",
+              "undo"
+            ],
+            "full": true,
+            "rr": 0.3333333333333333
+          },
+          "pelorusAnn": {
+            "ids": [
+              "issue",
+              "renew",
+              "route",
+              "switch",
+              "undo"
+            ],
+            "pack": [
+              "issue",
+              "renew",
+              "route",
+              "switch",
+              "undo"
+            ],
+            "full": true,
+            "rr": 0.3333333333333333
+          }
+        }
+      },
+      {
+        "query": "馆藏连续查不到时，还能继续预约吗？",
+        "gold": [
+          "switch"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "switch",
+              "guest",
+              "card",
+              "issue",
+              "quota"
+            ],
+            "pack": [
+              "switch",
+              "guest",
+              "card",
+              "issue",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "switch",
+              "guest",
+              "issue",
+              "quota",
+              "renew"
+            ],
+            "pack": [
+              "switch",
+              "guest",
+              "issue",
+              "quota",
+              "renew"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "switch",
+              "issue",
+              "guest",
+              "renew",
+              "quota"
+            ],
+            "pack": [
+              "switch",
+              "issue",
+              "guest",
+              "renew",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "switch",
+              "issue",
+              "renew",
+              "guest",
+              "quota"
+            ],
+            "pack": [
+              "switch",
+              "issue",
+              "renew",
+              "guest",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "switch",
+              "issue",
+              "renew",
+              "guest",
+              "quota"
+            ],
+            "pack": [
+              "switch",
+              "issue",
+              "renew",
+              "guest",
+              "quota"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "预约服务退回旧版后，什么时候能重新让读者下单？",
+        "gold": [
+          "undo"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "archivejob",
+              "undo",
+              "issue",
+              "switch",
+              "route"
+            ],
+            "pack": [
+              "archivejob",
+              "undo",
+              "issue",
+              "switch",
+              "route"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "hitCosine": {
+            "ids": [
+              "archivejob",
+              "undo",
+              "issue",
+              "quota",
+              "switch"
+            ],
+            "pack": [
+              "archivejob",
+              "undo",
+              "issue",
+              "quota",
+              "switch"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "hitEuclidean": {
+            "ids": [
+              "undo",
+              "archivejob",
+              "issue",
+              "switch",
+              "renew"
+            ],
+            "pack": [
+              "undo",
+              "archivejob",
+              "issue",
+              "switch",
+              "renew"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "undo",
+              "issue",
+              "archivejob",
+              "renew",
+              "switch"
+            ],
+            "pack": [
+              "undo",
+              "issue",
+              "archivejob",
+              "renew",
+              "switch"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "undo",
+              "issue",
+              "archivejob",
+              "renew",
+              "switch"
+            ],
+            "pack": [
+              "undo",
+              "issue",
+              "archivejob",
+              "renew",
+              "switch"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "哪些名额不出现在网页的可预约数里？",
+        "gold": [
+          "quota"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "quota",
+              "switch",
+              "undo",
+              "route",
+              "guest"
+            ],
+            "pack": [
+              "quota",
+              "switch",
+              "undo",
+              "route",
+              "guest"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "quota",
+              "switch",
+              "renew",
+              "issue",
+              "guest"
+            ],
+            "pack": [
+              "quota",
+              "switch",
+              "renew",
+              "issue",
+              "guest"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "quota",
+              "switch",
+              "renew",
+              "guest",
+              "route"
+            ],
+            "pack": [
+              "quota",
+              "switch",
+              "renew",
+              "guest",
+              "route"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "switch",
+              "quota",
+              "renew",
+              "issue",
+              "guest"
+            ],
+            "pack": [
+              "switch",
+              "quota",
+              "renew",
+              "issue",
+              "guest"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "pelorusAnn": {
+            "ids": [
+              "switch",
+              "quota",
+              "renew",
+              "issue",
+              "guest"
+            ],
+            "pack": [
+              "switch",
+              "quota",
+              "renew",
+              "issue",
+              "guest"
+            ],
+            "full": true,
+            "rr": 0.5
+          }
+        }
+      },
+      {
+        "query": "柜台验身份时看什么，哪些信息不能保存？",
+        "gold": [
+          "card"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "quota",
+              "switch",
+              "card",
+              "guest",
+              "issue"
+            ],
+            "pack": [
+              "quota",
+              "switch",
+              "card",
+              "guest",
+              "issue"
+            ],
+            "full": true,
+            "rr": 0.3333333333333333
+          },
+          "hitCosine": {
+            "ids": [
+              "quota",
+              "switch",
+              "issue",
+              "guest",
+              "archivejob"
+            ],
+            "pack": [
+              "quota",
+              "switch",
+              "issue",
+              "guest",
+              "archivejob"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitEuclidean": {
+            "ids": [
+              "quota",
+              "switch",
+              "issue",
+              "renew",
+              "guest"
+            ],
+            "pack": [
+              "quota",
+              "switch",
+              "issue",
+              "renew",
+              "guest"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusExact": {
+            "ids": [
+              "issue",
+              "switch",
+              "quota",
+              "renew",
+              "undo"
+            ],
+            "pack": [
+              "issue",
+              "switch",
+              "quota",
+              "renew",
+              "undo"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusAnn": {
+            "ids": [
+              "issue",
+              "switch",
+              "quota",
+              "renew",
+              "undo"
+            ],
+            "pack": [
+              "issue",
+              "switch",
+              "quota",
+              "renew",
+              "undo"
+            ],
+            "full": false,
+            "rr": 0
+          }
+        }
+      },
+      {
+        "query": "借阅证过期了该先补什么，能再用多久？",
+        "gold": [
+          "renew"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "route",
+              "archivejob",
+              "undo",
+              "guest",
+              "quota"
+            ],
+            "pack": [
+              "route",
+              "archivejob",
+              "undo",
+              "guest",
+              "quota"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitCosine": {
+            "ids": [
+              "guest",
+              "issue",
+              "switch",
+              "renew",
+              "quota"
+            ],
+            "pack": [
+              "guest",
+              "issue",
+              "switch",
+              "renew",
+              "quota"
+            ],
+            "full": true,
+            "rr": 0.25
+          },
+          "hitEuclidean": {
+            "ids": [
+              "issue",
+              "renew",
+              "switch",
+              "guest",
+              "undo"
+            ],
+            "pack": [
+              "issue",
+              "renew",
+              "switch",
+              "guest",
+              "undo"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "pelorusExact": {
+            "ids": [
+              "issue",
+              "renew",
+              "undo",
+              "switch",
+              "guest"
+            ],
+            "pack": [
+              "issue",
+              "renew",
+              "undo",
+              "switch",
+              "guest"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "pelorusAnn": {
+            "ids": [
+              "issue",
+              "renew",
+              "undo",
+              "switch",
+              "guest"
+            ],
+            "pack": [
+              "issue",
+              "renew",
+              "undo",
+              "switch",
+              "guest"
+            ],
+            "full": true,
+            "rr": 0.5
+          }
+        }
+      },
+      {
+        "query": "丢了旧卡之后，新卡到手前后要分别干什么？",
+        "gold": [
+          "issue"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "issue",
+              "route",
+              "switch",
+              "quota",
+              "archivejob"
+            ],
+            "pack": [
+              "issue",
+              "route",
+              "switch",
+              "quota",
+              "archivejob"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "route",
+              "guest",
+              "archivejob",
+              "renew",
+              "quota"
+            ],
+            "pack": [
+              "route",
+              "guest",
+              "archivejob",
+              "renew",
+              "quota"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitEuclidean": {
+            "ids": [
+              "route",
+              "guest",
+              "renew",
+              "archivejob",
+              "switch"
+            ],
+            "pack": [
+              "route",
+              "guest",
+              "renew",
+              "archivejob",
+              "switch"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusExact": {
+            "ids": [
+              "renew",
+              "issue",
+              "switch",
+              "route",
+              "guest"
+            ],
+            "pack": [
+              "renew",
+              "issue",
+              "switch",
+              "route",
+              "guest"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "pelorusAnn": {
+            "ids": [
+              "renew",
+              "issue",
+              "switch",
+              "route",
+              "guest"
+            ],
+            "pack": [
+              "renew",
+              "issue",
+              "switch",
+              "route",
+              "guest"
+            ],
+            "full": true,
+            "rr": 0.5
+          }
+        }
+      },
+      {
+        "query": "当天办的访客证可以去另一家分馆借书吗？",
+        "gold": [
+          "guest"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "guest",
+              "route",
+              "quota",
+              "undo",
+              "renew"
+            ],
+            "pack": [
+              "guest",
+              "route",
+              "quota",
+              "undo",
+              "renew"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitCosine": {
+            "ids": [
+              "guest",
+              "route",
+              "renew",
+              "switch",
+              "issue"
+            ],
+            "pack": [
+              "guest",
+              "route",
+              "renew",
+              "switch",
+              "issue"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "guest",
+              "route",
+              "renew",
+              "switch",
+              "issue"
+            ],
+            "pack": [
+              "guest",
+              "route",
+              "renew",
+              "switch",
+              "issue"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "guest",
+              "route",
+              "renew",
+              "issue",
+              "switch"
+            ],
+            "pack": [
+              "guest",
+              "route",
+              "renew",
+              "issue",
+              "switch"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "guest",
+              "route",
+              "renew",
+              "issue",
+              "switch"
+            ],
+            "pack": [
+              "guest",
+              "route",
+              "renew",
+              "issue",
+              "switch"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "电子刊从下架到异地恢复，哪些校验步骤不能跳过？",
+        "gold": [
+          "archivejob",
+          "restore"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "switch",
+              "restore",
+              "archivejob",
+              "backup",
+              "route"
+            ],
+            "pack": [
+              "switch",
+              "restore",
+              "archivejob",
+              "backup",
+              "route"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "hitCosine": {
+            "ids": [
+              "archivejob",
+              "backup",
+              "switch",
+              "quota",
+              "restore"
+            ],
+            "pack": [
+              "archivejob",
+              "backup",
+              "switch",
+              "quota",
+              "restore"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "archivejob",
+              "backup",
+              "switch",
+              "quota",
+              "restore"
+            ],
+            "pack": [
+              "archivejob",
+              "backup",
+              "switch",
+              "quota",
+              "restore"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusExact": {
+            "ids": [
+              "archivejob",
+              "switch",
+              "backup",
+              "issue",
+              "restore"
+            ],
+            "pack": [
+              "archivejob",
+              "switch",
+              "backup",
+              "issue",
+              "restore"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "pelorusAnn": {
+            "ids": [
+              "archivejob",
+              "switch",
+              "backup",
+              "issue",
+              "restore"
+            ],
+            "pack": [
+              "archivejob",
+              "switch",
+              "backup",
+              "issue",
+              "restore"
+            ],
+            "full": true,
+            "rr": 1
+          }
+        }
+      },
+      {
+        "query": "备份什么时候做，旧副本要满足什么条件才能删？",
+        "gold": [
+          "backup",
+          "remove"
+        ],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "guest",
+              "remove",
+              "restore",
+              "backup",
+              "route"
+            ],
+            "pack": [
+              "guest",
+              "remove",
+              "restore",
+              "backup",
+              "route"
+            ],
+            "full": true,
+            "rr": 0.5
+          },
+          "hitCosine": {
+            "ids": [
+              "remove",
+              "issue",
+              "restore",
+              "switch",
+              "backup"
+            ],
+            "pack": [
+              "remove",
+              "issue",
+              "restore",
+              "switch",
+              "backup"
+            ],
+            "full": true,
+            "rr": 1
+          },
+          "hitEuclidean": {
+            "ids": [
+              "issue",
+              "restore",
+              "remove",
+              "switch",
+              "renew"
+            ],
+            "pack": [
+              "issue",
+              "restore",
+              "remove",
+              "switch",
+              "renew"
+            ],
+            "full": false,
+            "rr": 0.3333333333333333
+          },
+          "pelorusExact": {
+            "ids": [
+              "issue",
+              "restore",
+              "renew",
+              "switch",
+              "undo"
+            ],
+            "pack": [
+              "issue",
+              "restore",
+              "renew",
+              "switch",
+              "undo"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusAnn": {
+            "ids": [
+              "issue",
+              "restore",
+              "renew",
+              "switch",
+              "undo"
+            ],
+            "pack": [
+              "issue",
+              "restore",
+              "renew",
+              "switch",
+              "undo"
+            ],
+            "full": false,
+            "rr": 0
+          }
+        }
+      },
+      {
+        "query": "馆里停车每小时收多少钱？",
+        "gold": [],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "switch",
+              "route",
+              "guest",
+              "quota",
+              "archivejob"
+            ],
+            "pack": [
+              "switch",
+              "route",
+              "guest",
+              "quota",
+              "archivejob"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitCosine": {
+            "ids": [
+              "route",
+              "switch",
+              "guest",
+              "backup",
+              "issue"
+            ],
+            "pack": [
+              "route",
+              "switch",
+              "guest",
+              "backup",
+              "issue"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitEuclidean": {
+            "ids": [
+              "route",
+              "switch",
+              "guest",
+              "backup",
+              "issue"
+            ],
+            "pack": [
+              "route",
+              "switch",
+              "guest",
+              "backup",
+              "issue"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusExact": {
+            "ids": [
+              "switch",
+              "route",
+              "issue",
+              "guest",
+              "renew"
+            ],
+            "pack": [
+              "switch",
+              "route",
+              "issue",
+              "guest",
+              "renew"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusAnn": {
+            "ids": [
+              "switch",
+              "route",
+              "issue",
+              "guest",
+              "renew"
+            ],
+            "pack": [
+              "switch",
+              "route",
+              "issue",
+              "guest",
+              "renew"
+            ],
+            "full": false,
+            "rr": 0
+          }
+        }
+      },
+      {
+        "query": "馆员急救培训是谁批准的？",
+        "gold": [],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "remove",
+              "archivejob",
+              "switch",
+              "quota",
+              "undo"
+            ],
+            "pack": [
+              "remove",
+              "archivejob",
+              "switch",
+              "quota",
+              "undo"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitCosine": {
+            "ids": [
+              "issue",
+              "quota",
+              "renew",
+              "switch",
+              "archivejob"
+            ],
+            "pack": [
+              "issue",
+              "quota",
+              "renew",
+              "switch",
+              "archivejob"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitEuclidean": {
+            "ids": [
+              "issue",
+              "renew",
+              "switch",
+              "quota",
+              "undo"
+            ],
+            "pack": [
+              "issue",
+              "renew",
+              "switch",
+              "quota",
+              "undo"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusExact": {
+            "ids": [
+              "issue",
+              "renew",
+              "undo",
+              "switch",
+              "quota"
+            ],
+            "pack": [
+              "issue",
+              "renew",
+              "undo",
+              "switch",
+              "quota"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusAnn": {
+            "ids": [
+              "issue",
+              "renew",
+              "undo",
+              "switch",
+              "quota"
+            ],
+            "pack": [
+              "issue",
+              "renew",
+              "undo",
+              "switch",
+              "quota"
+            ],
+            "full": false,
+            "rr": 0
+          }
+        }
+      },
+      {
+        "query": "儿童绘本用了什么语言标注标准？",
+        "gold": [],
+        "results": {
+          "baseCosine": {
+            "ids": [
+              "remove",
+              "guest",
+              "restore",
+              "backup",
+              "route"
+            ],
+            "pack": [
+              "remove",
+              "guest",
+              "restore",
+              "backup",
+              "route"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitCosine": {
+            "ids": [
+              "remove",
+              "issue",
+              "switch",
+              "archivejob",
+              "route"
+            ],
+            "pack": [
+              "remove",
+              "issue",
+              "switch",
+              "archivejob",
+              "route"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "hitEuclidean": {
+            "ids": [
+              "issue",
+              "remove",
+              "switch",
+              "restore",
+              "renew"
+            ],
+            "pack": [
+              "issue",
+              "remove",
+              "switch",
+              "restore",
+              "renew"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusExact": {
+            "ids": [
+              "issue",
+              "switch",
+              "renew",
+              "restore",
+              "remove"
+            ],
+            "pack": [
+              "issue",
+              "switch",
+              "renew",
+              "restore",
+              "remove"
+            ],
+            "full": false,
+            "rr": 0
+          },
+          "pelorusAnn": {
+            "ids": [
+              "issue",
+              "switch",
+              "renew",
+              "restore",
+              "remove"
+            ],
+            "pack": [
+              "issue",
+              "switch",
+              "renew",
+              "restore",
+              "remove"
+            ],
+            "full": false,
+            "rr": 0
+          }
+        }
+      }
+    ]
+  }
+}

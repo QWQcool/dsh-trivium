@@ -1,0 +1,5 @@
+/hit-model/
+/minilm.onnx
+/tokenizer.json
+/gate2-vectors.json
+/__pycache__/

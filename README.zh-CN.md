@@ -50,7 +50,7 @@ clone / `git pull` 后若 jsonl 变了会自动导回。设置里 **Git 旁路**
 
 用 [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart) 的，双击启动就会装上，不必再执行上面这条。
 
-当前源码使用 TDB 0.9.3。联入已有记忆库前，请先按对应格式完成升级步骤。 [源码升级说明](docs/kernel-upgrade.md)
+当前候选源码使用 TDB 0.9.4。接入现有库前，请先按 [0.9.4 准备和回滚指南](docs/release-tdb-0.9.4-candidate.md)操作。
 
 ```sh
 npm ci
@@ -450,6 +450,7 @@ npx --package=dsh-trivium dsh-trivium-prefs --help
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
 - 已发布包：`0.9.5` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.5) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.5)
+- 本地发布候选：`0.9.6`（尚未发布）。[候选说明](docs/release-0.9.6.md)
 - 0.9.5 在 Windows 上用官方 DSH `0.2.2-rc.5` 的隔离 Web profile 与合成工作区验收。[验证范围](docs/release-0.9.5.md#验证边界)
 - License: MIT（依赖 [TriviumDB](https://github.com/YoKONCy/TriviumDB) 为 Apache-2.0）
 

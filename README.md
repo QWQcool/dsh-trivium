@@ -51,7 +51,7 @@ Clone / `git pull` re-imports when the jsonl changed. Settings → **Git sidecar
 
 If you launch DSH with [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart), the plugin is installed for you — skip the command above.
 
-The current source checkout uses TDB 0.9.3. Run the matching upgrade steps before linking it to an existing library. [Source upgrade guide](docs/kernel-upgrade.md#english)
+The current source candidate uses TDB 0.9.4. Before pointing it at an existing library, follow the [0.9.4 preparation and rollback guide](docs/release-tdb-0.9.4-candidate.en.md).
 
 ```sh
 npm ci
@@ -445,6 +445,7 @@ See [Unreleased changes and rollback steps](docs/UNRELEASED.md) for development 
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
 - Published package: `0.9.5` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.5) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.5)
+- Local release candidate: `0.9.6` (not published). [Candidate notes](docs/release-0.9.6.en.md)
 - Tested for 0.9.5: official DSH `0.2.2-rc.5` on Windows, with an isolated Web profile and synthetic workspaces. [Verification scope](docs/release-0.9.5.en.md#verification-scope)
 - License: MIT (depends on [TriviumDB](https://github.com/YoKONCy/TriviumDB), Apache-2.0)
 

@@ -1,12 +1,13 @@
 # 当前状态
 
-更新于 2026-11-25。这里记录已实现、已验证和尚未交付的边界。后续任务统一见 [ROADMAP](ROADMAP.md)。历史报告里的“当前/下一步”按原日期理解。
+更新于 2026-11-30。这里记录已实现、已验证和尚未交付的边界。后续任务统一见 [ROADMAP](ROADMAP.md)。历史报告里的“当前/下一步”按原日期理解。
 
 ## 发布包与源码
 
 | 范围 | 状态 |
 |---|---|
 | npm 发布包 | 正式版 `latest = 0.9.5`，运行内核 TDB 0.9.3，tag `v0.9.5`。GitHub Release 附件与 npm 成品一致。 [发布回执](release-0.9.5.md#发布回执) · [English](release-0.9.5.en.md#publication-receipt) |
+| 本地发布候选 | `0.9.6`（尚未发布）；内核固定 0.9.4，默认检索未接入双曲 ANN。 [中文](release-0.9.6.md) · [English](release-0.9.6.en.md) |
 | 0.9.5 功能基线 | 修复 [#10](https://github.com/QWQcool/dsh-trivium/issues/10)、[#9](https://github.com/QWQcool/dsh-trivium/issues/9) 与 [PR #8](https://github.com/QWQcool/dsh-trivium/pull/8)，内核与默认开关不变。功能已合入 [main@725f340](https://github.com/QWQcool/dsh-trivium/commit/725f34042e969e99bb0b751d06e72f272f675b44)，保留 PR #8 原始提交。 [中文](release-0.9.5.md) · [English](release-0.9.5.en.md) |
 | 0.9.4 功能基线 | `1a66a30`：任务记忆变更、选定来源文档检索、重复引用分组及两处读取边界修复。 [验证记录](reviews/NPM-RELEASE-0.9.4-2026-11-24.json) |
 | 0.9.3 功能基线 | `1fe3c6e` 交付已有库首次可写打开保护、双语证据检索、目录导入和交接读写分权。 [版本说明](release-0.9.3.md) |
