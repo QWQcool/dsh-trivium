@@ -8,7 +8,7 @@ In-process graph memory for DeepSeek Harness. One `.tdb` per workspace. No extra
 
 The kernel stays close to DSH: no extra process, no extra nav by default. Pin memory fragments with optional chip inject; the plot canvas is an optional extra, loaded from Settings.
 
-> **Moving an existing library onto TDB 0.9.3 for the first time?** Stop all workspace hosts and run `dsh-trivium-upgrade prepare` for a format 15 library. Use the offline migration for format 13. [Upgrade guide](https://github.com/QWQcool/dsh-trivium/blob/main/docs/kernel-upgrade.md#english)
+> **Moving an existing library onto TDB 0.9.4?** Stop all hosts, back up the library and follow the [upgrade guide](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.en.md) before replacing the plugin.
 >
 > **Quick install for new workspaces**: `dsh plugin --profile web add dsh-trivium` → restart **dsh web** → open a workspace (Settings shows **Trivium memory**; the **Chips** tab stays off until you turn it on). Details in [Installation](#installation).
 
@@ -65,19 +65,9 @@ Then restart `dsh web`.
 
 ## Updating
 
-1. Stop the hosts that are using the workspace. Quit Desktop completely, including the tray process, or stop the running `dsh web` process.
-2. Replace the plugin in the same profile. Do not uninstall first. In particular, 0.8.9 has an uninstall hook that can delete memory.
-
-   ```sh
-   dsh plugin --profile desktop add dsh-trivium@0.9.6 --ignore-scripts
-   ```
-
-   For Web, run `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`. Check the installed version with `dsh plugin --profile web list dsh-trivium` (use `--profile desktop` to check Desktop).
-3. Follow the 0.9.4 preparation steps below before restarting the host.
-
-Stop all hosts and back up .dsh and any existing upgrade journal. Run `status` and `check`; if requested, run `prepare` on a format-15 library before writable open. Format 13 requires the offline converter. [0.9.4 preparation and rollback](docs/release-tdb-0.9.4-candidate.en.md)
-
-The patch keeps your stored vectors unchanged. Rolling back the plugin to 0.9.4 will not restore access to a 1024-dimensional library. If you need to undo an earlier kernel migration, follow the guide's `rollback` procedure; it preserves post-upgrade writes separately in `after`.
+1. Stop all hosts that use the workspace, including the Desktop tray process. Back up the complete `.dsh` and any existing upgrade journal.
+2. Leave the original profile unchanged. Follow the [upgrade and rollback guide](docs/release-tdb-0.9.4-candidate.en.md) to run `status`, `check`, and if needed `prepare`, using the CLI pinned to 0.9.6.
+3. Once the checks pass, keep the host stopped and update the plugin in the same profile without uninstalling it first (0.8.9's uninstall hook may delete memory). For Web use `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`; use `desktop` in place of `web` for Desktop. Confirm the installed version before restarting and checking the original library.
 
 ## Uninstall
 

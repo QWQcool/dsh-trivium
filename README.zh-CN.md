@@ -6,7 +6,7 @@
 
 DeepSeek Harness 的进程内图记忆插件：按节点和边记，默认少注入，设置页可改可归档。内核贴近 DSH：不另起进程、默认不加导航。要钉住某些记忆片段，再在设置里打开 **芯片** 注入；情节画布是可选的自嗨层，嵌在芯片开关下。每个工作区一个 `.dsh/trivium.tdb`，不另起服务。
 
-> **已有库首次升级到 TDB 0.9.3 前**，先退出所有宿主。格式 15 运行 `dsh-trivium-upgrade prepare` 留存旧库，格式 13 走离线迁移。 [升级说明](https://github.com/QWQcool/dsh-trivium/blob/main/docs/kernel-upgrade.md)
+> **已有库升级到 TDB 0.9.4？** 停止所有宿主，先备份并按[升级指南](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.md)检查和准备，再更新插件。
 >
 > **新工作区快速安装**可运行 `dsh plugin --profile web add dsh-trivium`，重启 **dsh web** 后打开工作区。设置页会出现「Trivium 记忆」。 [安装](#安装)
 >
@@ -66,19 +66,9 @@ npm test              # 可选：跑全部离线 smoke
 
 ## 更新
 
-1. 先停止正在使用该工作区的宿主。桌面版请完全退出（包括托盘进程）；Web 请停止当前运行的 `dsh web`。
-2. 在原 profile 内直接更新插件，不要先卸载。特别是 0.8.9 的旧卸载钩子可能删除记忆。
-
-   ```sh
-   dsh plugin --profile desktop add dsh-trivium@0.9.6 --ignore-scripts
-   ```
-
-   Web 用户运行 `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`。用 `dsh plugin --profile web list dsh-trivium` 核对版本；桌面版核对时改用 `--profile desktop`。
-3. 重启 Web 或桌面前先按下面的 0.9.4 准备步骤核对原库。
-
-停止宿主并完整备份 .dsh 和已有升级日志。执行 `status`、`check`；格式 15 库如提示需要首次可写准备，再执行 `prepare`。格式 13 走官方离线转换。[0.9.4 升级与回滚](docs/release-tdb-0.9.4-candidate.md)
-
-此补丁不会重算库存向量。回退到插件 0.9.4 后仍无法打开 1024 维库。如果要撤销之前的内核升级，按指南执行 `rollback`；升级后的写入独立保留在 `after`。
+1. 停止所有正在用该工作区的宿主（包括桌面托盘），先备份整个 `.dsh` 和已有升级日志。
+2. 原 profile 先不动。按[升级与回滚指南](docs/release-tdb-0.9.4-candidate.md)用固定到 0.9.6 的工具执行 `status`、`check`，并在需要时执行 `prepare`。
+3. 检查通过后，保持宿主关闭，在原 profile 直接更新插件，不要先卸载（0.8.9 的卸载钩子可能删除记忆）。Web 使用 `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`；桌面版把 `web` 换成 `desktop`。确认版本后再重启，核对原库。
 
 ## 卸载
 

@@ -14,9 +14,9 @@ Published on npm under `latest`.
 ## Existing libraries: prepare and roll back
 
 1. Stop all hosts using the workspace. Back up both the complete `.dsh` and any existing `.dsh-trivium-upgrade/`.
-2. After installing the candidate and before restarting the host, run `dsh-trivium-upgrade status <workspace>` and `dsh-trivium-upgrade check <workspace>`. If a format-15 library requires first-write preparation, run `dsh-trivium-upgrade prepare <workspace>`. Format 13 requires the official offline converter instead.
-3. Confirm `phase: active`, `targetKernel: 0.9.4`, `prepareRequired: false`, and a retained `before` backup before opening the workspace. Confirm that stored memory and vector width are as expected.
-4. To roll back, stop the hosts and run the candidate's `dsh-trivium-upgrade rollback <workspace>` before reinstalling 0.9.5. New writes are retained under `after` and are not automatically replayed onto the old store.
+2. Keep the host stopped and the original profile unchanged. Run `status` and `check` using the [upgrade CLI pinned to 0.9.6](release-tdb-0.9.4-candidate.en.md). Run `prepare` for a format-15 library only if requested; format 13 requires the matching offline converter.
+3. After successful checks (and an active 0.9.4 preparation with a retained before backup if required), update the original profile, restart and verify the original library and vector width.
+4. To roll back, stop the hosts and run the 0.9.6 CLI command `dsh-trivium-upgrade rollback <workspace>` before reinstalling 0.9.5. New writes are retained under `after` and are not automatically replayed onto the old store.
 
 [Full preparation, migration and rollback instructions](release-tdb-0.9.4-candidate.en.md).
 
