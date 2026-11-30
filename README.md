@@ -14,13 +14,13 @@ The kernel stays close to DSH: no extra process, no extra nav by default. Pin me
 
 [**English**](README.md) | [中文版](README.zh-CN.md)
 
-The published npm package is **0.9.5**. It fixes background extraction on providers that reject reasoning `off`, limits the opening map to an admitted human step, and opens existing libraries at their stored vector width. [Release notes](docs/release-0.9.5.en.md)
+The published npm package is **0.9.6**. It upgrades to TriviumDB 0.9.4, clarifies graph and historical retrieval, and adds a disabled-by-default Pelorus experiment. [Release notes](docs/release-0.9.6.en.md)
 
 ---
 
 ## Installation
 
-Install DeepSeek Harness and initialize the intended profile. Node must satisfy `^22.19.0 || >=24`. This release pins `triviumdb@0.9.3`. Follow [Updating](#updating) for an existing library. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Host validation](docs/README.md)
+Install DeepSeek Harness and initialize the intended profile. Node must satisfy `^22.19.0 || >=24`. This release pins `triviumdb@0.9.4`. Follow [Updating](#updating) for an existing library. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Host validation](docs/README.md)
 
 ```sh
 dsh plugin --profile web add dsh-trivium
@@ -51,7 +51,7 @@ Clone / `git pull` re-imports when the jsonl changed. Settings → **Git sidecar
 
 If you launch DSH with [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart), the plugin is installed for you — skip the command above.
 
-The current source candidate uses TDB 0.9.4. Before pointing it at an existing library, follow the [0.9.4 preparation and rollback guide](docs/release-tdb-0.9.4-candidate.en.md).
+The current source uses TDB 0.9.4. Before pointing it at an existing library, follow the [0.9.4 preparation and rollback guide](docs/release-tdb-0.9.4-candidate.en.md).
 
 ```sh
 npm ci
@@ -69,13 +69,13 @@ Then restart `dsh web`.
 2. Replace the plugin in the same profile. Do not uninstall first. In particular, 0.8.9 has an uninstall hook that can delete memory.
 
    ```sh
-   dsh plugin --profile desktop add dsh-trivium@0.9.5 --ignore-scripts
+   dsh plugin --profile desktop add dsh-trivium@0.9.6 --ignore-scripts
    ```
 
-   For Web, run `dsh plugin --profile web add dsh-trivium@0.9.5 --ignore-scripts`. Check the installed version with `dsh plugin --profile web list dsh-trivium` (use `--profile desktop` to check Desktop).
-3. If the library is already ready for TDB 0.9.3, restart Desktop or `dsh web`, reopen the same workspace, and check that existing memory is readable. No reinstall of the host, new database, or repeat migration is needed. **Settings → Vector** shows the database's actual width, including 1024.
+   For Web, run `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`. Check the installed version with `dsh plugin --profile web list dsh-trivium` (use `--profile desktop` to check Desktop).
+3. Follow the 0.9.4 preparation steps below before restarting the host.
 
-If the workspace has not yet been upgraded to TDB 0.9.3, keep the host stopped and back up the complete workspace `.dsh` directory and its database files. Run the upgrade command's `status` and `check`; format 15 libraries that require first-write preparation use `prepare`, while format 13 uses `migrate` with the official converter. Confirm `phase: active`, `targetKernel: 0.9.3`, and a retained `before` directory before restarting. [Upgrade, recovery and rollback](https://github.com/QWQcool/dsh-trivium/blob/main/docs/kernel-upgrade.md#english)
+Stop all hosts and back up .dsh and any existing upgrade journal. Run `status` and `check`; if requested, run `prepare` on a format-15 library before writable open. Format 13 requires the offline converter. [0.9.4 preparation and rollback](docs/release-tdb-0.9.4-candidate.en.md)
 
 The patch keeps your stored vectors unchanged. Rolling back the plugin to 0.9.4 will not restore access to a 1024-dimensional library. If you need to undo an earlier kernel migration, follow the guide's `rollback` procedure; it preserves post-upgrade writes separately in `after`.
 
@@ -444,8 +444,7 @@ Local source checkout: `npm ci`, then `node scripts/link-dsh.mjs`, then restart 
 See [Unreleased changes and rollback steps](docs/UNRELEASED.md) for development additions, improvements, removals, and data compatibility. Each published version has its own bilingual notes.
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
-- Published package: `0.9.5` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.5) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.5)
-- Local release candidate: `0.9.6` (not published). [Candidate notes](docs/release-0.9.6.en.md)
+- Published package: `0.9.6` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.6) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.6)
 - **Pelorus ANN (optional experiment):** `npx --yes --package=dsh-trivium@0.9.6 dsh-trivium-pelorus --enable-experimental --demo` after 0.9.6 is available. Opt in per command; no changes to DSH search or workspace data. [Usage](docs/pelorus-experiment.en.md)
 - Tested for 0.9.5: official DSH `0.2.2-rc.5` on Windows, with an isolated Web profile and synthetic workspaces. [Verification scope](docs/release-0.9.5.en.md#verification-scope)
 - License: MIT (depends on [TriviumDB](https://github.com/YoKONCy/TriviumDB), Apache-2.0)

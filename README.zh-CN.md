@@ -10,7 +10,7 @@ DeepSeek Harness 的进程内图记忆插件：按节点和边记，默认少注
 >
 > **新工作区快速安装**可运行 `dsh plugin --profile web add dsh-trivium`，重启 **dsh web** 后打开工作区。设置页会出现「Trivium 记忆」。 [安装](#安装)
 >
-> 当前 npm 发布版是 **0.9.5**。修复后台抽取对推理档位的兼容、短地图投递，以及无法打开 1024 等非默认维数现有库的问题。 [发布说明](docs/release-0.9.5.md)
+> 当前 npm 发布版是 **0.9.6**。正式版升级至 TriviumDB 0.9.4，改进检索来源与历史版本提示，并提供默认关闭的双曲 ANN 实验命令。 [发布说明](docs/release-0.9.6.md)
 
 [**English**](README.md) | [中文版](README.zh-CN.md)
 
@@ -18,7 +18,7 @@ DeepSeek Harness 的进程内图记忆插件：按节点和边记，默认少注
 
 ## 安装
 
-先安装 DeepSeek Harness 并初始化所用 profile。Node 要求 `^22.19.0 || >=24`。本版固定 `triviumdb@0.9.3`。已有记忆库请按[更新](#更新)操作。 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [宿主验收范围](docs/README.md)
+先安装 DeepSeek Harness 并初始化所用 profile。Node 要求 `^22.19.0 || >=24`。本版固定 `triviumdb@0.9.4`。已有记忆库请按[更新](#更新)操作。 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [宿主验收范围](docs/README.md)
 
 ```sh
 dsh plugin --profile web add dsh-trivium
@@ -50,7 +50,7 @@ clone / `git pull` 后若 jsonl 变了会自动导回。设置里 **Git 旁路**
 
 用 [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart) 的，双击启动就会装上，不必再执行上面这条。
 
-当前候选源码使用 TDB 0.9.4。接入现有库前，请先按 [0.9.4 准备和回滚指南](docs/release-tdb-0.9.4-candidate.md)操作。
+当前源码使用 TDB 0.9.4。接入现有库前，请先按 [0.9.4 准备和回滚指南](docs/release-tdb-0.9.4-candidate.md)操作。
 
 ```sh
 npm ci
@@ -70,13 +70,13 @@ npm test              # 可选：跑全部离线 smoke
 2. 在原 profile 内直接更新插件，不要先卸载。特别是 0.8.9 的旧卸载钩子可能删除记忆。
 
    ```sh
-   dsh plugin --profile desktop add dsh-trivium@0.9.5 --ignore-scripts
+   dsh plugin --profile desktop add dsh-trivium@0.9.6 --ignore-scripts
    ```
 
-   Web 用户运行 `dsh plugin --profile web add dsh-trivium@0.9.5 --ignore-scripts`。用 `dsh plugin --profile web list dsh-trivium` 核对版本；桌面版核对时改用 `--profile desktop`。
-3. 已经完成 TDB 0.9.3 升级的库，更新后重启桌面版或 `dsh web`，打开原工作区确认旧记忆可读即可。不用重装宿主、新建库或再次迁移。「设置 → 向量」可核对实际库维数，包括 1024。
+   Web 用户运行 `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`。用 `dsh plugin --profile web list dsh-trivium` 核对版本；桌面版核对时改用 `--profile desktop`。
+3. 重启 Web 或桌面前先按下面的 0.9.4 准备步骤核对原库。
 
-如果工作区尚未升级到 TDB 0.9.3，请保持宿主已停止，先完整备份工作区的 `.dsh` 目录及整组数据库文件。用升级命令运行 `status` 和 `check`；需要首次可写保护的格式 15 库执行 `prepare`，格式 13 则用官方转换器执行 `migrate`。确认 `phase: active`、`targetKernel: 0.9.3` 且有保留的 `before` 目录后再重启。 [升级、失败恢复与回退](https://github.com/QWQcool/dsh-trivium/blob/main/docs/kernel-upgrade.md)
+停止宿主并完整备份 .dsh 和已有升级日志。执行 `status`、`check`；格式 15 库如提示需要首次可写准备，再执行 `prepare`。格式 13 走官方离线转换。[0.9.4 升级与回滚](docs/release-tdb-0.9.4-candidate.md)
 
 此补丁不会重算库存向量。回退到插件 0.9.4 后仍无法打开 1024 维库。如果要撤销之前的内核升级，按指南执行 `rollback`；升级后的写入独立保留在 `after`。
 
@@ -449,9 +449,8 @@ npx --package=dsh-trivium dsh-trivium-prefs --help
 开发分支的新增、改进、移除及数据兼容见[开发中变更与回退步骤](docs/UNRELEASED.md)。每个正式版本另有双语发布说明。
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
-- 已发布包：`0.9.5` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.5) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.5)
-- 本地发布候选：`0.9.6`（尚未发布）。[候选说明](docs/release-0.9.6.md)
-- **双曲 ANN（默认关闭的实验）**：0.9.6 上线后可运行 `npx --yes --package=dsh-trivium@0.9.6 dsh-trivium-pelorus --enable-experimental --demo`。仅单次开启，不接管检索，也不打开工作区记忆库。[使用说明](docs/pelorus-experiment.md)
+- 已发布包：`0.9.6` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.6) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.6)
+- **双曲 ANN（默认关闭的实验）**：运行 `npx --yes --package=dsh-trivium@0.9.6 dsh-trivium-pelorus --enable-experimental --demo`。仅单次开启，不接管检索，也不打开工作区记忆库。[使用说明](docs/pelorus-experiment.md)
 - 0.9.5 在 Windows 上用官方 DSH `0.2.2-rc.5` 的隔离 Web profile 与合成工作区验收。[验证范围](docs/release-0.9.5.md#验证边界)
 - License: MIT（依赖 [TriviumDB](https://github.com/YoKONCy/TriviumDB) 为 Apache-2.0）
 

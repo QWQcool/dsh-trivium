@@ -1,8 +1,8 @@
-# dsh-trivium 0.9.6 candidate notes
+# dsh-trivium 0.9.6 release notes
 
 [简体中文](release-0.9.6.md)
 
-This is a release candidate, not published. The npm baseline remains 0.9.5.
+Published on npm under `latest`.
 
 ## Changes
 
@@ -22,3 +22,11 @@ This is a release candidate, not published. The npm baseline remains 0.9.5.
 
 
 [Candidate acceptance record](reviews/RELEASE-CANDIDATE-0.9.6-2026-11-30.md).
+
+## Publication receipt
+
+- Published to npm `latest` at `2026-11-30T10:30:55.656Z`.
+- GitHub Release published at `2026-11-30T10:38:52Z`; `v0.9.6` points to `c56516d65e1963597d345d11299b329be3334d7c`.
+- The npm and GitHub tarballs match byte for byte: 75 entries, 396540 bytes. SHA-1 `8ca2c75345123766684d1861c9d3950e0b291eb3`; SHA-256 `e1f1c39ec23b6b8df8893a24d8e12cfbab4311a72957eaa62eaec12258a15397`.
+- The sealed and tested tarball was published unchanged. Bundled READMEs retain the wording at seal time; repository READMEs record verified publication.
+- [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.6) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.6)

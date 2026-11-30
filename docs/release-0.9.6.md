@@ -1,8 +1,8 @@
-# dsh-trivium 0.9.6 候选说明
+# dsh-trivium 0.9.6 发布说明
 
 [English](release-0.9.6.en.md)
 
-这是本地发布候选，尚未发布。正式 npm 基线仍是 0.9.5。
+正式版已发布到 npm `latest`。
 
 ## 变更
 
@@ -22,3 +22,11 @@
 
 
 [Candidate acceptance record](reviews/RELEASE-CANDIDATE-0.9.6-2026-11-30.md).
+
+## 发布回执
+
+- npm `latest` 发布时间：`2026-11-30T10:30:55.656Z`。
+- GitHub Release 发布时间：`2026-11-30T10:38:52Z`；`v0.9.6` 指向 `c56516d65e1963597d345d11299b329be3334d7c`。
+- npm 与 GitHub 上的 tarball 字节完全一致：75 项、396540 字节。SHA-1 `8ca2c75345123766684d1861c9d3950e0b291eb3`；SHA-256 `e1f1c39ec23b6b8df8893a24d8e12cfbab4311a72957eaa62eaec12258a15397`。
+- 发布的就是验收时封存的 tarball。包内 README 保留封存时的版本状态，仓库 README 记录已核实的发布状态。
+- [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.6) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.6)

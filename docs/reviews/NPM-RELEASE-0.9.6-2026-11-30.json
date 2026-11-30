@@ -1,0 +1,16 @@
+{
+  "entries": 75,
+  "npmPublishedAt": "2026-11-30T10:30:55.656Z",
+  "bytes": 396540,
+  "tagCommit": "c56516d65e1963597d345d11299b329be3334d7c",
+  "latest": "0.9.6",
+  "githubRelease": "https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.6",
+  "tag": "v0.9.6",
+  "integrity": "sha512-S5g0vDqXjmz/tCI1L7SlQX+7yarUmNJn2lDof8Pa6x8p6FNKeXiUQrdQLwhbNcOxFvza1NXvsoqpZJu4UkkfOA==",
+  "sha1": "8ca2c75345123766684d1861c9d3950e0b291eb3",
+  "version": "0.9.6",
+  "verifiedNpmAndGitHubByteIdentical": true,
+  "githubPublishedAt": "2026-11-30T10:38:52Z",
+  "pelorus": "default-off CLI; not normal search",
+  "sha256": "e1f1c39ec23b6b8df8893a24d8e12cfbab4311a72957eaa62eaec12258a15397"
+}
