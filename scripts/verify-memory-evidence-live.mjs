@@ -92,14 +92,17 @@ async function api(path, cwd, { query = {}, body, status = 200 } = {}) {
 }
 const source = (row) => ({ sourceId: row.document.source_id, documentId: row.document.document_id, revision: row.document.revision });
 const entityId = 101, fact = 201, second = 202;
+const resumeOnly = process.argv.includes('--task-resume');
 const time = '2026-01-01T00:00:00.000Z';
 const quote = '\u7d22\u5f15 Atlas fallback is manual.';
 try {
   const { openWorkspaceDb, closeAll } = await import('../lib/store.js');
+  if (resumeOnly) (await import('../lib/settings.js')).writeUiSettings({embeddingDimensions:8});
   try {
     for (const [workspace, label] of [[A, 'alpha'], [B, 'bravo']]) {
       const db = await openWorkspaceDb(workspace);
-      const insert = (id, type, value) => db.insertWithId(id, Array(1536).fill(0), {
+      const vector = Array(resumeOnly ? 8 : 1536).fill(0);
+      const insert = (id, type, value) => db.insertWithId(id, vector, {
         type, name: label + ' ' + id, text: value, status: 'active', createdAt: time, updatedAt: time,
         uri: 'test:' + label + ':' + id,
       });
@@ -108,6 +111,14 @@ try {
       insert(second, 'decision', label + ' other decision');
       db.link(fact, entityId, 'about', 1);
       db.link(second, entityId, 'about', 1);
+      if (resumeOnly && workspace === A) {
+        for (let start = 1000; start < 13000; start += 250) {
+          const ids = Array.from({length:250}, (_,i)=>start+i);
+          db.batchInsertWithIds(ids, ids.map(()=>vector), ids.map(id=>({
+            type:id < 3000 ? 'entity' : 'decision', name:'unrelated '+id, createdAt:time, status:'active',
+          })));
+        }
+      }
       db.flush();
     }
   } finally { closeAll(); }
@@ -116,7 +127,8 @@ try {
   await runCommand(['plugin', '--profile', 'web', 'add', 'link:' + repo.replaceAll('\\', '/'),
     '--offline', '--ignore-scripts', '--store-dir', join(root, 'pnpm-store')], 'offline local install');
 
-  if (process.argv.includes('--workspace-maintenance')) await verifyMaintenance();
+  if (resumeOnly) await verifyTaskResume();
+  else if (process.argv.includes('--workspace-maintenance')) await verifyMaintenance();
   else await verifyEvidence();
 } finally {
   try { await stop(); } finally {
@@ -124,6 +136,63 @@ try {
       rmSync(root, { recursive: true, force: true, maxRetries: 4, retryDelay: 150 });
     }
   }
+}
+
+async function verifyTaskResume() {
+  const resume = (cwd, selector, status=200) => api('task-resume', cwd, {body:{query:'deployment', ...selector}, status});
+  const name = {entityName:'ALPHA 101'};
+  const doc = body => api('document-evidence', A, {body});
+  await start();
+  await resume(undefined, name, 400);
+  await resume(B, {entityId}, 409);
+  await api('nodes', A);
+  await resume(A, {...name,entityId}, 400);
+  const cold = await resume(A, name);
+  assert.equal(cold.state, 'no_checkpoint');
+  assert.equal(cold.work.nameRows, 2001);
+  const warm = await resume(A, name);
+  assert.equal(warm.work.nameIndexHits, 1);
+  assert.equal(warm.work.nameQueries, 0);
+  const task = () => api('task-changes', A, {query:{entityId}});
+  await api('task-changes', A, {body:{entityId,viewRevision:(await task()).viewRevision}});
+  await api('nodes/'+fact, A, {body:{text:'alpha deployment needs manual fallback'}});
+  await api('nodes/'+second+'/archive', A, {body:{}});
+  const sourceId = 'ops/fallback.md';
+  const {document} = await doc({action:'save',sourceId,content:quote});
+  const documentId = Number(document.document_id);
+  assert.ok(documentId > 12999);
+  const attached = await doc({action:'attach',factId:fact,documentId,revision:document.revision,quote});
+  assert.equal((await resume(A, name)).facts[0].evidence[0].status, 'current');
+  await doc({action:'save',sourceId,documentId,expectedRevision:document.revision,content:'Fallback awaits approval.'});
+  const before = await task();
+  await stop();
+  await start();
+  await api('nodes', A);
+  const result = await resume(A, name);
+  assert.equal(result.state,'changed');
+  assert.equal(result.checkpointAt,before.checkpointAt);
+  assert.deepEqual(result.retired,[{retiredId:second,reason:'archived'}]);
+  assert.deepEqual(result.facts.map(row=>row.id),[fact]);
+  assert.equal(result.facts[0].change,'updated');
+  assert.deepEqual(result.facts[0].review,['document']);
+  assert.deepEqual(result.facts[0].evidence,[{evidenceId:attached.evidenceId,status:'source_changed',needsReview:true}]);
+  assert.match(result.facts[0].text,/manual fallback/);
+  assert.doesNotMatch(result.context,/manual fallback|original decision|other decision|bravo|unrelated/);
+  assert.ok(result.estimatedTokens <= result.budgetTokens);
+  assert.equal(result.work.embeddingCalls,0);
+  assert.equal((await resume(A,{entityId})).context,result.context);
+  assert.equal((await task()).viewRevision,before.viewRevision);
+  const small = await resume(A,{entityId,packTokens:96});
+  assert.ok(small.estimatedTokens <= 96);
+  assert.equal(small.omittedFacts+small.facts.length,1);
+  assert.doesNotMatch(small.context,/manual fallback/);
+  await api('nodes', B);
+  const other = await resume(B,{entityId});
+  assert.equal(other.state,'no_checkpoint');
+  assert.match(other.context,/bravo/);
+  assert.doesNotMatch(other.context,/alpha/);
+  console.log(JSON.stringify({hostVersion,checks,seedNodes:12003,documentId,cold:cold.work,warm:warm.work,
+    estimatedTokens:result.estimatedTokens,review:result.facts[0].review,restart:true}));
 }
 
 async function verifyMaintenance() {

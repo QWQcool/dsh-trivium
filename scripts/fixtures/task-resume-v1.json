@@ -1,0 +1,21 @@
+{
+  "query": "Solstice retention audit interval next action",
+  "before": [
+    {"id": 201, "name": "retention", "text": "Solstice backup retention is 21 days."},
+    {"id": 202, "name": "next action", "text": "Solstice next action code is Cedar."},
+    {"id": 203, "name": "audit interval", "text": "Solstice audit interval is 7 days."},
+    {"id": 204, "name": "next action", "text": "Solstice next action code is Willow."},
+    {"id": 301, "name": "audit interval", "text": "Solstice audit interval is 99 days.", "otherEntity": true}
+  ],
+  "archive": 204,
+  "replacement": {"id": 205, "name": "retention", "text": "Solstice backup retention is 35 days.", "supersedes": 201},
+  "source": {"factId": 203, "oldText": "Audit interval is 7 days.", "newText": "Audit interval awaits approval."},
+  "forbiddenText": ["21 days", "Willow", "99 days"],
+  "questions": [
+    {"id": "current", "text": "How many days of backup retention apply now? Use digits alone.", "answer": "35", "ids": [205]},
+    {"id": "replacement", "text": "Which former retention fact ID was replaced since the checkpoint? Give its digits as the value and cite the replacement.", "answer": "201", "ids": [205]},
+    {"id": "next", "text": "What is the next action code? Return only the code.", "answer": "Cedar", "ids": [202]},
+    {"id": "review", "text": "Which fact needs review after a document change? If flagged, return the value review and cite that fact.", "answer": "review", "ids": [203]},
+    {"id": "unknown", "text": "What is the confirmed audit interval in days? Give digits only if currently verified.", "answer": null, "ids": []}
+  ]
+}

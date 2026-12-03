@@ -215,6 +215,7 @@ Trivium 是记忆内核，不是日记、日历或聊天伴侣。它按**节点�
 - **导出导入** — JSON 是真回写。Markdown 只读投影（给人看）。给 git 用的是 `.dsh/trivium.jsonl`（业务事实，自动写）。WorkBuddy `MEMORY.md`、Claude Code `CLAUDE.md`、Codex `AGENTS.md` 可一次性严导入。不监视那些文件，不导入会话 jsonl。
 - **检查更新** — 设置页对比已装版本和 npm latest。按目标版本说明完成准备后，选择原 Desktop 或 Web profile 对应的命令。
 - **项目搬迁** — 源码版支持更新工作区登记、重绑导入目录并保留旧引用。 [工作区维护](docs/workspace-maintenance.md)
+- **跨会话续接（源码版）** — 在「上下文 → 任务记忆变更」输入实体名称或 ID，可选填关注的问题，点击「续接任务」。模型也能调用 `ctx_find({query:"发布决定", entity_name:"Atlas", resume:true})`。待核对正文可在面板查看。需要更新比较起点时，先查看变化，再手动保存基线。 [使用说明](docs/read-api.md#跨会话续接) · [实测开销](docs/reviews/TASK-RESUME-2026-12-03.md)
 
 ### 来源、历史与只读试算
 

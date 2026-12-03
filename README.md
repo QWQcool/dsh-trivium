@@ -216,6 +216,7 @@ Injection detail: autoRecall considers up to 8 candidates when the step has user
 - **Export / import** — JSON is a real round-trip. Markdown is a read-only projection (for people). Git sync uses `.dsh/trivium.jsonl` (business facts, auto). One-shot strict import from WorkBuddy `MEMORY.md`, Claude Code `CLAUDE.md`, and Codex `AGENTS.md`. No watch of those files, no session jsonl dumps.
 - **Check for updates** — Settings compares the installed version with npm latest. Follow the target release instructions and choose the command for your existing Desktop or Web profile.
 - **Moving a project** — The source build can update workspace registration and rebind imported directories while preserving citations. [Workspace maintenance](docs/workspace-maintenance.md#english)
+- **Resume a task (source build)** — In **Context → Task memory changes**, enter an entity name or ID, optionally add a question, and select **Resume task**. The model can request the same context with `ctx_find({query:"release decision", entity_name:"Atlas", resume:true})`. Save a checkpoint explicitly when you want a new comparison point. Review flagged wording in the panel. [Measured costs and limits](docs/reviews/TASK-RESUME-2026-12-03.md)
 
 ### Export approved preferences (0.8.2)
 

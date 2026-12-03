@@ -39,8 +39,8 @@ function localBridge(bridge) {
   return endpoint;
 }
 
-async function measureReads(db, read) {
-  const methods = READ_METHODS.filter(name => typeof db[name] === 'function');
+export async function measureReads(db, read, extraMethods = []) {
+  const methods = [...new Set([...READ_METHODS, ...extraMethods])].filter(name => typeof db[name] === 'function');
   const counts = {};
   const overrides = [];
   try {

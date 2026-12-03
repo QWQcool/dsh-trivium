@@ -87,7 +87,7 @@ function createServer({withPending=false, damagedCwd}={}) {
   const fetchImpl = async (url, opts) => {
     const href = String(url);
     calls.push({ href, opts });
-    if(href.includes('/api/dsh-trivium/task-changes'))return new Promise(resolve=>tasks.push({href,method:opts?.method||'GET',body:opts?.body?JSON.parse(opts.body):null,reply(status,payload){resolve(response(status,payload));}}));
+    if(href.includes('/api/dsh-trivium/task-changes')||href.includes('/api/dsh-trivium/task-resume'))return new Promise(resolve=>tasks.push({href,method:opts?.method||'GET',body:opts?.body?JSON.parse(opts.body):null,reply(status,payload){resolve(response(status,payload));}}));
     if(href.includes('/api/dsh-trivium/document-evidence'))return new Promise(resolve=>documents.push({href,body:opts?.body?JSON.parse(opts.body):null,reply(status,payload){resolve(response(status,payload));}}));
     if(href.includes('/api/dsh-trivium/pending/review')) return new Promise(resolve=>reviews.push({href,body:JSON.parse(opts.body),reply(status,payload){resolve(response(status,payload));}}));
     if (href.includes('/api/dsh-trivium/entity-search')) {
@@ -303,7 +303,7 @@ const peek = (cwd,name='ALPHA_CURRENT',extras={}) => ({
   changes:[{id:201,kind:'updated',text:'Known task decision updated'}],...extras,
 });
 function chooseTask(app) {
-  field(card(app,'task-changes'),'Current entity ID').props.onChange({target:{value:'101'}});
+  field(card(app,'task-changes'),'Current entity ID or name').props.onChange({target:{value:'101'}});
   return app.render();
 }
 await check(async()=>{
@@ -338,6 +338,33 @@ await check(async()=>{
   const shown=textOf(card(app,'task-changes'));
   assert(shown.includes('BETA_CURRENT')&&!shown.includes('LATE_OTHER_SCOPE'),'late other-workspace result replaced B');
 },'Stale checkpoint conflicts require rechecking, and an Alpha reply arriving after the switch cannot replace Beta');
+
+await check(async()=>{
+  const app=await context(), requests=app.server.tasks, panel=()=>card(app,'task-changes');
+  const edit=(label,value)=>{field(panel(),label).props.onChange({target:{value}});app.render();};
+  edit('Current entity ID or name','Atlas');
+  edit('What to focus on (optional)','rollout');
+  const request=await answer(app,requests,button(panel(),'Resume task'),{
+    ok:false,code:'ENTITY_SEARCH_NAME_AMBIGUOUS',message:'Choose',choices:[{id:101,name:'Atlas A'},{id:102,name:'Atlas B'}],
+  },409);
+  assert(request.method==='POST'&&request.href.includes('/task-resume?')&&cwdOf(request.href)===ALPHA,'wrong endpoint');
+  assert(request.body.entityName==='Atlas'&&request.body.query==='rollout','missing selector or focus');
+  button(panel(),'#101 · Atlas A').props.onClick();app.render();
+  const result={ok:true,cwd:ALPHA,scope:{entityId:101,name:'Atlas A'},state:'changed',estimatedTokens:90,budgetTokens:300,
+    facts:[{id:201,text:'Check this wording',review:['document'],evidence:[{evidenceId:400,status:'source_changed'}]}],
+    retired:[{retiredId:202,reason:'archived'}],omittedFacts:2,omittedRetired:0,context:'COPY_ALPHA'};
+  const selected=await answer(app,requests,button(panel(),'Resume task'),result);
+  assert(selected.body.entityId===101&&selected.body.query==='rollout','choice lost focus');
+  const shown=textOf(panel());
+  for(const value of ['Verify first','#400','#202','COPY_ALPHA','90/300','Omitted 2'])assert(shown.includes(value),'missing '+value);
+  assert(!button(panel(),'Save this checkpoint'),'a partial resume enabled checkpoint save');
+  edit('What to focus on (optional)','other');
+  assert(!textOf(panel()).includes('COPY_ALPHA'),'old context remained after edit');
+  const late=button(panel(),'Resume task').props.onClick();await settle(1);app.render();
+  nodesOf(app.tree()).find(n=>n.type==='select'&&n.props?.value===ALPHA).props.onChange({target:{value:BETA}});
+  await settle();app.render();requests.at(-1).reply(200,result);await late;await settle();app.render();
+  assert(!textOf(panel()).includes('COPY_ALPHA'),'late resume crossed workspaces');
+},'Resume resolves ambiguity, shows review and omissions, and drops stale results without acknowledging a checkpoint');
 
 const SA={sourceId:'team-a/guide.md',documentId:'301',revision:'saved-a'}, SB={sourceId:'team-b/guide.md',documentId:'302',revision:'saved-b'};
 await check(async()=>{

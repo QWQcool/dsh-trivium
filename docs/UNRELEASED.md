@@ -4,6 +4,19 @@
 
 后续新增、改进、移除与升级影响从 `v0.9.6` 起记录。 [当前状态](CURRENT-STATE.md) · [路线图](ROADMAP.md)
 
+## 长任务续接和大库读写
+
+- 「上下文 → 任务记忆变更」新增「续接任务」。模型可按需调用 `ctx_find(resume:true)`，按实体读取当前决定、上次手动基线以来的变化、替代指针和待核对依据。面板保留待核对正文，模型续接文本只携带这些项的标识和复核信息。 [入口与边界](read-api.md#跨会话续接)
+- 按名称和别名查找可复用当前库的名称索引。同步词面查询只构建一次范围。快照在原生投影超限时可分批读取。文档和引用分配 ID 改用最大值，连续导入可复用上界及来源目录。
+- 兼容现有库、引用和手动基线。新增缓存仅驻留内存。回退到 0.9.6 时可继续使用原有检查点功能，调用方应去掉 `resume` 并改用分步读取。四个工具均保留。
+- 隔离 Web 完成重启和跨库验证。真实模型固定五题两组均答对并给出正确数字引用，续接每题少 4 次逻辑读取。 [实测、成本和限制](reviews/TASK-RESUME-2026-12-03.md)
+
+## Task resume and large libraries
+
+Choose **Resume task** under **Context → Task memory changes**, or request `ctx_find` with an entity and `resume:true`. A single read combines current facts, changes since the saved checkpoint and document review flags. Inspect disputed wording in the panel. Saving a checkpoint remains explicit.
+
+Name and alias lookup reuses a per-library index. Synchronous lexical reads reuse the first scope. Snapshot workers can page through large name projections. Document imports reuse the highest allocated ID and the source catalog between writes. Existing libraries, checkpoints and citations remain compatible. When reverting to 0.9.6, remove the optional flag and use separate reads. [Results and limits](reviews/TASK-RESUME-2026-12-03.md)
+
 ## 工作区维护
 
 - 状态、完整性和替代提案查询借用现有句柄或短暂只读检查。面板区分缺失、占用、格式、留存和搬迁状态，检查更新时分别给出 Desktop 和 Web 的命令。

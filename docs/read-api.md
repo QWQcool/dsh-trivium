@@ -153,6 +153,14 @@ admission. `entityId` is a positive safe integer; `query` is nonempty, at most
 4096 UTF-8 bytes. `limit` defaults to 5 and accepts 1–20 **per channel**. Unknown
 fields, execution-budget overrides, traversal depth overrides and arbitrary TQL are rejected.
 
+Alternatively supply `entityName` (up to 160 characters) in place of `entityId`.
+Exact normalized names and aliases must identify a single current entity.
+An ambiguous request returns 409 with up to eight choices and the total count.
+The source build projects IDs, names and aliases and reuses the complete index
+on the same tracked handle until a write. It checks current eligibility on lookup.
+The projection allows 50,000 rows, 8 MiB and 200,000 labels. On exhaustion,
+use an explicit ID. The graph limits below still apply to matches and neighbours.
+
 Optional `packTokens` is an integer in 0–2000, default 0 (disabled). A positive
 value adds `memoryPack` to this same read; it does not enable semantic search.
 The pack uses the admitted lexical candidates and their actual one-hop paths,
@@ -208,8 +216,8 @@ current-version association gaps. `scope.fingerprint` is a read-set digest,
 not a global identity or a write authorization token. Cache keys must also bind
 the workspace, source/generation, entity, question and channel options.
 
-Live queries build the scope, wait without a workspace write lock, then rebuild
-and compare the relevant read set before returning. Relevant body, membership,
+Synchronous reads build the scope once. When waiting for a provider, live queries
+release control and recheck the relevant read set before returning. Relevant body, membership,
 path or current-state changes yield `409 ENTITY_SEARCH_SCOPE_CHANGED`; close or
 reopen yields `409 ENTITY_SEARCH_SOURCE_CHANGED`. Embedding configuration changes
 yield `409 ENTITY_SEARCH_EMBEDDING_CHANGED`. There is no automatic retry/model
@@ -219,8 +227,10 @@ queries use an immutable verified generation and assess expiry at capture time.
 Budgets are shared across both validation passes and channels: 1000 distinct
 examined IDs (including revision validation), 10000 edge/probe units, 512 KiB of
 hydrated payload JSON, a 150ms cooperative CPU window excluding provider wait,
-and a 512 KiB encoded response. `work.cpuMs` measures the active-read wall window
-(`performance.now` minus provider wait), not OS CPU consumption. The HTTP
+and a 512 KiB encoded response. `work.cpuMs` measures the active-read wall window.
+Only the isolated immutable snapshot worker has a separate 500 ms window for
+name projection (`work.nameMs`), including fallback pages. Live name work counts
+towards the same 150 ms as graph reads. The HTTP
 handler has a 15s deadline from admission, including body/worker/provider time;
 it cannot account for client waiting before the host dispatches the handler.
 Provider wait reserves time for the final
@@ -420,6 +430,24 @@ In the current source, `ctx_find` accepts `followup_cursor` for a brief repeat o
 - `POST /api/dsh-trivium/task-changes?cwd=…` 接收 `{entityId,viewRevision,action:"remember"}`。忘记用 `action:"forget"`，将展示出的 `forgetRevision` 作为请求的 `viewRevision`。两者均以单独回执为准，旧标记及预览后发生的变更会被拒为 409。
 - 只使用明确、已打开的工作区和一跳当前事实；保留已有工作预算，单个比较最多 128 个当前事实（含实体），每工作区最多 32 个基线。超限、读文件异常或身份无法验证时不会当作“没有变化”，也不会自动清除。
 - 比较位置在工作区本地的 `.dsh/trivium.task-checkpoints.json`，只保存身份和版本哈希，不复制原文。它不是 TDB 事实、备份或完整审计，不会进入模型上下文；不改变 `ctx_find` 的短时追问 Cursor、自动召回、工具或默认开关。
+
+## 跨会话续接
+
+源码版在同一张卡片提供「续接任务」。输入实体 ID 或精确名称、别名，可选填这次关注的问题。遇到重名先选 ID。续接只读，切换工作区后需重新请求。需要推进基线时，仍由用户查看变化并确认保存。
+
+```http
+POST /api/dsh-trivium/task-resume?cwd=<URL-encoded-workspace>
+Content-Type: application/json
+
+{"entityName":"Atlas","query":"发布前还要核对什么","limit":8,"packTokens":300}
+```
+
+- 工作区须已打开。选择 `entityId` 或 `entityName` 之一。接口要求非空 `query`，最多 4096 UTF-8 字节。面板留空时使用通用续接查询。问题用于排序，范围仍由实体决定。
+- 模型调用 `ctx_find({query:"发布前还要核对什么",entity_name:"Atlas",resume:true,top_k:8,pack_tokens:300})`，也可改用 `entity_id`。续接按请求即时生成，不能与 `since`、`followup_cursor` 或 `include_stale:true` 混用。默认召回沿用原行为。生成续接文本的模型和 embedding 调用均为零。
+- 范围为当前工作区的实体及一跳，沿用 128 条检查点上限。只列当前决定、偏好和经验。优先匹配问题，缺少匹配时优先变化、待核对项和决定。替代关系给出旧 ID，归档、过期或离开范围的记录只给 ID 和原因。只有仍在范围内的当前事实 ID 可作引用。
+- `state` 表示与手动基线相比的净变化。首次为 `no_checkpoint`。实体身份改变为 `anchor_replaced`，旧数据缺少稳定标识为 `identity_unavailable`，这两种情况只显示当前信息。即使 `unchanged` 也会核对最新文档依据。检查点由同一工作区、同一实体的会话共享。
+- 每次批量检查最多 128 条依据关联。超出时标记 `evidenceIncomplete`，所有返回项均需核对。文档变更、待处理提案、同名冲突等均标记 `review`。面板的 `facts` 保留核对正文，模型读取的 `context` 对这些行只提供编号、类型、状态和指针。相同类型和名称的不同表述成组保留或省略。
+- `limit` 为 1–20 条当前事实，默认 8。文本预算为 96–1200，默认 300。`estimatedTokens` 只估算 `context`。`omittedFacts`、`omittedReview`（前者的子集）、`omittedRetired` 和 `scopeGaps` 指明覆盖缺口，文本省略零值。空结果或部分覆盖时仍需按问题判断。`work` 记录实体范围读取，完整 TDB 调用次数含依据检查，见[对照评测](reviews/TASK-RESUME-2026-12-03.md)。
 
 ## 在选定文档来源内查找原文
 
