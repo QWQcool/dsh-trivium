@@ -1,11 +1,12 @@
 # 当前状态
 
-更新于 2026-11-30。这里记录已实现、已验证和尚未交付的边界。后续任务统一见 [ROADMAP](ROADMAP.md)。历史报告里的“当前/下一步”按原日期理解。
+更新于 2026-12-03。这里记录已实现、已验证和尚未交付的边界。后续任务统一见 [ROADMAP](ROADMAP.md)。历史报告里的“当前/下一步”按原日期理解。
 
 ## 发布包与源码
 
 | 范围 | 状态 |
 |---|---|
+| 未发布源码 | 自动抽取按陈述区分同轮事实，超额候选本地续写，长用户消息分段，损坏响应保留待重试。隔离宿主事件测试中，8 条决定经一次受控模型请求全部写入，重开后能继续处理中断片段和并发追加的消息。详见[未发布改动与回退边界](UNRELEASED.md)。 |
 | npm 发布包 | 正式版 `latest = 0.9.6`，运行内核 TDB 0.9.4，tag `v0.9.6`。npm 与 GitHub Release 附件验明一致。 [发布回执](release-0.9.6.md#发布回执) · [English](release-0.9.6.en.md#publication-receipt) |
 | 0.9.5 功能基线 | 修复 [#10](https://github.com/QWQcool/dsh-trivium/issues/10)、[#9](https://github.com/QWQcool/dsh-trivium/issues/9) 与 [PR #8](https://github.com/QWQcool/dsh-trivium/pull/8)，内核与默认开关不变。功能已合入 [main@725f340](https://github.com/QWQcool/dsh-trivium/commit/725f34042e969e99bb0b751d06e72f272f675b44)，保留 PR #8 原始提交。 [中文](release-0.9.5.md) · [English](release-0.9.5.en.md) |
 | 0.9.4 功能基线 | `1a66a30`：任务记忆变更、选定来源文档检索、重复引用分组及两处读取边界修复。 [验证记录](reviews/NPM-RELEASE-0.9.4-2026-11-24.json) |

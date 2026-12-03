@@ -33,6 +33,14 @@ if (mode === "recover") {
   const agent = (id) => ({ session: { id, header: { cwd: workspace } }, inject() {} });
   assert.equal(extract.loadPendingWindows(workspace).length, 2);
   await start({ agent: agent("restart-a") });
+  assert.ok(extract.loadPendingWindows(workspace).some(row => row.sessionId === "old-a"),
+    "an unavailable provider cannot acknowledge a previously failed paid page");
+  ctx.llm = { async *stream() {
+    yield { type: "text-delta", index: 0, text: '{"candidates":[]}' };
+  } };
+  const recovered = agent("restart-with-provider");
+  recovered.session.requestHeader = () => ({ config: { provider: "stub", model: "stub" } });
+  await start({ agent: recovered });
   assert.equal(extract.loadPendingWindows(workspace).length, 0);
   await start({ agent: agent("restart-b") });
   assert.equal(extract.loadPendingWindows(workspace).length, 0);
@@ -42,7 +50,7 @@ if (mode === "recover") {
   const payloads = db.allNodeIds().map((id) => db.get(id)?.payload).filter(Boolean);
   assert.equal(payloads.find((row) => String(row.text || "").includes("人工确认"))?.source?.sessionId, "old-a");
   assert.equal(payloads.find((row) => String(row.text || "").includes("人工核对"))?.source?.sessionId, "session-b");
-  const unknownAgent = { session: { id:"restart-unknown", header:{cwd:unknownWorkspace} }, inject(){} };
+  const unknownAgent = { session: { id:"restart-unknown", header:{cwd:unknownWorkspace}, requestHeader: recovered.session.requestHeader }, inject(){} };
   await start({ agent: unknownAgent });
   const unknownDb = await store.openWorkspaceDb(unknownWorkspace);
   const unknownRows = unknownDb.allNodeIds().map((id) => unknownDb.get(id)?.payload).filter(Boolean);
@@ -209,6 +217,7 @@ try {
   mkdirSync(dirname(unknownFile),{recursive:true});
   writeFileSync(unknownFile,JSON.stringify({turns:[{role:"user",text:"记住，以后发布前必须人工复核。"}]}),"utf8");
   const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "recover", cwd, unknown], {env:process.env,encoding:"utf8"});
+  if (child.status !== 0) console.error(child.stderr);
   check(child.status === 0, "fresh process restores both queued windows and can find both facts");
   console.log(`P62: ${checks}/${checks}`);
 } finally {

@@ -534,8 +534,10 @@ try {
         assert.equal(calls, 1);
         assert.equal(failedIds.length, 2, 'the fact was written before the proposal failed');
         assert.equal(review.listSupersedeProposals(entryDb).length, 0);
-        // Failure bookkeeping may add `error`; the event and window must stay exact.
-        assert.deepEqual(extract.loadPendingWindows(entryWs).map(({ error, ...saved }) => saved), [originalWindow]);
+        const [saved] = extract.loadPendingWindows(entryWs);
+        assert.equal(saved.sessionId, originalWindow.sessionId);
+        assert.deepEqual(saved.turns, originalWindow.turns);
+        assert.ok(saved.progress.queued.length, 'keep the paid response for local proposal recovery');
       }, `${kind}: a real-entry proposal failure retains the identical historical window`);
       await check(() => {
         const status = plugin.workspaceStatus(entryWs);
@@ -549,7 +551,7 @@ try {
     await start('healed');
     const entryProposal = review.listSupersedeProposals(entryDb)[0];
     await check(() => {
-      assert.equal(calls, 2, 'the retained window was actually replayed');
+      assert.equal(calls, 1, 'replay completes the proposal without paying for the same answer twice');
       assert.deepEqual(extract.loadPendingWindows(entryWs), []);
       assert.equal(review.listSupersedeProposals(entryDb).length, 1);
       assert.deepEqual(store.findByType(entryDb, 'decision').map((row) => row.id).sort(), failedIds);
@@ -574,7 +576,7 @@ try {
       await check(() => assert.deepEqual(extract.loadPendingWindows(entryWs), [originalWindow]), 'the unlocated rejection replay uses the same saved window');
       await start('rejected-replay');
       await check(() => {
-        assert.equal(calls, 3);
+        assert.equal(calls, 2);
         assert.deepEqual(extract.loadPendingWindows(entryWs), []);
         assert.equal(review.listSupersedeProposals(entryDb).length, 0);
         assert.deepEqual(entryDb.get(entryProposal.id).payload.rejectedSupersedes, [entryOld]);

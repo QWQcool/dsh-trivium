@@ -3,3 +3,22 @@
 当前 npm 发布基线为 `dsh-trivium@0.9.6`，运行 `triviumdb@0.9.4`。 [中文](release-0.9.6.md) · [English](release-0.9.6.en.md)
 
 后续新增、改进、移除与升级影响从 `v0.9.6` 起记录。 [当前状态](CURRENT-STATE.md) · [路线图](ROADMAP.md)
+
+## 自动抽取与断点续写
+
+- **修复误合并。** 同一条消息可以给同一个项目定下多项决定。抽取按具体陈述和来源识别重放，分别保留各项决定、数字、否定和引用。无法可靠判为同一事实的改写可能分别保留。已有历史节点保留原样。
+- **超额续写。** 一批最多处理 6 条决定，全部类型合计最多 24 条、3,000 字符。其余候选先留在工作区，本地分批续写并重新核对来源。模型或本地规则提取的单条事实超过 240 字符时，全文进入人工核对，避免相同开头掩盖不同结论。超过 2,000 字符时可先分条记住，再不采纳原候选。
+- **长消息分段。** 用户消息从宿主事件保留到待处理窗口，每次送入最多 2,400 字符的对话片段。优先按句切分，必要时让相邻片段重叠。助手和工具仍沿用摘要长度。后续片段可以增加模型请求，正常后台续跑沿用冷却时间。已完成片段按原事件内容识别。
+- **失败可见。** 合法空列表表示本段没有模型候选。损坏响应保留原文供后续事件或重启重试，部分有效的候选仍可处理。运行记录的待补写列表区分本地续写、剩余对话、响应损坏和模型不可用。已经保存的有效模型候选在写入中断后可本地恢复。若进程在响应保存之前退出，仍可能需要重发该段。
+- **兼容与回退。** 进度和候选随原有 `.dsh/trivium-pending.json` 保存，旧窗口可直接读取。较长的用户原文会增加待处理文件大小，人工核对记录也可保留原始来源。TDB 仍为 0.9.4。本次无需转换数据库。回退到旧插件前应先处理完待续写窗口并留存整组工作区文件，旧插件无法识别分段进度。此前已被旧版截掉的内容需要从原对话补录。
+
+隔离专项见 [同轮事实](../scripts/smoke-p130.mjs)、[响应解析](../scripts/smoke-p131.mjs)、[预算和中断](../scripts/smoke-p132.mjs)、[宿主事件重放](../scripts/smoke-p133.mjs)。测试使用合成数据、真实 TDB 和受控模型响应。
+
+2026-12-03 用 `node scripts/memory-eval.mjs --reps 1` 复跑 26 个冻结场景。预期事实写入 9/9，旧事实保留 6/6，3 个工具回显均被拦住，1 条缺来源候选进入复核。可回答题的首位检索和记忆包均命中 12/12，禁用证据命中和预算超限均为 0。真实模型回答质量和长对话 token 成本仍待实测。
+
+## Automatic extraction and recovery
+
+- Separate decisions from one message retain their own evidence. Exact retries reuse the recorded fact. Ambiguous paraphrases may remain separate. Existing history is preserved.
+- Overflow resumes in local batches with source checks. Candidates longer than 240 characters go to review with their full text. Split entries over 2,000 characters before dismissing the original.
+- Long user messages are processed in segments of up to 2,400 transcript characters. Additional segments can require additional model calls. A malformed response leaves the segment pending. Saved candidates can resume locally after a failed write. A crash before the response is saved can require another request.
+- The existing pending file accepts older windows and now stores progress. Longer source text can increase pending and review storage. TDB stays at 0.9.4. Before downgrading, finish outstanding batches and retain the full workspace file group. Older plugins cannot resume the new checkpoints.
