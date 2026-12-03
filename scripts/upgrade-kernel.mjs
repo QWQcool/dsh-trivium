@@ -2,16 +2,17 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
-  constants, copyFileSync, createReadStream, lstatSync, mkdirSync, readdirSync, realpathSync, renameSync,
+  constants, copyFileSync, createReadStream, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, unlinkSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { atomicWriteFile } from "../lib/atomic.js";
 import { databaseDimension, openExistingDatabaseReadOnly, validateDatabaseDimension } from "../lib/database-dimensions.js";
-import { DATABASE_FORMAT, KERNEL_VERSION, needsWorkspaceKernelMarker, readDatabaseFormat, readUpgradeState,
+import { DATABASE_FORMAT, KERNEL_VERSION, assertWorkspaceUpgradeIdle, needsWorkspaceKernelMarker, readDatabaseFormat, readUpgradeRecord, readUpgradeState, relocationPath,
   upgradeDirectory, upgradeStatePath, upgradingPhases, workspaceIdentity } from "../lib/upgrade-state.js";
 import { acquireWorkspaceLock } from "../lib/workspace-lock.js";
+import { assertHandoffLocation, handoffPath, readHandoffRecord } from "../lib/handoff-state.js";
 
 const require = createRequire(import.meta.url);
 const databaseName = "trivium.tdb";
@@ -187,6 +188,7 @@ function requireCurrent(path) {
 }
 
 async function prepare(cwd, state) {
+  assertHandoffLocation(cwd);
   const live = join(cwd, ".dsh");
   const resuming = state?.mode === "direct" && state.phase === "preparing";
   if (!resuming && upgradingPhases.has(state?.phase))
@@ -233,6 +235,7 @@ async function activate(cwd, state) {
 }
 
 async function migrate(cwd, state, args) {
+  assertHandoffLocation(cwd);
   if (state?.phase === "active") {
     if (format(paths(cwd, state).live) !== targetFormat) fail("UPGRADE_LAYOUT_CONFLICT", "The active library differs from its upgrade record.");
     return state;
@@ -309,10 +312,156 @@ async function rollback(cwd, state) {
     const restore = "restore-" + randomUUID();
     copyTree(old, join(run, restore));
     await verify(join(run, restore), state.source);
-    state = save(cwd, state, "rolling-back", { restore, rollbackSource: await fingerprint(live) });
+    // Keep the original recovery group byte-for-byte intact. Only the working
+    // copy of a relocated inbox needs a different physical owner on restore.
+    let restoreDigest = state.source;
+    if (state.retainedWorkspace && state.retainedWorkspace !== state.workspace) {
+      const inbox = join(run, restore, "trivium-handoff.json");
+      const record = readHandoffRecord(inbox);
+      if (record) {
+        if (record.workspace !== state.retainedWorkspace) fail("UPGRADE_LAYOUT_CONFLICT", "The retained inbox belongs to a different workspace.");
+        writeRecord(inbox, { ...record, workspace: state.workspace });
+        restoreDigest = await fingerprint(join(run, restore));
+      }
+    }
+    state = save(cwd, state, "rolling-back", { restore, rollbackSource: await fingerprint(live), restoreDigest });
   }
-  await exchange(cwd, { live, saved: newer, incoming: join(run, state.restore), outgoingDigest: state.rollbackSource, incomingDigest: state.source });
+  await exchange(cwd, { live, saved: newer, incoming: join(run, state.restore), outgoingDigest: state.rollbackSource, incomingDigest: state.restoreDigest ?? state.source });
   return save(cwd, state, "rolled-back");
+}
+
+function writeRecord(file, record) {
+  atomicWriteFile(file, JSON.stringify(record, null, 2) + "\n", { mode: 0o600 });
+}
+
+function relocationInProgress(cwd) {
+  const file = relocationPath(cwd), stat = entry(file);
+  if (!stat) return null;
+  if (!stat.isFile()) fail("RELOCATION_INVALID", "Invalid relocation journal.");
+  const record = JSON.parse(readFileSync(file, "utf8"));
+  if (record?.version !== 1 || !isAbsolute(record.from) || record.to !== workspaceIdentity(cwd)
+      || !/^[a-f0-9]{64}$/.test(record.previewId) || !/^[a-f0-9]{64}$/.test(record.libraryId))
+    fail("RELOCATION_INVALID", "Restore the relocation journal for this workspace.");
+  return record;
+}
+
+function maintenanceLibrary(cwd, command) {
+  const live = join(cwd, ".dsh");
+  const version = format(live);
+  if (version === null) {
+    // Workers can submit to an inbox before its first owner opens a database.
+    if (command !== "relocate" || !entry(handoffPath(cwd))?.isFile())
+      fail("UPGRADE_SOURCE_FORMAT", "Choose a moved workspace containing its complete library.");
+    needsWorkspaceKernelMarker(cwd, readUpgradeRecord(cwd));
+  }
+  if (version !== null && (version < 5 || version > targetFormat))
+    fail("UPGRADE_SOURCE_FORMAT", "Use the maintenance tool compatible with this database format.");
+  return { live, version };
+}
+
+async function withMaintenanceLock(cwd, options, fn) {
+  const lock = acquireWorkspaceLock(cwd, { ...options, maintenance: true });
+  if (!lock.ok) fail("UPGRADE_BUSY", "Stop all hosts and wait for the current workspace operation to finish.");
+  try { return await fn(); }
+  finally { lock.release(); }
+}
+
+// The user moves the complete project while offline. Explicitly adopt just
+// the matching physical identities, without modifying database or backup files.
+async function relocate(cwd, args, { live, version }) {
+  const { relocateWorkspaceSettings, settingsFilePath } = await import("../lib/settings.js");
+  const fromPath = resolve(args.from), to = workspaceIdentity(cwd);
+  const from = process.platform === "win32" ? fromPath.toLowerCase() : fromPath;
+  if (from === to || entry(join(fromPath, ".dsh", databaseName)) || entry(upgradeStatePath(fromPath)) || entry(handoffPath(fromPath)))
+    fail("RELOCATION_SOURCE_ACTIVE", "Supply the previous physical path after moving the whole project. A second library at that path is ambiguous.");
+  const settingsFile = settingsFilePath();
+  const settingsRelative = relative(live, settingsFile);
+  if (!isAbsolute(settingsRelative) && settingsRelative.split(sep)[0] !== "..")
+    fail("RELOCATION_CONFLICT", "Use a shared settings file outside the library being relocated.");
+  const pending = relocationInProgress(cwd);
+  if (pending && pending.from !== from) fail("RELOCATION_CONFLICT", "Resume using the original --from path shown by status.");
+  const state = readUpgradeRecord(cwd);
+  if (upgradingPhases.has(state?.phase))
+    fail("UPGRADE_OPERATION_PENDING", "Restore the original project path and finish the interrupted upgrade or rollback before relocating.");
+  let retainedWorkspace = state?.retainedWorkspace || from;
+  if (state) {
+    const layout = paths(cwd, state);
+    if (state.phase === "active" || directory(layout.old)) await verify(layout.old, state.source);
+    if (state.phase === "active" && version !== targetFormat)
+      fail("UPGRADE_LAYOUT_CONFLICT", "The active library format differs from the recorded upgrade.");
+    if (state.phase === "active") {
+      const retained = readHandoffRecord(join(layout.old, "trivium-handoff.json"));
+      if (retained && ![from, to, state.retainedWorkspace].includes(retained.workspace))
+        fail("RELOCATION_CONFLICT", "The retained inbox belongs to another workspace.");
+      if (retained) retainedWorkspace = retained.workspace;
+    }
+  }
+  const inbox = handoffPath(cwd);
+  if (entry(inbox) && !entry(inbox).isFile()) fail("RELOCATION_CONFLICT", "Expected a regular handoff file.");
+  const handoff = readHandoffRecord(inbox);
+  const settings = relocateWorkspaceSettings(fromPath, cwd, { dryRun: true });
+  const owners = [state, handoff].filter(Boolean).map(record => record.workspace);
+  if (owners.some(owner => owner !== from && owner !== to)
+      || (!pending && owners.includes(to) && !owners.includes(from) && settings.changed))
+    fail("RELOCATION_CONFLICT", "The previous path must match the upgrade journal and handoff owner.");
+  const journal = state && { ...state, workspace: to, retainedWorkspace };
+  const movedInbox = handoff && { ...handoff, workspace: to };
+  const library = await fingerprint(live, name => !["trivium-write.lock", "trivium-handoff.json", "trivium-handoff.json.lock"].includes(name)
+    && !/^trivium-handoff\.json\.[0-9a-f-]{36}\.tmp$/.test(name));
+  // Hash the intended final records so a crash between their individual
+  // atomic replacements can resume with the original confirmation.
+  const libraryId = createHash("sha256").update(JSON.stringify({
+    from, to, library, journal, movedInbox, settingsFile,
+  })).digest("hex");
+  if (pending && pending.libraryId !== libraryId)
+    fail("RELOCATION_CONFLICT", "The library, records or settings location changed during relocation. Restore the matching files and resume.");
+  const previewId = createHash("sha256").update(libraryId + settings.revision).digest("hex");
+  const changed = Boolean(pending || owners.includes(from) || settings.changed);
+  const result = { workspace: cwd, from: fromPath, previewId, pending: !!pending, changed, applied: false,
+    activeFormat: version, upgradeRecord: !!state, handoffReceipts: handoff?.entries.length || 0, settingsFile, settings,
+    next: "Use sources and rebind for imported directories before importing from their new locations." };
+  if (!args.confirm || !changed) return result;
+  if (args.confirm !== previewId) fail("RELOCATION_CHANGED", "The workspace changed. Preview relocation again.");
+  relocateWorkspaceSettings(fromPath, cwd, { beforeWrite(current) {
+    if (current.revision !== settings.revision) fail("RELOCATION_CHANGED", "The registry changed. Preview relocation again.");
+    writeRecord(relocationPath(cwd), { version: 1, from, to, previewId, libraryId });
+    if (handoff?.workspace === from) writeRecord(inbox, movedInbox);
+    if (state) writeRecord(upgradeStatePath(cwd), journal);
+  } });
+  unlinkSync(relocationPath(cwd));
+  return { ...result, pending: false, applied: true };
+}
+
+async function maintenance(command, cwd, args) {
+  const { live, version } = maintenanceLibrary(cwd, command);
+  if (command !== "relocate") {
+    assertWorkspaceUpgradeIdle(cwd);
+    assertHandoffLocation(cwd);
+  }
+  const execute = async () => {
+    // A native read lease also excludes a live writer. A missing lock file
+    // must never be created as a side effect of preview.
+    let db;
+    if (version === targetFormat) {
+      if (!entry(join(live, databaseName + ".lock"))?.isFile())
+        fail("UPGRADE_LAYOUT_CONFLICT", "Restore the complete library including the database coordination file.");
+      db = readDatabase(live);
+    }
+    try {
+      if (command === "relocate") return await relocate(cwd, args, { live, version });
+      requireCurrent(live);
+      const docs = await import("../lib/document-evidence.js");
+      if (command === "sources") return { workspace: cwd, directories: docs.listEvidenceDirectories(db, { workspace: cwd }) };
+      const options = { workspace: cwd, from: args.from, dir: args.dir };
+      return args.confirm
+        ? docs.rebindEvidenceDirectory(db, { ...options, previewId: args.confirm })
+        : docs.previewEvidenceRebind(db, options);
+    } finally { db?.close(); }
+  };
+  if (!args.confirm) return execute();
+  return withMaintenanceLock(cwd, {}, () => command === "relocate"
+    ? withMaintenanceLock(cwd, { file: join(live, "trivium-handoff.json.lock") }, execute)
+    : execute());
 }
 
 function check(cwd, _state, args) {
@@ -332,6 +481,11 @@ function check(cwd, _state, args) {
 }
 
 const help = `Usage: dsh-trivium-upgrade <status|check|prepare|migrate|rollback> <workspace> [--upstream <checkout>] [--tool <executable>] [--python <command>]
+       dsh-trivium-upgrade relocate <new-workspace> --from <old-absolute-workspace> [--confirm <previewId>]
+       dsh-trivium-upgrade sources <workspace>
+       dsh-trivium-upgrade rebind <workspace> --from <old-absolute-directory-or-digest> --dir <new-relative-directory> [--confirm <previewId>]
+Move the complete offline project first. Preview relocation, then repeat with its previewId.
+Rebind each imported directory before previewing and confirming its next document import.
 Stop all workspace hosts first. Use prepare before upgrading an existing format ${targetFormat} library in place.
 For older formats, use check and migrate with the official TDB v${targetKernel} migration tool.
 Resume an interrupted operation with prepare, migrate, or rollback according to status.`;
@@ -341,19 +495,42 @@ const operations = { check, prepare, migrate, rollback };
 async function run(argv) {
   if (!argv.length || argv.includes("--help") || argv.includes("-h")) { console.log(help); return; }
   const [command, workspace, ...rest] = argv;
-  if (!(command === "status" || Object.hasOwn(operations, command)) || !workspace || workspace.startsWith("-"))
+  const maintaining = ["relocate", "sources", "rebind"].includes(command);
+  if (!(maintaining || command === "status" || Object.hasOwn(operations, command)) || !workspace || workspace.startsWith("-"))
     fail("UPGRADE_ARGUMENTS", help);
   const args = {};
+  const allowed = command === "relocate" ? ["--from", "--confirm"] : command === "rebind" ? ["--from", "--dir", "--confirm"]
+    : maintaining ? [] : ["--upstream", "--tool", "--python"];
   for (let i = 0; i < rest.length; i += 2) {
     const key = rest[i].slice(2), value = rest[i + 1];
-    if (!["--upstream", "--tool", "--python"].includes(rest[i]) || !value || value.startsWith("--") || args[key])
+    if (!allowed.includes(rest[i]) || !value || value.startsWith("--") || args[key])
       fail("UPGRADE_ARGUMENTS", help);
     args[key] = value;
   }
+  if ((command === "relocate" && (!args.from || !isAbsolute(args.from))) ||
+      (command === "rebind" && (!args.from || !args.dir)) ||
+      (args.confirm && !/^[a-f0-9]{64}$/.test(args.confirm))) fail("UPGRADE_ARGUMENTS", help);
   const cwd = realpathSync(resolve(workspace)), base = upgradeDirectory(cwd);
   if (!directory(cwd)) fail("UPGRADE_PATH_INVALID", "Choose an existing workspace directory.");
   if (command === "status") {
-    const state = readUpgradeState(cwd);
+    const state = readUpgradeRecord(cwd);
+    const pending = relocationInProgress(cwd);
+    let owner = state?.workspace;
+    if (entry(handoffPath(cwd))?.isFile()) {
+      try {
+        const inboxOwner = readHandoffRecord(handoffPath(cwd))?.workspace;
+        if (inboxOwner && inboxOwner !== workspaceIdentity(cwd)) owner = inboxOwner;
+      }
+      catch { /* A damaged inbox must not hide upgrade recovery information. */ }
+    }
+    if (pending || (owner && owner !== workspaceIdentity(cwd))) {
+      console.log(JSON.stringify({ workspace: cwd, phase: state?.phase || "none",
+        relocation: pending ? "pending" : "required", from: pending?.from || owner,
+        previewId: pending?.previewId, next: upgradingPhases.has(state?.phase)
+          ? "Return to the previous path and finish the interrupted operation."
+          : "Run relocate with --from, then repeat with --confirm and the previewId." }, null, 2));
+      return;
+    }
     const layout = state && directory(join(base, state.attempt)) ? paths(cwd, state) : null;
     const live = join(cwd, ".dsh");
     let activeFormat;
@@ -379,14 +556,19 @@ async function run(argv) {
   const liveIdentity = directory(live) ? workspaceIdentity(live) : null;
   if (hostHomes.some(path => entry(path) && workspaceIdentity(path) === liveIdentity))
     fail("UPGRADE_PATH_INVALID", "Choose a workspace library. The global DeepSeek Harness profile cannot be switched.");
+  if (maintaining && !args.confirm) {
+    console.log(JSON.stringify(await maintenance(command, cwd, args), null, 2));
+    return;
+  }
+  if (maintaining) maintenanceLibrary(cwd, command);
   if (!directory(base)) mkdirSync(base, { mode: 0o700 });
   const lockFile = join(base, "operation.lock");
   if (entry(lockFile) && !entry(lockFile).isFile()) fail("UPGRADE_PATH_INVALID", `Invalid lock at ${lockFile}`);
   const lock = acquireWorkspaceLock(cwd, { file: lockFile, maintenance: true });
   if (!lock.ok) fail("UPGRADE_BUSY", "Another upgrade operation owns the workspace.");
   try {
-    const state = readUpgradeState(cwd);
-    const result = await operations[command](cwd, state, args);
+    const result = maintaining ? await maintenance(command, cwd, args)
+      : await operations[command](cwd, readUpgradeState(cwd), args);
     console.log(JSON.stringify(result, null, 2));
   } finally { lock.release(); }
 }

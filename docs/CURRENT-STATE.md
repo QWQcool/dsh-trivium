@@ -6,6 +6,7 @@
 
 | 范围 | 状态 |
 |---|---|
+| 工作区维护（源码） | 状态、完整性和替代提案查询可只读检查关闭的库。设置写入在锁内合并。离线工具支持搬迁续跑和按目录重绑来源。隔离专项覆盖四进程配置竞争、两次搬迁、写入中断、回退和旧引用。 [操作与恢复](workspace-maintenance.md) |
 | 未发布源码 | 自动抽取按陈述区分同轮事实，超额候选本地续写，长用户消息分段，损坏响应保留待重试。隔离宿主事件测试中，8 条决定经一次受控模型请求全部写入，重开后能继续处理中断片段和并发追加的消息。详见[未发布改动与回退边界](UNRELEASED.md)。 |
 | npm 发布包 | 正式版 `latest = 0.9.6`，运行内核 TDB 0.9.4，tag `v0.9.6`。npm 与 GitHub Release 附件验明一致。 [发布回执](release-0.9.6.md#发布回执) · [English](release-0.9.6.en.md#publication-receipt) |
 | 0.9.5 功能基线 | 修复 [#10](https://github.com/QWQcool/dsh-trivium/issues/10)、[#9](https://github.com/QWQcool/dsh-trivium/issues/9) 与 [PR #8](https://github.com/QWQcool/dsh-trivium/pull/8)，内核与默认开关不变。功能已合入 [main@725f340](https://github.com/QWQcool/dsh-trivium/commit/725f34042e969e99bb0b751d06e72f272f675b44)，保留 PR #8 原始提交。 [中文](release-0.9.5.md) · [English](release-0.9.5.en.md) |
@@ -22,7 +23,7 @@
 | 本机交接与中央复核 | 隔离 DeepSeek Harness 0.2.2-rc.3 Web 中，两条自动交接新增一个节点并保留两份回执。人工确认和补充依据共用一个节点，不采纳生成记录且未新增节点。两个合成库均保留原记忆，原抽取队列不变，切库后复核记录按范围显示。专项 `p116`、旧交接 `p110`、复核 `p105`/`p108` 和面板 `p101` 通过。模型和 embedding 请求均为 0。[协议](handoff-protocol.md) |
 | 0.9.2 发布范围 | 沿用隔离 Web 的迁移回退、跨语言与数字引用和记忆回显验收。发布包的核对范围见回执。[回执](release-0.9.2.md#发布回执) |
 | 面板错误态实机（11 月 20 日） | 官方 `dsh web` + npm 0.9.2 + 隔离 `DSH_HOME`，1202 节点合成库实测 `422 WORK_LIMIT`（27 ms）、`409 WORKSPACE_NOT_OPEN`（1 ms）、`404 ENTITY_NOT_FOUND`（22 ms）、`404 SNAPSHOT_NOT_FOUND`（2 ms）；8 个并发检索全部 422，未出现 429 | 429/408/409 SCOPE_CHANGED 与迟到应答**未复现**：同步执行 + 1000 节点预算先于 150 ms 窗口触发，需要异步等待点或故障注入才能产生。界面层本轮未驱动（Chromium 构建缺 `icudtl.dat`，Edge 会挂到用户会话）。[记录](reviews/PANEL-ERROR-STATES-2026-11-20.md) |
-| 运行依赖 | npm 0.9.6 固定 `triviumdb@0.9.4`。已有格式 15 库先用 `prepare` 留存整组旧库，插件在创建可写句柄前检查留存状态。格式 13 继续走官方离线迁移。 [内核升级、恢复与回退](kernel-upgrade.md) |
+| 运行依赖 | npm 0.9.6 固定 `triviumdb@0.9.4`。已有格式 15 库先用 `prepare` 留存整组旧库，插件在创建可写句柄前检查留存状态。格式 13 继续走官方离线迁移。 [内核升级、恢复与回退](release-tdb-0.9.4-candidate.md) |
 | 0.9.3 成品验收 | 发布的 tarball 已在隔离 Web 通过干净安装、拦截未留存格式 15 旧库、留存后写入及回退。17 个原文件逐字节恢复，升级后 27 个文件留在 `after`。 [包校验与验收](kernel-upgrade.md#093-候选包验收) |
 | TDB 0.9.3 升级专项 | 隔离 Web 验证了格式 15 原位打开、格式 13→15 官方迁移，以及首个可写检查点后的中断恢复和回退。原库各 17、23 个文件逐字节恢复，两个工作区均保留原文档引用、只读快照和四份交接回执。 [验收范围](kernel-upgrade.md#隔离-web-验收) |
 | 跨语言追问、文档定向复核 | 20 次真实模型配对中，两路有支持证据却回答 `unknown` 均从 1 次降到 0 次。文档修订只提醒 22 条关联中受影响的 5 条，原引用在隔离 Web 重开后仍可读。 [用量、格式失分与原始结果](reviews/FOLLOWUP-DOCUMENT-REVIEW-2026-11-19.md) |

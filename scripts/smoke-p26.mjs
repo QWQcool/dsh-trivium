@@ -508,6 +508,58 @@ const tests = [
     assert.ok(!p.elements().some((el) => el.props["data-receipt-action"] === "delete"), "no receipt for a cancelled action");
     assert.ok(!p.elements().some((el) => el.props.role === "alertdialog"), "cancelling closes the confirmation");
   }],
+  ["update instructions keep Desktop and Web on their own profiles", async () => {
+    const { checkNpmUpdate } = await import("../lib/update.js");
+    const previous = globalThis.fetch;
+    let update;
+    try {
+      globalThis.fetch = async () => ({ ok: true, json: async () => ({ version: "99.2.1" }) });
+      update = await checkNpmUpdate({ force: true });
+    } finally {
+      globalThis.fetch = previous;
+    }
+    assert.equal(update.command, update.commands.web);
+    const p = await loaded();
+    await openPage(p, "settings");
+    p.button("Check for updates").props.onClick();
+    await p.flush();
+    await p.reply(p.take("update"), update);
+    for (const profile of ["desktop", "web"]) {
+      const expected = "dsh plugin --profile " + profile + " add dsh-trivium@99.2.1 --ignore-scripts";
+      assert.ok(p.elements().some(el => el.type === "code" && p.text(el) === expected));
+    }
+  }],
+  ["settings writes follow edit order and leave other hosts' fields alone", async () => {
+    const p = await loaded();
+    await openPage(p, "settings");
+    const fold = () => p.elements().find(el => el.type === "button" && !el.props.role && p.text(el).startsWith("Settings"));
+    const url = p.elements().find(el => el.props.placeholder === "https://api.openai.com/v1/embeddings");
+    url.props.onChange({ target: { value: "https://example.invalid/embeddings" } });
+    fold().props.onClick();
+    await p.flush();
+    const first = p.take("settings");
+    assert.deepEqual(JSON.parse(first.options.body), { configPanelOpen: true });
+    fold().props.onClick();
+    await p.flush();
+    assert.equal(p.pending.length, 0, "the next write waits for the first response");
+    await p.reply(first, { ok: true });
+    const second = p.take("settings");
+    assert.deepEqual(JSON.parse(second.options.body), { configPanelOpen: false });
+    await p.reply(second, { ok: true });
+    await p.reply(p.take("status"), { ...status });
+    await p.reply(p.take("nodes"), { nodes: [] });
+    await p.reply(p.take("external"), { files: [] });
+    const save = p.button("Save connection");
+    assert.ok(save);
+    save.props.onClick();
+    await p.flush();
+    const edit = p.take("settings");
+    assert.deepEqual(JSON.parse(edit.options.body), { embeddingUrl: "https://example.invalid/embeddings" });
+    await p.reply(edit, { ok: true });
+    await p.reply(p.take("status"), { ...status });
+    await p.reply(p.take("nodes"), { nodes: [] });
+    await p.reply(p.take("external"), { files: [] });
+  }],
   ["an explicit settings save produces its own receipt", async () => {
     const p = await loaded();
     await openPage(p, "settings");
@@ -519,7 +571,9 @@ const tests = [
     await p.flush();
     // Opening the fold persists configPanelOpen; answer that write before the
     // explicit save so its button is not in the busy label.
-    await p.reply(p.take("settings"), { ok: true });
+    const foldWrite = p.take("settings");
+    assert.deepEqual(JSON.parse(foldWrite.options.body), { configPanelOpen: true }, "opening a fold leaves other hosts' settings alone");
+    await p.reply(foldWrite, { ok: true });
     await p.reply(p.take("status"), { ...status });
     await p.reply(p.take("nodes"), { nodes: [row(2, "after fold")] });
     await p.reply(p.take("external"), { files: [] });
@@ -531,7 +585,9 @@ const tests = [
       (el) => el.props["data-receipt-action"] === "settings" && el.props["data-receipt-state"] === "pending",
     );
     assert.ok(pending, "a settings save is pending before the server answers");
-    await p.reply(p.take("settings"), { ok: true });
+    const unchanged = p.take("settings");
+    assert.deepEqual(JSON.parse(unchanged.options.body), {}, "an unchanged panel never writes its stale snapshot back");
+    await p.reply(unchanged, { ok: true });
     await p.reply(p.take("status"), { ...status });
     await p.reply(p.take("nodes"), { nodes: [row(2, "after settings")] });
     await p.reply(p.take("external"), { files: [] });

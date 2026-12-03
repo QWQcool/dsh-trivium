@@ -93,7 +93,7 @@ function response(status, payload) {
 }
 
 /** A reply-controlled HTTP layer: entity-search requests stay pending until the test answers. */
-function createServer({withPending=false, damagedCwd}={}) {
+function createServer({withPending=false, damagedCwd, health}={}) {
   const calls = [];
   const searches = [];
   const reviews = [];
@@ -121,7 +121,7 @@ function createServer({withPending=false, damagedCwd}={}) {
       const cwd = cwdOf(href) || ALPHA;
       const status = cwd === BETA ? workspaceStatus(BETA, ALPHA, 1) : workspaceStatus(ALPHA, BETA, 2);
       if (cwd === damagedCwd) {
-        status.dbHealth = {state: 'corrupt', code: 'DB_CORRUPTED', detail: 'Synthetic damaged TDB header'};
+        status.dbHealth = health || {state: 'corrupt', code: 'DB_CORRUPTED', detail: 'Synthetic damaged TDB header'};
         status.nodeCount = null;
       }
       return response(200, status);
@@ -959,6 +959,18 @@ try {
     assert(!textOf(broken.tree()).includes('这个工作区的记忆库已损坏'));
     assert(textOf(broken.tree()).includes('Beta 的合成事实。'));
   }, 'a damaged library shows a scoped alert and leaves the healthy workspace switch usable');
+  await check(async () => {
+    for (const [state, code, guide, hint] of [
+      ['relocationRequired', 'WORKSPACE_RELOCATION_REQUIRED', 'workspace-maintenance.md', '路径已变更'],
+      ['relocationPending', 'WORKSPACE_RELOCATION_PENDING', 'workspace-maintenance.md', '搬迁尚未完成'],
+      ['prepareRequired', 'WORKSPACE_UPGRADE_PREPARE_REQUIRED', 'release-tdb-0.9.4-candidate.md', '留存旧库'],
+    ]) {
+      const panel = await mount({damagedCwd: ALPHA, health: {state, code}});
+      assert(textOf(panel.tree()).includes(hint));
+      assert(nodesOf(panel.tree()).some(node => node.type === 'a' && node.props.href.endsWith('/' + guide)));
+      assert(!panel.server.calls.some(call => call.href.includes('/api/dsh-trivium/nodes')));
+    }
+  }, 'move and prepare alerts point to the right guide before opening a writer');
   await check(async () => {
     pageTab(next.tree(), '上下文').props.onClick();
     await refresh();

@@ -32,7 +32,7 @@
 | 自动合并为何仍默认关 | [IDENTITY-CORPUS](IDENTITY-CORPUS.md) |
 | 小型可重复示例 | [guide-example](guide-example.md) |
 | 发布步骤 | [release-checklist](release-checklist.md) |
-| 工作区整组迁移与失败恢复 | [内核升级与回退](kernel-upgrade.md) |
+| 工作区搬迁、来源重绑和失败恢复 | [工作区维护](workspace-maintenance.md) · [当前内核升级与回退](release-tdb-0.9.4-candidate.md) · [0.9.3 历史演练](kernel-upgrade.md) |
 
 ## 按需追溯
 

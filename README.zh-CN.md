@@ -213,7 +213,8 @@ Trivium 是记忆内核，不是日记、日历或聊天伴侣。它按**节点�
 
 - **条目** — 可搜、按类型筛、展开业务边邻居、「只看挂在这上面的」、默认隐藏过期决策。可改名 / 改正文 / 别名 / until，同类型合并，归档或删除。
 - **导出导入** — JSON 是真回写。Markdown 只读投影（给人看）。给 git 用的是 `.dsh/trivium.jsonl`（业务事实，自动写）。WorkBuddy `MEMORY.md`、Claude Code `CLAUDE.md`、Codex `AGENTS.md` 可一次性严导入。不监视那些文件，不导入会话 jsonl。
-- **检查更新** — 设置页对比已装版本和 npm latest，有新版时给出 `dsh plugin --profile web add dsh-trivium`。不会在后台自动升级。
+- **检查更新** — 设置页对比已装版本和 npm latest。按目标版本说明完成准备后，选择原 Desktop 或 Web profile 对应的命令。
+- **项目搬迁** — 源码版支持更新工作区登记、重绑导入目录并保留旧引用。 [工作区维护](docs/workspace-maintenance.md)
 
 ### 来源、历史与只读试算
 

@@ -392,7 +392,7 @@ In the current source, `ctx_find` accepts `followup_cursor` for a brief repeat o
 
 请求继续受 loopback、Origin、显式已知 `cwd` 和工作区写锁保护。
 
-`GET /api/dsh-trivium/status` 返回当前或选定工作区的 `dbHealth.state`。已有状态包括 `ready`、`unselected`、`corrupt`、`locked` 和 `unavailable`。`migrationRequired` 和 `upgradePending` 分别提示旧格式和未完成的整组切换。0.9.3 的 `prepareRequired` 表示已有格式 15 库需先留存，访问可写句柄的接口返回 409 `WORKSPACE_UPGRADE_PREPARE_REQUIRED`。库无法打开时，状态仍返回 HTTP 200，`nodeCount` 为 `null`，工作区列表仍可用。 [升级恢复](kernel-upgrade.md)
+`GET /api/dsh-trivium/status` 返回当前或选定工作区的 `dbHealth.state`。源码版借用已打开的句柄或短暂只读探测。查询成功后，调用要求活动句柄的接口前仍需在宿主打开工作区。库无法读取时状态仍返回 HTTP 200，`nodeCount` 为 `null`，工作区列表仍可用。`prepareRequired` 下可读的库仍显示数量和维度，可写打开返回 409 `WORKSPACE_UPGRADE_PREPARE_REQUIRED`。搬迁、格式和缺失文件的状态见[工作区维护](workspace-maintenance.md)和[升级恢复](release-tdb-0.9.4-candidate.md)。
 
 - `GET /api/dsh-trivium/document-evidence?cwd=...` 按节点 ID 返回来源元数据和关联，每类每页最多 20 条。指定 `sourceId` 时只读取该来源及关联，指定 `factId` 时只查对应的关联。两个参数同时传入时按交集筛选关联。
 - 分别传递 `nextDocumentAfter` 或 `nextEvidenceAfter` 作为下一次请求的 `documentAfter` 或 `evidenceAfter`。前者只续读未筛选的来源列表，后者在相同筛选条件下只续读关联。`null` 表示该列表已结束。`needsReview` 为本页待复核关联数，`reviewFactIds` 是本页去重后的待复核事实 ID。每次续页仅返回所请求的列表字段。
@@ -409,6 +409,7 @@ In the current source, `ctx_find` accepts `followup_cursor` for a brief repeat o
 - `GET /api/dsh-trivium/document-evidence/directory?cwd=…&dir=…` 生成只读预览。显式选择已打开的工作区，并填写工作区内的相对目录，如 `docs/runbooks`。扫描 UTF-8 `.md` 和 `.txt`，最多检查 512 个条目，向下 3 层，计划最多 32 个文件，每个最多 64 KiB。隐藏目录、依赖目录及链接不会纳入导入。结果返回 `previewId`、`files`（相对路径、来源 ID 和 `add` / `update` / `unchanged`）、`counts` 和 `skipped`。
 - `POST /api/dsh-trivium/document-evidence/directory?cwd=…` 接收 `{dir,previewId}`。确认时重新核对该目录的文件和现有来源修订，有变化返回 409 `DOCUMENT_DIRECTORY_CHANGED`，需重新预览。已成功逐项保存的来源列于 `added`、`updated`，其余查看 `unchanged`、`skipped`。
 - 来源按规范化导入根目录与文件相对路径区分。已有未分目录的来源和旧引用保留原 ID，首次用新入口导入会单独建立来源。从磁盘移除文件不会删除库中的来源。
+- 移动导入目录后，先用离线工具重绑原来源，再生成新的导入预览。已停用的旧目录会返回 409 `DOCUMENT_DIRECTORY_REBOUND`。 [搬迁与重绑](workspace-maintenance.md)
 - `updated` 中的 `affectedFactIds` 是该来源首个关联页内待复核的事实 ID。`moreLinks` 表示还有后续关联，`reviewUnavailable` 表示已保存修订但需重新读取复核状态。面板可按来源和事实打开原引用与新修订对照。
 
 ## 任务记忆变更

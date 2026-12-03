@@ -63,6 +63,9 @@ try {
   check((await state(cwd)).state === "failed" && !!loadPending(cwd), "background failure becomes visible and preserves pending");
   ctx.llm = null;
   await start({ agent: agent("three") });
+  check((await state(cwd)).state === "failed" && !!loadPending(cwd), "an unavailable provider keeps the failed page recoverable");
+  ctx.llm = { async *stream() { yield { type: "text-delta", index: 0, text: '{"candidates":[]}' }; } };
+  await start({ agent: agent("retry-with-provider") });
   check((await state(cwd)).state === "succeeded" && loadPending(cwd) === null, "later session retries successfully and consumes pending");
 
   let releaseSuccess;

@@ -2,8 +2,8 @@
 // Actual installed DSH Web host; offline package link and disposable libraries.
 // Windows: node scripts/verify-memory-evidence-live.mjs
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -116,7 +116,66 @@ try {
   await runCommand(['plugin', '--profile', 'web', 'add', 'link:' + repo.replaceAll('\\', '/'),
     '--offline', '--ignore-scripts', '--store-dir', join(root, 'pnpm-store')], 'offline local install');
 
-  const open = async (cwd) => assert.equal((await api('status', cwd)).dbHealth.state, 'ready');
+  if (process.argv.includes('--workspace-maintenance')) await verifyMaintenance();
+  else await verifyEvidence();
+} finally {
+  try { await stop(); } finally {
+    if (dirname(resolve(root)) === temp && /^trivium-host-memory-[A-Za-z0-9]{6}$/.test(basename(root))) {
+      rmSync(root, { recursive: true, force: true, maxRetries: 4, retryDelay: 150 });
+    }
+  }
+}
+
+async function verifyMaintenance() {
+  const moved = join(root, 'moved');
+  const cli = (...args) => JSON.parse(execFileSync(process.execPath, [join(repo, 'scripts/upgrade-kernel.mjs'), ...args],
+    { encoding: 'utf8', windowsHide: true }));
+  const confirm = (...args) => cli(...args, '--confirm', cli(...args).previewId);
+  const directory = 'document-evidence/directory';
+  const dir = 'manual';
+  const preview = cwd => api(directory, cwd, { query: { dir } });
+  const apply = async cwd => api(directory, cwd, { body: { dir, previewId: (await preview(cwd)).previewId } });
+  mkdirSync(join(B, dir));
+  writeFileSync(join(B, dir, 'guide.md'), quote);
+  await start();
+  await api('nodes', A);
+  const status = await api('status', B);
+  assert.equal(status.dbHealth.state, 'ready');
+  assert.equal(status.workspaces.find(w => w.cwd === B).open, false);
+  assert.equal((await api(directory, B, { query: { dir }, status: 409 })).code, 'WORKSPACE_NOT_OPEN');
+  await api('nodes', B);
+  const [source] = (await apply(B)).added;
+  const { document } = await api('document-evidence', B, { query: { sourceId: source.sourceId } });
+  const attached = await api('document-evidence', B, { body: {
+    action: 'attach', factId: fact, documentId: Number(source.documentId), revision: document.revision, quote,
+  } });
+  await stop();
+  cli('prepare', B);
+  renameSync(B, moved);
+  assert.equal(confirm('relocate', moved, '--from', B).applied, true);
+  const [group] = cli('sources', moved).directories;
+  writeFileSync(join(moved, dir, 'guide.md'), 'Atlas fallback now requires approval.');
+  assert.equal(confirm('rebind', moved, '--from', group.sourceRoot, '--dir', dir).applied, true);
+  await start();
+  const current = await api('status', moved);
+  assert.equal(current.dbHealth.state, 'ready');
+  assert.ok(!current.workspaces.some(w => w.cwd === B));
+  await api('nodes', moved);
+  const revised = await apply(moved);
+  assert.equal(revised.added.length, 0);
+  assert.deepEqual(revised.updated[0].affectedFactIds, [fact]);
+  const [link] = (await api('document-evidence', moved, { query: { factId: fact } })).links;
+  assert.equal(link.status, 'source_changed');
+  assert.deepEqual(link.reference, attached.reference);
+  assert.equal(link.quote, quote);
+  console.log(JSON.stringify({ ok: true, hostVersion, httpChecks: checks, maintenance: 'closed probe, move, rebind, restart, revision and original citation' }));
+}
+
+async function verifyEvidence() {
+  const open = async (cwd) => {
+    assert.equal((await api('status', cwd)).dbHealth.state, 'ready');
+    await api('nodes', cwd);
+  };
   const task = (cwd, status = 200) => api('task-changes', cwd, { query: { entityId }, status });
   const mark = (cwd, viewRevision, status = 200) => api('task-changes', cwd, { body: { entityId, viewRevision }, status });
   await start();
@@ -191,10 +250,4 @@ try {
     httpChecks: checks, taskCheckpoint: 'read/mark/update/archive/stale/cross-workspace/restart',
     documents: 'two named sources/UTF-8 ranges/foreign/stale/separate linked facts', modelRequests: 0,
     embeddingRequests: 0, browserUI: 'not driven' }, null, 2));
-} finally {
-  try { await stop(); } finally {
-    if (dirname(resolve(root)) === temp && /^trivium-host-memory-[A-Za-z0-9]{6}$/.test(basename(root))) {
-      rmSync(root, { recursive: true, force: true, maxRetries: 4, retryDelay: 150 });
-    }
-  }
 }

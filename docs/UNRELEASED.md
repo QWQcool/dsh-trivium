@@ -4,6 +4,18 @@
 
 后续新增、改进、移除与升级影响从 `v0.9.6` 起记录。 [当前状态](CURRENT-STATE.md) · [路线图](ROADMAP.md)
 
+## 工作区维护
+
+- 状态、完整性和替代提案查询借用现有句柄或短暂只读检查。面板区分缺失、占用、格式、留存和搬迁状态，检查更新时分别给出 Desktop 和 Web 的命令。
+- 设置写入在跨进程锁内重读合并。面板按顺序提交改过的字段。旧配置仍可读取。
+- 升级工具新增 `relocate`、`sources`、`rebind`。移动完整项目后可预览、确认和续跑登记变更。重绑目录后，再显式导入文档修订，旧引用继续可查。使用旧版插件前需恢复其识别的路径并完成当前操作。 [操作和回退](workspace-maintenance.md)
+
+隔离专项覆盖[只读 HTTP 检查](../scripts/smoke-p134.mjs)、[四进程配置写入](../scripts/smoke-p135.mjs)、[来源重绑](../scripts/smoke-p136.mjs)和[搬迁中断及回退](../scripts/smoke-p137.mjs)。本轮使用合成库和真实 TDB，面板使用受控渲染。2026-12-03 在隔离 DSH Web 0.2.2-rc.3 中另通过 13 次 HTTP 检查，覆盖关闭库探测、搬迁、重启、重绑后导入、受影响事实和原引用。复验命令为 `node scripts/verify-memory-evidence-live.mjs --workspace-maintenance`。
+
+## Workspace maintenance
+
+Diagnostics reuse a live handle or briefly open an existing library read-only. Settings writes merge under a shared lock. The update panel shows commands for both host profiles. After moving a project, preview and confirm `relocate`, list `sources`, then `rebind` each moved directory before importing revisions. Historical citations and the retained rollback group survive. Finish pending moves and restore compatible paths before downgrading. [Instructions and recovery](workspace-maintenance.md#english)
+
 ## 自动抽取与断点续写
 
 - **修复误合并。** 同一条消息可以给同一个项目定下多项决定。抽取按具体陈述和来源识别重放，分别保留各项决定、数字、否定和引用。无法可靠判为同一事实的改写可能分别保留。已有历史节点保留原样。
