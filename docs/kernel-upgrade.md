@@ -43,13 +43,15 @@ npm exec --yes --package=dsh-trivium@0.9.3 -- dsh-trivium-upgrade status "D:/pro
 
 ## 替换插件和检查快照
 
-完成上述准备后，在原 profile 直接安装 0.9.3。
+完成上述准备后，在原 profile 直接安装 0.9.3。Web 使用以下命令。
 
 ```sh
 dsh plugin --profile web add dsh-trivium@0.9.3 --ignore-scripts
 ```
 
-桌面使用 `--profile desktop`。启动宿主并打开原工作区。格式 15 快照可继续使用原 ID 查询。格式 13 快照原样保留，可以在 0.9.3 中为当前库重新捕获快照，原快照在回退到原内核后仍可读。`.dsh-trivium-upgrade/` 含原始记忆和来源，应排除在版本库之外。
+桌面 profile 由 Electron 管理。若可在打开工作区前选择目标版本，用应用内「插件」页。否则保持应用和托盘完全退出，在原桌面 profile 目录用自带 pnpm 执行 `pnpm add dsh-trivium@0.9.3 --save-exact --ignore-scripts`。
+
+确认版本后重启宿主并打开原工作区。格式 15 快照可继续使用原 ID 查询。格式 13 快照原样保留，可以在 0.9.3 中为当前库重新捕获快照，原快照在回退到原内核后仍可读。`.dsh-trivium-upgrade/` 含原始记忆和来源，应排除在版本库之外。
 
 ## 失败恢复
 
@@ -75,7 +77,7 @@ npm exec --yes --package=dsh-trivium@0.9.3 -- dsh-trivium-upgrade rollback "D:/p
 npm exec --yes --package=dsh-trivium@0.9.3 -- dsh-trivium-upgrade status "D:/projects/my-project"
 ```
 
-原库来自 TDB 0.9.2 时，用 `dsh plugin --profile web add dsh-trivium@0.9.2 --ignore-scripts` 装回。来自 TDB 0.9.1 的格式 13 库使用 `@0.9.1`。桌面将 `--profile web` 换成 `--profile desktop`。
+按上述 Web 或桌面步骤直接替换插件。原库来自 TDB 0.9.2 时，目标改为 `dsh-trivium@0.9.2`。来自 TDB 0.9.1 的格式 13 库使用 `dsh-trivium@0.9.1`。
 
 ## 隔离 Web 验收
 
@@ -130,7 +132,9 @@ Use Python 3 and the converter built from the official `v0.9.3` checkout. Run `c
 dsh plugin --profile web add dsh-trivium@0.9.3 --ignore-scripts
 ```
 
-Use `--profile desktop` for the desktop profile. Start the host and reopen the workspace. Format 15 snapshots remain readable by ID. Format 13 snapshots are retained for the original engine. Capture a new snapshot of the current library after migration when needed.
+The command above targets Web. Electron manages Desktop. Use the app's Plugins page if it lets you select the required version before opening a workspace. Otherwise keep the app and tray closed and run `pnpm add dsh-trivium@0.9.3 --save-exact --ignore-scripts` in the original Desktop profile using the bundled pnpm.
+
+Verify the installed version, start the host and reopen the workspace. Format 15 snapshots remain readable by ID. Format 13 snapshots are retained for the original engine. Capture a new snapshot of the current library after migration when needed.
 
 ### Recover or roll back
 
@@ -139,7 +143,6 @@ Keep hosts stopped and use `status`. Rerun `prepare` for `preparing` in direct m
 ```sh
 npm exec --yes --package=dsh-trivium@0.9.3 -- dsh-trivium-upgrade rollback "D:/projects/my-project"
 npm exec --yes --package=dsh-trivium@0.9.3 -- dsh-trivium-upgrade status "D:/projects/my-project"
-dsh plugin --profile web add dsh-trivium@0.9.2 --ignore-scripts
 ```
 
-Confirm `phase: rolled-back` and the original format before replacing the plugin. The upgrade tool keeps the original group in `before` and the upgraded `.dsh` including new writes in `after`. Use the original compatible plugin version, such as 0.9.1 if the original library was format 13. Keep the upgrade directory outside source control.
+Confirm `phase: rolled-back` and the original format before replacing the plugin. The upgrade tool keeps the original group in `before` and the upgraded `.dsh` including new writes in `after`. Repeat the Web or Desktop replacement steps with the matching original plugin version, for example `dsh-trivium@0.9.2` for TDB 0.9.2 or `dsh-trivium@0.9.1` for a TDB 0.9.1 format 13 library. Keep the upgrade directory outside source control.

@@ -1,9 +1,8 @@
 /** Failed extraction remains pending and must be retried, never marked as successful dedupe. */
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync , writeFileSync} from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join } from "node:path";
 
 const root = mkdtempSync(join(tmpdir(), "dsh-trivium-p28-"));
 process.env.DSH_HOME = join(root, "home");
@@ -19,9 +18,9 @@ Date.now = () => clock;
 globalThis.setTimeout = () => ({ __fake: true });
 globalThis.clearTimeout = () => {};
 
-const libDir = join(dirname(new URL(import.meta.url).pathname.slice(1)), "..", "lib");
-const plugin = await import(pathToFileURL(join(libDir, "index.js")).href);
-const store = await import(pathToFileURL(join(libDir, "store.js")).href);
+const plugin = await import("../lib/index.js");
+const store = await import("../lib/store.js");
+const { lockPath } = await import("../lib/workspace-lock.js");
 
 const llmCalls = [];
 const stubLlm = {
@@ -66,25 +65,23 @@ function pushTurns(texts) {
 const turnEnd = () => onEvent(session, { type: "turn/end", data: {}, seq: 1 });
 /*
  * 抽取是异步的：runExtract 要先 openWorkspaceDb（含文本索引重建），实测可能超过 150 ms。
- * turn/end 自己也会先写 pending，文件存在不等于抽取结束。等待这一阶段的
- * 明确内容（失败时 error=llm failed），再排空已完成 Promise 的回调。
+ * turn/end 也会写 pending，重试时文件还可能保留上次的错误。
+ * 等本次模型调用结束并释放工作区写锁，再检查持久化的错误码和原消息。
  * 先开好合成库，将冷启动耗时与这个去重断言分开。
  */
 const wait = (ms) => new Promise((r) => realSetTimeout(r, ms));
-async function settle(expectFailure, expectedCalls) {
+async function settleFailure(expectedCalls) {
   const pending = join(cwd, ".dsh", "trivium-pending.json");
   const deadline = realDateNow() + 10_000;
-  let observed = false;
-  while (realDateNow() < deadline) {
-    try {
-      const saved = JSON.parse(readFileSync(pending, "utf8"));
-      if (llmCalls.length >= expectedCalls && (expectFailure ? saved.error === "llm failed" : saved.error === undefined)) { observed = true; break; }
-    } catch { /* a pending write may not have completed yet */ }
+  while (llmCalls.length < expectedCalls || existsSync(lockPath(cwd))) {
+    assert.ok(realDateNow() < deadline, "本阶段抽取未完成，不能据此判断去重");
     await wait(10);
   }
-  assert.ok(observed, "本阶段 pending 写入未完成，不能据此判断去重");
   await new Promise((resolve) => setImmediate(resolve));
-  await new Promise((resolve) => setImmediate(resolve));
+  const saved = JSON.parse(readFileSync(pending, "utf8"));
+  assert.equal(saved.error, "EXTRACT_PROVIDER_ERROR");
+  assert.ok(saved.turns.some(turn => turn.text === TEXTS.at(-1).user));
+  return saved;
 }
 
 try {
@@ -92,7 +89,7 @@ await store.openWorkspaceDb(cwd);
 /* ---- phase 1：首次批量抽取 ---- */
 pushTurns(TEXTS);
 turnEnd();
-await settle(true, 1);
+await settleFailure(1);
 assert.equal(llmCalls.length, 1, `首次抽取应调用模型 1 次，实际 ${llmCalls.length}`);
 assert.ok(existsSync(join(cwd, ".dsh", "trivium-pending.json")), "抽取失败应落盘 pending");
 console.log("ok  首次批量抽取调用模型并落盘");
@@ -100,7 +97,7 @@ console.log("ok  首次批量抽取调用模型并落盘");
 /* ---- phase 2：失败内容不变 + 冷却已过，必须重试 ---- */
 clock += 10 * 60_000;
 turnEnd();
-await settle(true, 2);
+await settleFailure(2);
 assert.equal(llmCalls.length, 2, "failed identical batch must retry");
 console.log("ok  失败批次可重试");
 
@@ -109,7 +106,8 @@ clock += 10 * 60_000;
 const changed = TEXTS.map((pair, i) => (i === TEXTS.length - 1 ? { ...pair, user: `${pair.user}（补充一句）` } : pair));
 pushTurns(changed);
 turnEnd();
-await settle(true, 3);
+const saved = await settleFailure(3);
+assert.ok(saved.turns.some(turn => turn.text === changed.at(-1).user));
 assert.equal(llmCalls.length, 3, "changed batch retries without losing earlier failure");
 console.log("ok  内容变化后重试并保留先前失败消息");
 

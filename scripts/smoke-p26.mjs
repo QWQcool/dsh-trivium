@@ -515,19 +515,46 @@ const tests = [
     try {
       globalThis.fetch = async () => ({ ok: true, json: async () => ({ version: "99.2.1" }) });
       update = await checkNpmUpdate({ force: true });
+      globalThis.fetch = async () => ({ ok: false, status: 503 });
+      const unavailable = await checkNpmUpdate({ force: true });
+      assert.equal(unavailable.newer, false);
+      assert.equal(unavailable.command, "");
+      globalThis.fetch = async () => ({ ok: true, json: async () => ({ version: "99.2.1 or latest" }) });
+      const invalid = await checkNpmUpdate({ force: true });
+      assert.ok(invalid.error);
+      assert.equal(invalid.command, "");
     } finally {
       globalThis.fetch = previous;
     }
-    assert.equal(update.command, update.commands.web);
+    const expected = "dsh plugin --profile web add dsh-trivium@99.2.1 --ignore-scripts";
+    assert.equal(update.command, expected);
+    assert.deepEqual(update.commands, { web: expected });
     const p = await loaded();
     await openPage(p, "settings");
     p.button("Check for updates").props.onClick();
     await p.flush();
     await p.reply(p.take("update"), update);
-    for (const profile of ["desktop", "web"]) {
-      const expected = "dsh plugin --profile " + profile + " add dsh-trivium@99.2.1 --ignore-scripts";
-      assert.ok(p.elements().some(el => el.type === "code" && p.text(el) === expected));
-    }
+    assert.match(p.text(), /Desktop .*dsh-trivium@99\.2\.1.*Plugins page.*bundled pnpm/);
+    assert.doesNotMatch(p.text(), /--profile desktop/);
+    assert.ok(p.elements().some(el => el.type === "code" && p.text(el) === expected));
+  }],
+  ["localized legacy responses cannot restore the obsolete Desktop CLI or unpinned Web updates", async () => {
+    const p = await loaded([], { pluginLocale: "zh" });
+    await openPage(p, "settings");
+    const show = async data => {
+      p.button("检查更新").props.onClick();
+      await p.flush();
+      await p.reply(p.take("update"), data);
+    };
+    const old = { ok:true, newer:true, latest:"99.2.1", command:"dsh plugin --profile web add dsh-trivium" };
+    await show(old);
+    assert.match(p.text(), /桌面应用的「插件」页更新到 dsh-trivium@99\.2\.1/);
+    assert.match(p.text(), /--profile web add dsh-trivium@99\.2\.1 --ignore-scripts/);
+    await show({ ...old, commands:{web:old.command, desktop:"dsh plugin --profile desktop add dsh-trivium"} });
+    assert.doesNotMatch(p.text(), /--profile desktop/);
+    assert.match(p.text(), /应用自带的 pnpm/);
+    await show({ ...old, error:"offline" });
+    assert.doesNotMatch(p.text(), /--profile web/);
   }],
   ["settings writes follow edit order and leave other hosts' fields alone", async () => {
     const p = await loaded();

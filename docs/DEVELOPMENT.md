@@ -1,6 +1,6 @@
 # 开发与验证
 
-更新：2026-11-17。功能状态和最近验证见 [CURRENT-STATE](CURRENT-STATE.md)，下一步见 [ROADMAP](ROADMAP.md)。本页替代按版本复制的开工提示词和机器交接稿。
+更新于 2026-12-03。功能状态和最近验证见 [CURRENT-STATE](CURRENT-STATE.md)，下一步见 [ROADMAP](ROADMAP.md)。
 
 ## 环境与命令
 
@@ -23,6 +23,8 @@ npm run test:docs
 真实宿主验收另用对应版本 DSH 和独立 `DSH_HOME`。新源码默认将插件设置保存在该目录内。验收 npm 0.9.0 等旧构建时，仍需设置独立的 `DSH_TRIVIUM_SETTINGS`。`node scripts/link-dsh.mjs` 会修改所选 profile、联入源码并对齐宿主 peer 模块，只在准备联调时运行。
 
 桌面 0.2.2-rc.3 随附的 CLI 可启动只绑定回环地址的 Web 宿主。使用 `dsh web --patch <隔离配置> --host 127.0.0.1 --port 0 --no-open`，在补丁中把 `workspace-controller` 的 `documentsDirectory` 指向临时目录。宿主首启可能在系统文档目录建立默认工作区，仅指定 `DSH_HOME` 无法覆盖这个路径。验收前核对已登记的工作区都指向合成数据，再用无界面浏览器操作面板。
+
+用 `npm test -- p141` 检查跨批实体关联恢复，用 `npm test -- p142` 检查大库写入和复核提示。Windows 上的 `verify-memory-evidence-live.mjs` 支持用 `--tarball` 在隔离 Web 安装成品，用 `--roundtrip` 在同一临时工作区往返替换两版插件。宿主路径可通过 `DSH_ACCEPTANCE_APP` 指定。 [命令和验证范围](reviews/RELEASE-CANDIDATE-0.9.7-2026-12-03.md)
 
 ## 回归组织
 

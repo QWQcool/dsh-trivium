@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// Actual installed DSH Web host; offline package link and disposable libraries.
+// Actual installed DSH Web host with disposable profiles and libraries.
 // Windows: node scripts/verify-memory-evidence-live.mjs
+// --task-resume --tarball candidate.tgz or --roundtrip previous.tgz candidate.tgz
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +34,7 @@ Object.assign(process.env, {
   ELECTRON_RUN_AS_NODE: '1',
   npm_config_cache: join(root, 'npm-cache'),
   XDG_CACHE_HOME: join(root, 'xdg-cache'),
+  CI: '1',
 });
 let host, base, checks = 0, hostVersion;
 const launch = (args) => spawn(exe, ['--expose-internals', cli, ...args], {
@@ -50,10 +53,10 @@ function monitor(child) {
 }
 async function runCommand(args, label) {
   const child = launch(args), active = monitor(child);
-  const result = await Promise.race([active.ended, wait(20000, null, { ref: false })]);
+  const result = await Promise.race([active.ended, wait(120000, null, { ref: false })]);
   if (!result) { child.kill(); throw Error(label + ' timed out'); }
   if (result.error) throw result.error;
-  assert.equal(result.code, 0, label + ' did not exit successfully');
+  assert.equal(result.code, 0, label + ' failed: ' + active.output.slice(-1500));
   return active.output.trim();
 }
 async function start() {
@@ -95,7 +98,30 @@ const entityId = 101, fact = 201, second = 202;
 const resumeOnly = process.argv.includes('--task-resume');
 const time = '2026-01-01T00:00:00.000Z';
 const quote = '\u7d22\u5f15 Atlas fallback is manual.';
+const installed = join(process.env.DSH_HOME, 'profiles', 'web', 'node_modules', 'dsh-trivium');
+const packageVersion = dir => JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version;
+async function installArchive(file) {
+  const archive = resolve(file);
+  const sha256 = createHash('sha256').update(readFileSync(archive)).digest('hex');
+  await runCommand(['plugin','--profile','web','add','file:' + archive.replaceAll('\\','/'),
+    '--ignore-scripts','--store-dir',join(root,'pnpm-store')], 'install tarball');
+  console.log(JSON.stringify({version:packageVersion(installed),sha256}));
+}
 try {
+  hostVersion = await runCommand(['--version'], 'dsh --version');
+  assert.match(hostVersion, /^\d+\.\d+\.\d+/);
+  const trip = process.argv.indexOf('--roundtrip');
+  if (trip >= 0) await verifyRoundtrip(process.argv[trip+1], process.argv[trip+2]);
+  else await verifySingle();
+} finally {
+  try { await stop(); } finally {
+    if (dirname(resolve(root)) === temp && /^trivium-host-memory-[A-Za-z0-9]{6}$/.test(basename(root))) {
+      rmSync(root, { recursive: true, force: true, maxRetries: 4, retryDelay: 150 });
+    }
+  }
+}
+
+async function verifySingle() {
   const { openWorkspaceDb, closeAll } = await import('../lib/store.js');
   if (resumeOnly) (await import('../lib/settings.js')).writeUiSettings({embeddingDimensions:8});
   try {
@@ -122,20 +148,101 @@ try {
       db.flush();
     }
   } finally { closeAll(); }
-  hostVersion = await runCommand(['--version'], 'dsh --version');
-  assert.match(hostVersion, /^\d+\.\d+\.\d+/);
-  await runCommand(['plugin', '--profile', 'web', 'add', 'link:' + repo.replaceAll('\\', '/'),
+  const archive = process.argv.indexOf('--tarball');
+  if (archive >= 0) await installArchive(process.argv[archive+1]);
+  else await runCommand(['plugin', '--profile', 'web', 'add', 'link:' + repo.replaceAll('\\', '/'),
     '--offline', '--ignore-scripts', '--store-dir', join(root, 'pnpm-store')], 'offline local install');
 
   if (resumeOnly) await verifyTaskResume();
   else if (process.argv.includes('--workspace-maintenance')) await verifyMaintenance();
   else await verifyEvidence();
-} finally {
-  try { await stop(); } finally {
-    if (dirname(resolve(root)) === temp && /^trivium-host-memory-[A-Za-z0-9]{6}$/.test(basename(root))) {
-      rmSync(root, { recursive: true, force: true, maxRetries: 4, retryDelay: 150 });
+}
+
+async function verifyRoundtrip(previous, candidate) {
+  const target = packageVersion(repo);
+  const inspect = command => JSON.parse(execFileSync(process.execPath,
+    [join(installed,'scripts','upgrade-kernel.mjs'),command,A],{encoding:'utf8',windowsHide:true}));
+  const checkpoint = () => api('task-changes',A,{query:{entityId}});
+  const search = (query,extra={}) => api('entity-search',A,{body:{entityId,query,...extra}});
+  const archives = [previous,candidate,previous,candidate];
+  let baseline, snapshotId, citation, history, pendingId, previousVersion;
+  for (const [stage, archive] of archives.entries()) {
+    await installArchive(archive);
+    if (!stage) previousVersion = packageVersion(installed);
+    assert.notEqual(previousVersion,target);
+    const upgraded = stage % 2 === 1;
+    const expected = upgraded ? target : previousVersion;
+    assert.equal(packageVersion(installed),expected);
+    if (stage) {
+      const status = inspect('status');
+      assert.equal(status.activeFormat,15);
+      assert.equal(status.prepareRequired,false);
+      const check = inspect('check');
+      assert.equal(check.checked,true);
+      assert.equal(check.committed,false);
+      assert.equal(check.facts.dimension,8);
     }
+    execFileSync(process.execPath,[join(repo,'scripts','verify-package-workspace.mjs'),String(stage)],{windowsHide:true});
+    await start();
+    assert.equal((await api('status',A)).version,expected);
+    await api('nodes',A);
+    if (!stage) {
+      const sourceId = 'manual.md';
+      const original = 'Atlas fallback is manual.';
+      const {document} = await api('document-evidence',A,{body:{action:'save',sourceId,content:original}});
+      const documentId = Number(document.document_id);
+      citation = await api('document-evidence',A,{body:{action:'attach',factId:fact,documentId,revision:document.revision,quote:original}});
+      snapshotId = (await api('snapshots',A,{body:{}})).snapshotId;
+      assert.ok(snapshotId);
+      baseline = await api('task-changes',A,{body:{entityId,viewRevision:(await checkpoint()).viewRevision}});
+      const row = (await api('pending',A)).windows.find(row=>row.sessionId==='review');
+      const [first,remaining] = row.unverified;
+      pendingId = remaining.id;
+      await api('pending/review',A,{body:{action:'dismiss',sessionId:row.sessionId,candidateId:first.id,etag:row.etag}});
+      history = (await api('pending',A)).history.entries;
+      assert.equal(history[0].action,'dismiss');
+    }
+    const prior = 'Deployment stage ' + Math.max(0,stage-1);
+    assert.equal((await search('Deployment')).textCandidates.find(item=>Number(item.id)===second).text,prior);
+    const frozen = await search('Deployment',{snapshotId});
+    assert.equal(frozen.source,'snapshot');
+    assert.equal(frozen.textCandidates.find(item=>Number(item.id)===second).text,'Deployment stage 0');
+    const pending = await api('pending',A);
+    assert.deepEqual(pending.history.entries,history);
+    assert.equal(pending.windows.find(row=>row.sessionId==='review').unverified[0].id,pendingId);
+    const diff = await checkpoint();
+    assert.equal(diff.checkpointAt,baseline.checkpointAt);
+    if (stage > 1) assert.ok(diff.changes.some(row=>row.id===second && row.kind==='updated'));
+    const [link] = (await api('document-evidence',A,{query:{factId:fact}})).links;
+    assert.equal(link.evidenceId,citation.evidenceId);
+    assert.deepEqual(link.reference,citation.reference);
+    assert.equal(link.quote,'Atlas fallback is manual.');
+    assert.equal(link.status,stage > 1 ? 'source_changed' : 'current');
+    if (stage === 1) {
+      await api('document-evidence',A,{body:{action:'save',sourceId:link.sourceId,
+        documentId:Number(link.reference.document_id),expectedRevision:link.reference.revision,content:'Await approval.'}});
+    }
+    if (stage) await api('nodes/'+second,A,{body:{text:'Deployment stage '+stage}});
+    if (stage) {
+      const linked = await api('entity-search',A,{body:{entityName:'Juniper',query:'Retention'}});
+      assert.equal(linked.textCandidates.filter(row=>row.text==='Juniper keeps logs for 30 days.').length,1);
+    }
+    if (upgraded) {
+      const linked = await api('task-resume',A,{body:{entityName:'Juniper',query:'Retention'}});
+      assert.equal(linked.facts.filter(row=>row.text==='Juniper keeps logs for 30 days.').length,1);
+      const result = await api('task-resume',A,{body:{entityName:'Atlas',query:'Deployment'}});
+      assert.equal(result.facts.find(row=>row.id===second).text,'Deployment stage '+stage);
+      assert.deepEqual(result.facts.find(row=>row.id===fact).review,['document']);
+      assert.doesNotMatch(result.context,/fallback is manual/);
+    }
+    await stop();
+    console.log(JSON.stringify({stage,hostVersion,version:expected,checks,receipts:stage+1}));
   }
+  execFileSync(process.execPath,[join(repo,'scripts','verify-package-workspace.mjs'),'4'],{windowsHide:true});
+  await start();
+  await api('nodes',A);
+  assert.equal((await search('Deployment')).textCandidates.find(item=>Number(item.id)===second).text,'Deployment stage 3');
+  console.log(JSON.stringify({hostVersion,checks,verifiedReceipts:4,finalReopen:true}));
 }
 
 async function verifyTaskResume() {
@@ -143,6 +250,7 @@ async function verifyTaskResume() {
   const name = {entityName:'ALPHA 101'};
   const doc = body => api('document-evidence', A, {body});
   await start();
+  assert.equal((await api('status', A)).version, packageVersion(repo));
   await resume(undefined, name, 400);
   await resume(B, {entityId}, 409);
   await api('nodes', A);
@@ -197,7 +305,7 @@ async function verifyTaskResume() {
 
 async function verifyMaintenance() {
   const moved = join(root, 'moved');
-  const cli = (...args) => JSON.parse(execFileSync(process.execPath, [join(repo, 'scripts/upgrade-kernel.mjs'), ...args],
+  const cli = (...args) => JSON.parse(execFileSync(process.execPath, [join(installed, 'scripts/upgrade-kernel.mjs'), ...args],
     { encoding: 'utf8', windowsHide: true }));
   const confirm = (...args) => cli(...args, '--confirm', cli(...args).previewId);
   const directory = 'document-evidence/directory';

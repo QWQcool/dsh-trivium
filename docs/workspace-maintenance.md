@@ -1,6 +1,6 @@
 # 工作区检查、项目搬迁与文档来源重绑
 
-适用于含 `relocate`、`sources`、`rebind` 的源码。以下命令从插件源码目录运行，先安装项目依赖。npm 0.9.6 用户需要使用本次源码中的工具和插件才能使用新绑定。内核升级另见 [TDB 0.9.4 指南](release-tdb-0.9.4-candidate.md)。 [English](#english)
+`relocate`、`sources`、`rebind` 从插件 0.9.7 起提供。使用同版本工具和插件。下面的示例从已安装依赖的源码目录运行。使用候选包时，将 `node scripts/upgrade-kernel.mjs` 替换为 `npm exec --yes --package="D:/packages/dsh-trivium-0.9.7.tgz" -- dsh-trivium-upgrade`，路径换成实际文件。0.9.7 在 npm 发布后，也可将前缀替换为 `npx --yes --package=dsh-trivium@0.9.7 dsh-trivium-upgrade`。 [内核升级](release-tdb-0.9.4-candidate.md) · [English](#english)
 
 ## 只读检查
 
@@ -14,7 +14,7 @@
 | `prepareRequired`、`migrationRequired`、`newerFormat` | 按实际格式使用匹配的工具和内核。 |
 | `relocationRequired`、`relocationPending` | 按下文预览或续跑搬迁。 |
 
-多个新版进程共用设置时，写入会在锁内重读并合并。不同字段可并存，同一字段以后一次保存为准。遇到 `SETTINGS_BUSY` 可稍后重试。旧插件和直接编辑 JSON 的程序需先退出。面板检查更新会分别显示 Desktop、Web 对应的固定版本命令，按目标版本说明完成准备后选择原 profile。
+多个新版进程共用设置时，写入会在锁内重读并合并。不同字段可并存，同一字段以后一次保存为准。遇到 `SETTINGS_BUSY` 可稍后重试。旧插件和直接编辑 JSON 的程序需先退出。检查更新后，按目标版本说明完成准备。Web 使用固定版本命令，Desktop 在应用内「插件」页选择对应版本，或完全退出后在实际桌面 profile 使用应用自带的 pnpm。
 
 ## 搬迁整个项目
 
@@ -56,10 +56,11 @@ node scripts/upgrade-kernel.mjs rebind "D:/new/project" --from SOURCE_ROOT --dir
 - 预览过期时重新预览。设置中的新旧 JSONL 哈希冲突时先核对工作区和文件来源。升级备份校验失败时恢复匹配的完整留存组。
 - 搬迁中断时保留 `.dsh-trivium-upgrade/relocating.json`。工具会阻止常规打开和升级。保持宿主关闭，在相同设置环境运行 `status`，按其中的原路径重新预览并确认。若进程异常退出，遗留锁可能需要约 30 秒才可回收。
 - 返回原路径时先完成当前搬迁，再反向移动并按相同步骤登记和重绑。数据库版本回退仍用 `rollback`。原 `before` 按原校验值保存，工具只在恢复副本中调整交接归属，升级后新增内容随 `after` 留存。若目录绑定晚于恢复点，回退后需再次列出来源并重绑，旧版插件需使用其能识别的原路径。
+- 只把插件降回 0.9.6 时，保留当前 TDB 0.9.4 库。先在新版完成待续写和搬迁，再按[插件回退步骤](release-0.9.7.md)操作。0.9.6 按原目录识别来源。若仍使用新目录，请暂缓再次导入，避免生成第二组来源。
 
 ## English
 
-Use the source CLI and matching plugin for these commands. The published 0.9.6 package predates relocation. See the [kernel upgrade guide](release-tdb-0.9.4-candidate.en.md) for database format changes.
+Use the matching CLI and plugin from 0.9.7 onwards. For a local candidate, replace `node scripts/upgrade-kernel.mjs` in the examples with `npm exec --yes --package="D:/packages/dsh-trivium-0.9.7.tgz" -- dsh-trivium-upgrade`, using the actual archive path. Once 0.9.7 is published, the equivalent prefix is `npx --yes --package=dsh-trivium@0.9.7 dsh-trivium-upgrade`. See the [kernel upgrade guide](release-tdb-0.9.4-candidate.en.md) for database format changes.
 
 Status, integrity and proposal diagnostics borrow a live handle or briefly open an existing library read-only. Loading the memory list can initialize a library or sync JSONL. Participating writers serialize settings changes and merge separate fields. The last save wins for the same field. Retry a busy settings write.
 
@@ -69,3 +70,4 @@ Stop all hosts and Workers. Finish any upgrade or rollback at the original locat
 2. Before importing again, run `sources`. For each moved root, preview `rebind` with its original digest and the new workspace-relative directory. Check the bounded file list and confirm with that preview ID. The binding travels in `.dsh/trivium-document-roots.json`. To reverse a binding, point the same digest back to the original directory.
 3. Preview and confirm the actual import in the evidence panel. Matching relative names keep their document identities and historical citations. Renaming individual files creates new paths.
 4. If interrupted, keep the journal and both file groups. Run `status`, preview again and resume with the same settings location. Resolve conflicting hashes or restore matching retained files before retrying. To move back, finish the current operation first and repeat in reverse. Kernel rollback preserves the original backup and adjusts inbox ownership in the restored copy. Rebind directories again if the restored copy predates the binding.
+5. To downgrade just the plugin to 0.9.6, keep the current TDB 0.9.4 library. Finish pending extraction and relocation first. Version 0.9.6 identifies sources by their original directories. If the paths still differ, pause imports to avoid duplicate sources. [Plugin downgrade steps](release-0.9.7.en.md)

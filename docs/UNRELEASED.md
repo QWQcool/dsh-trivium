@@ -2,7 +2,15 @@
 
 当前 npm 发布基线为 `dsh-trivium@0.9.6`，运行 `triviumdb@0.9.4`。 [中文](release-0.9.6.md) · [English](release-0.9.6.en.md)
 
-后续新增、改进、移除与升级影响从 `v0.9.6` 起记录。 [当前状态](CURRENT-STATE.md) · [路线图](ROADMAP.md)
+本地候选为 `dsh-trivium@0.9.7`。完整变更、升级与插件降级步骤见[中文说明](release-0.9.7.md)和 [English notes](release-0.9.7.en.md)。 [当前状态](CURRENT-STATE.md) · [路线图](ROADMAP.md)
+
+## 0.9.7 收尾
+
+- 自动抽取保留跨批次的关联意图，目标实体延后到达时核对原事实并补边。最终仍缺目标、同名歧义或原事实已变化时记录原因。旧版已完成且缺少关联意图的记录需要手动核对。 [重启与重试](../scripts/smoke-p141.mjs)
+- 大库写入在同批候选间复用按类型读取的字段，对可能匹配的事实核对来源和版本边。复核提示可查到第一万个节点以外的已有事实。 [大库专项](../scripts/smoke-p142.mjs)
+- 更新面板改用桌面应用内指引，Web 保留固定版本安装命令。
+
+Deferred entity links survive extraction batches. The writer rechecks the original fact and reports unresolved targets. Older completed windows without saved link intent require manual review. Batch writes reuse projected fields and review hints reach beyond the first 10,000 nodes. Desktop updates follow the app’s plugin workflow.
 
 ## 长任务续接和大库读写
 
@@ -19,7 +27,7 @@ Name and alias lookup reuses a per-library index. Synchronous lexical reads reus
 
 ## 工作区维护
 
-- 状态、完整性和替代提案查询借用现有句柄或短暂只读检查。面板区分缺失、占用、格式、留存和搬迁状态，检查更新时分别给出 Desktop 和 Web 的命令。
+- 状态、完整性和替代提案查询借用现有句柄或短暂只读检查。面板区分缺失、占用、格式、留存和搬迁状态，检查更新时分别给出 Desktop 和 Web 的操作方式。
 - 设置写入在跨进程锁内重读合并。面板按顺序提交改过的字段。旧配置仍可读取。
 - 升级工具新增 `relocate`、`sources`、`rebind`。移动完整项目后可预览、确认和续跑登记变更。重绑目录后，再显式导入文档修订，旧引用继续可查。使用旧版插件前需恢复其识别的路径并完成当前操作。 [操作和回退](workspace-maintenance.md)
 
@@ -27,7 +35,7 @@ Name and alias lookup reuses a per-library index. Synchronous lexical reads reus
 
 ## Workspace maintenance
 
-Diagnostics reuse a live handle or briefly open an existing library read-only. Settings writes merge under a shared lock. The update panel shows commands for both host profiles. After moving a project, preview and confirm `relocate`, list `sources`, then `rebind` each moved directory before importing revisions. Historical citations and the retained rollback group survive. Finish pending moves and restore compatible paths before downgrading. [Instructions and recovery](workspace-maintenance.md#english)
+Diagnostics reuse a live handle or briefly open an existing library read-only. Settings writes merge under a shared lock. The update panel gives instructions for each host profile. After moving a project, preview and confirm `relocate`, list `sources`, then `rebind` each moved directory before importing revisions. Historical citations and the retained rollback group survive. Finish pending moves and restore compatible paths before downgrading. [Instructions and recovery](workspace-maintenance.md#english)
 
 ## 自动抽取与断点续写
 

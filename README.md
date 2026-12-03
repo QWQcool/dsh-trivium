@@ -16,6 +16,8 @@ The kernel stays close to DSH: no extra process, no extra nav by default. Pin me
 
 The published npm package is **0.9.6**. It upgrades to TriviumDB 0.9.4, clarifies graph and historical retrieval, and adds a disabled-by-default Pelorus experiment. [Release notes](docs/release-0.9.6.en.md)
 
+- Local release candidate: **0.9.7** improves extraction, task resume, workspace moves and large libraries. It uses the same TDB 0.9.4 kernel. [Candidate notes, installation and downgrade](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md)
+
 ---
 
 ## Installation
@@ -65,9 +67,11 @@ Then restart `dsh web`.
 
 ## Updating
 
+For **0.9.7**, use the [candidate upgrade and downgrade steps](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md). The commands below target the published **0.9.6**.
+
 1. Stop all hosts that use the workspace, including the Desktop tray process. Back up the complete `.dsh` and any existing upgrade journal.
 2. Leave the original profile unchanged. Follow the [upgrade and rollback guide](docs/release-tdb-0.9.4-candidate.en.md) to run `status`, `check`, and if needed `prepare`, using the CLI pinned to 0.9.6.
-3. Once the checks pass, keep the host stopped and update the plugin in the same profile without uninstalling it first (0.8.9's uninstall hook may delete memory). For Web use `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`. For Desktop the profile is owned by the Electron app: the CLI refuses it with `profile "desktop" is managed exclusively by the Electron application`, so update from the in-app **Plugins** page, or run `pnpm add dsh-trivium@0.9.6 --save-exact --ignore-scripts` inside `~/.dsh/profiles/desktop` with the app's bundled pnpm. Confirm the installed version before restarting and checking the original library.
+3. Replace the plugin directly in the original profile. Skip uninstall because the 0.8.9 uninstall hook may delete memory. For Web use `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`. Desktop manages its profile in the app. After preparation, reopen **Plugins** and select the target version if available. For offline replacement, keep Desktop closed and run `pnpm add dsh-trivium@0.9.6 --save-exact --ignore-scripts` with the bundled pnpm inside the actual Desktop profile (default `~/.dsh/profiles/desktop`). Restart and check the installed version and original library.
 
 ## Uninstall
 
@@ -214,7 +218,7 @@ Injection detail: autoRecall considers up to 8 candidates when the step has user
 
 - **Entries** — search, filter by type, expand business-edge neighbors, “only nodes hanging on this one”, hide expired decisions by default. Rename / edit body / aliases / until, merge same type, archive or delete.
 - **Export / import** — JSON is a real round-trip. Markdown is a read-only projection (for people). Git sync uses `.dsh/trivium.jsonl` (business facts, auto). One-shot strict import from WorkBuddy `MEMORY.md`, Claude Code `CLAUDE.md`, and Codex `AGENTS.md`. No watch of those files, no session jsonl dumps.
-- **Check for updates** — Settings compares the installed version with npm latest. Follow the target release instructions and choose the command for your existing Desktop or Web profile.
+- **Check for updates** — Settings compares the installed version with npm latest. Follow the target release instructions. Desktop manages plugins inside the app. Web uses the command for the Web profile.
 - **Moving a project** — The source build can update workspace registration and rebind imported directories while preserving citations. [Workspace maintenance](docs/workspace-maintenance.md#english)
 - **Resume a task (source build)** — In **Context → Task memory changes**, enter an entity name or ID, optionally add a question, and select **Resume task**. The model can request the same context with `ctx_find({query:"release decision", entity_name:"Atlas", resume:true})`. Save a checkpoint explicitly when you want a new comparison point. Review flagged wording in the panel. [Measured costs and limits](docs/reviews/TASK-RESUME-2026-12-03.md)
 

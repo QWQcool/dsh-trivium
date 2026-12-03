@@ -2,6 +2,8 @@
 
 正式版 0.9.6 将内核从 TDB 0.9.3 提升到 [TDB 0.9.4](https://github.com/Astrmira/TriviumDB/releases/tag/v0.9.4)。检索提示随 0.9.6 发布；ANN 仅可通过独立实验命令显式开启。上游修正了部分精确余弦排序、重叠关键词匹配以及 WAL 和快照行为；即使未启用 embedding，某些关键词的候选也可能变化。不要把换内核当成过去查询结果的逐条一致性保证。
 
+本页适用于切换数据库内核。插件 0.9.6 和 0.9.7 共用 TDB 0.9.4，两者之间切换时按[插件升级与回退说明](release-0.9.7.md)保留当前库。下方的内核回滚会恢复旧时间点。
+
 ## 已有库：备份、检查、prepare，再替换插件
 
 1. **完全退出**访问该工作区的 Desktop、托盘、Web、Router 和 Worker，包括只读进程。给每个实际使用的工作区单独做备份，把整个 `.dsh` 目录复制到工作区外的独立位置。不要只复制 `trivium.tdb`：数据库同组文件（WAL 等）、JSONL、来源、检查点及其他插件状态也要保留。若已有 `.dsh-trivium-upgrade`，另外保留其完整副本；这些目录不应提交 Git。
@@ -17,6 +19,11 @@ npx --yes --registry=https://registry.npmjs.org/ --package=dsh-trivium@0.9.6 dsh
 npx --yes --registry=https://registry.npmjs.org/ --package=dsh-trivium@0.9.6 dsh-trivium-upgrade status  "D:/projects/my-project"
 ```
 
+## 在原 profile 替换插件
+
+- Web 保持宿主关闭，执行 `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`。
+- Desktop 的 profile 由 Electron 管理。若宿主能在打开工作区前选择目标版本，可用应用内「插件」页。否则完全退出应用（包括托盘），在原桌面 profile 目录（默认 `~/.dsh/profiles/desktop`）用应用自带的 pnpm 执行 `pnpm add dsh-trivium@0.9.6 --save-exact --ignore-scripts`。确认安装版本，再打开工作区。
+
 ## 回滚：先恢复库，再换回旧插件
 
 先完全退出宿主。保留升级记录与备份，使用 **dsh-trivium 0.9.6 的工具**执行回滚。确认 `phase: rolled-back` 和原库格式，再把**原 profile**换回此前兼容的插件版本（例如已验证的 `dsh-trivium@0.9.5` / TDB 0.9.3）。`before` 持有原库备份，工具把升级后的工作区 `.dsh` 单独保留在 `after`；**升级后的新写入不会自动合并到旧库**。若回滚或校验失败，请保留两份文件组与升级日志，不要手工混拷文件或覆盖独立备份。
@@ -24,9 +31,9 @@ npx --yes --registry=https://registry.npmjs.org/ --package=dsh-trivium@0.9.6 dsh
 ```sh
 npx --yes --registry=https://registry.npmjs.org/ --package=dsh-trivium@0.9.6 dsh-trivium-upgrade rollback "D:/projects/my-project"
 npx --yes --registry=https://registry.npmjs.org/ --package=dsh-trivium@0.9.6 dsh-trivium-upgrade status   "D:/projects/my-project"
-# 旧版本确实为 0.9.5 时；Desktop 请把 web 替换为 desktop。
-dsh plugin --profile web add dsh-trivium@0.9.5 --ignore-scripts
 ```
+
+确认恢复成功后，按上面的 Web 或 Desktop 步骤直接替换插件，将目标版本改为原库对应的版本，例如 `dsh-trivium@0.9.5`。
 
 ## 验证范围
 
