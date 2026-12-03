@@ -67,7 +67,7 @@ Then restart `dsh web`.
 
 1. Stop all hosts that use the workspace, including the Desktop tray process. Back up the complete `.dsh` and any existing upgrade journal.
 2. Leave the original profile unchanged. Follow the [upgrade and rollback guide](docs/release-tdb-0.9.4-candidate.en.md) to run `status`, `check`, and if needed `prepare`, using the CLI pinned to 0.9.6.
-3. Once the checks pass, keep the host stopped and update the plugin in the same profile without uninstalling it first (0.8.9's uninstall hook may delete memory). For Web use `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`; use `desktop` in place of `web` for Desktop. Confirm the installed version before restarting and checking the original library.
+3. Once the checks pass, keep the host stopped and update the plugin in the same profile without uninstalling it first (0.8.9's uninstall hook may delete memory). For Web use `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`. For Desktop the profile is owned by the Electron app: the CLI refuses it with `profile "desktop" is managed exclusively by the Electron application`, so update from the in-app **Plugins** page, or run `pnpm add dsh-trivium@0.9.6 --save-exact --ignore-scripts` inside `~/.dsh/profiles/desktop` with the app's bundled pnpm. Confirm the installed version before restarting and checking the original library.
 
 ## Uninstall
 

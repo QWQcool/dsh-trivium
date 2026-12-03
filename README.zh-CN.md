@@ -68,7 +68,7 @@ npm test              # 可选：跑全部离线 smoke
 
 1. 停止所有正在用该工作区的宿主（包括桌面托盘），先备份整个 `.dsh` 和已有升级日志。
 2. 原 profile 先不动。按[升级与回滚指南](docs/release-tdb-0.9.4-candidate.md)用固定到 0.9.6 的工具执行 `status`、`check`，并在需要时执行 `prepare`。
-3. 检查通过后，保持宿主关闭，在原 profile 直接更新插件，不要先卸载（0.8.9 的卸载钩子可能删除记忆）。Web 使用 `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`；桌面版把 `web` 换成 `desktop`。确认版本后再重启，核对原库。
+3. 检查通过后，保持宿主关闭，在原 profile 直接更新插件，不要先卸载（0.8.9 的卸载钩子可能删除记忆）。Web 使用 `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`；桌面版 profile 由 Electron 独占，CLI 会报 `profile "desktop" is managed exclusively by the Electron application`，需在应用内 **插件** 页升级，或用 App 自带 pnpm 在 `~/.dsh/profiles/desktop` 执行 `pnpm add dsh-trivium@0.9.6 --save-exact --ignore-scripts`。确认版本后再重启，核对原库。
 
 ## 卸载
 
