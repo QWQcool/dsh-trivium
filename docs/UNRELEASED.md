@@ -1,8 +1,6 @@
 # 未发布改动
 
-当前 npm 发布基线为 `dsh-trivium@0.9.6`，运行 `triviumdb@0.9.4`。 [中文](release-0.9.6.md) · [English](release-0.9.6.en.md)
-
-本地候选为 `dsh-trivium@0.9.7`。完整变更、升级与插件降级步骤见[中文说明](release-0.9.7.md)和 [English notes](release-0.9.7.en.md)。 [当前状态](CURRENT-STATE.md) · [路线图](ROADMAP.md)
+当前发布基线为 `dsh-trivium@0.9.7`，运行 `triviumdb@0.9.4`。当前未发布改动清单为空。下文保留 0.9.7 开发期间的专项记录。 [中文发布说明](release-0.9.7.md) · [English](release-0.9.7.en.md) · [路线图](ROADMAP.md)
 
 ## 0.9.7 收尾
 

@@ -1,6 +1,6 @@
 # 工作区检查、项目搬迁与文档来源重绑
 
-`relocate`、`sources`、`rebind` 从插件 0.9.7 起提供。使用同版本工具和插件。下面的示例从已安装依赖的源码目录运行。使用候选包时，将 `node scripts/upgrade-kernel.mjs` 替换为 `npm exec --yes --package="D:/packages/dsh-trivium-0.9.7.tgz" -- dsh-trivium-upgrade`，路径换成实际文件。0.9.7 在 npm 发布后，也可将前缀替换为 `npx --yes --package=dsh-trivium@0.9.7 dsh-trivium-upgrade`。 [内核升级](release-tdb-0.9.4-candidate.md) · [English](#english)
+`relocate`、`sources`、`rebind` 从插件 0.9.7 起提供。使用同版本工具和插件。下面的示例从已安装依赖的源码目录运行。使用 npm 0.9.7 时，将 `node scripts/upgrade-kernel.mjs` 替换为 `npm exec --yes --package=dsh-trivium@0.9.7 -- dsh-trivium-upgrade`。也可把 `--package` 的值换成已校验的本地 tarball 绝对路径。 [发布与校验](release-0.9.7.md) · [内核升级](release-tdb-0.9.4-candidate.md) · [English](#english)
 
 ## 只读检查
 
@@ -60,7 +60,7 @@ node scripts/upgrade-kernel.mjs rebind "D:/new/project" --from SOURCE_ROOT --dir
 
 ## English
 
-Use the matching CLI and plugin from 0.9.7 onwards. For a local candidate, replace `node scripts/upgrade-kernel.mjs` in the examples with `npm exec --yes --package="D:/packages/dsh-trivium-0.9.7.tgz" -- dsh-trivium-upgrade`, using the actual archive path. Once 0.9.7 is published, the equivalent prefix is `npx --yes --package=dsh-trivium@0.9.7 dsh-trivium-upgrade`. See the [kernel upgrade guide](release-tdb-0.9.4-candidate.en.md) for database format changes.
+Use the matching CLI and plugin from 0.9.7 onwards. For npm 0.9.7, replace `node scripts/upgrade-kernel.mjs` in the examples with `npm exec --yes --package=dsh-trivium@0.9.7 -- dsh-trivium-upgrade`. For a local archive, supply its verified absolute path as the `--package` value. [Release and verification](release-0.9.7.en.md) · [Kernel upgrades](release-tdb-0.9.4-candidate.en.md)
 
 Status, integrity and proposal diagnostics borrow a live handle or briefly open an existing library read-only. Loading the memory list can initialize a library or sync JSONL. Participating writers serialize settings changes and merge separate fields. The last save wins for the same field. Retry a busy settings write.
 

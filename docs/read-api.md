@@ -402,7 +402,7 @@ In the current source, `ctx_find` accepts `followup_cursor` for a brief repeat o
 
 请求继续受 loopback、Origin、显式已知 `cwd` 和工作区写锁保护。
 
-`GET /api/dsh-trivium/status` 返回当前或选定工作区的 `dbHealth.state`。源码版借用已打开的句柄或短暂只读探测。查询成功后，调用要求活动句柄的接口前仍需在宿主打开工作区。库无法读取时状态仍返回 HTTP 200，`nodeCount` 为 `null`，工作区列表仍可用。`prepareRequired` 下可读的库仍显示数量和维度，可写打开返回 409 `WORKSPACE_UPGRADE_PREPARE_REQUIRED`。搬迁、格式和缺失文件的状态见[工作区维护](workspace-maintenance.md)和[升级恢复](release-tdb-0.9.4-candidate.md)。
+`GET /api/dsh-trivium/status` 返回当前或选定工作区的 `dbHealth.state`。0.9.7 借用已打开的句柄或短暂只读探测。查询成功后，调用要求活动句柄的接口前仍需在宿主打开工作区。库无法读取时状态仍返回 HTTP 200，`nodeCount` 为 `null`，工作区列表仍可用。`prepareRequired` 下可读的库仍显示数量和维度，可写打开返回 409 `WORKSPACE_UPGRADE_PREPARE_REQUIRED`。搬迁、格式和缺失文件的状态见[工作区维护](workspace-maintenance.md)和[升级恢复](release-tdb-0.9.4-candidate.md)。
 
 - `GET /api/dsh-trivium/document-evidence?cwd=...` 按节点 ID 返回来源元数据和关联，每类每页最多 20 条。指定 `sourceId` 时只读取该来源及关联，指定 `factId` 时只查对应的关联。两个参数同时传入时按交集筛选关联。
 - 分别传递 `nextDocumentAfter` 或 `nextEvidenceAfter` 作为下一次请求的 `documentAfter` 或 `evidenceAfter`。前者只续读未筛选的来源列表，后者在相同筛选条件下只续读关联。`null` 表示该列表已结束。`needsReview` 为本页待复核关联数，`reviewFactIds` 是本页去重后的待复核事实 ID。每次续页仅返回所请求的列表字段。
@@ -433,7 +433,7 @@ In the current source, `ctx_find` accepts `followup_cursor` for a brief repeat o
 
 ## 跨会话续接
 
-源码版在同一张卡片提供「续接任务」。输入实体 ID 或精确名称、别名，可选填这次关注的问题。遇到重名先选 ID。续接只读，切换工作区后需重新请求。需要推进基线时，仍由用户查看变化并确认保存。
+0.9.7 在同一张卡片提供「续接任务」。输入实体 ID 或精确名称、别名，可选填这次关注的问题。遇到重名先选 ID。续接只读，切换工作区后需重新请求。需要推进基线时，仍由用户查看变化并确认保存。
 
 ```http
 POST /api/dsh-trivium/task-resume?cwd=<URL-encoded-workspace>

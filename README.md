@@ -14,9 +14,7 @@ The kernel stays close to DSH: no extra process, no extra nav by default. Pin me
 
 [**English**](README.md) | [中文版](README.zh-CN.md)
 
-The published npm package is **0.9.6**. It upgrades to TriviumDB 0.9.4, clarifies graph and historical retrieval, and adds a disabled-by-default Pelorus experiment. [Release notes](docs/release-0.9.6.en.md)
-
-- Local release candidate: **0.9.7** improves extraction, task resume, workspace moves and large libraries. It uses the same TDB 0.9.4 kernel. [Candidate notes, installation and downgrade](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md)
+The published npm package is **0.9.7**. It adds cross-session task resume, recovers entity links across extraction batches, supports resumable workspace moves and reduces database reads during batch writes. It uses TriviumDB 0.9.4. [Release notes, upgrade and downgrade](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md)
 
 ---
 
@@ -67,11 +65,11 @@ Then restart `dsh web`.
 
 ## Updating
 
-For **0.9.7**, use the [candidate upgrade and downgrade steps](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md). The commands below target the published **0.9.6**.
+For the tested upgrade from 0.9.6 and the downgrade procedure, follow the [0.9.7 upgrade guide](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md).
 
 1. Stop all hosts that use the workspace, including the Desktop tray process. Back up the complete `.dsh` and any existing upgrade journal.
-2. Leave the original profile unchanged. Follow the [upgrade and rollback guide](docs/release-tdb-0.9.4-candidate.en.md) to run `status`, `check`, and if needed `prepare`, using the CLI pinned to 0.9.6.
-3. Replace the plugin directly in the original profile. Skip uninstall because the 0.8.9 uninstall hook may delete memory. For Web use `dsh plugin --profile web add dsh-trivium@0.9.6 --ignore-scripts`. Desktop manages its profile in the app. After preparation, reopen **Plugins** and select the target version if available. For offline replacement, keep Desktop closed and run `pnpm add dsh-trivium@0.9.6 --save-exact --ignore-scripts` with the bundled pnpm inside the actual Desktop profile (default `~/.dsh/profiles/desktop`). Restart and check the installed version and original library.
+2. Use the CLI pinned to 0.9.7 to run `status` and `check` for each library. Run `prepare` if the CLI requests it. [Kernel preparation and recovery](docs/release-tdb-0.9.4-candidate.en.md)
+3. Replace the plugin directly in the original profile. Skip uninstall because the 0.8.9 uninstall hook may delete memory. For Web use `dsh plugin --profile web add dsh-trivium@0.9.7 --ignore-scripts`. For Desktop choose 0.9.7 in **Plugins** after preparation if available. For offline replacement, keep Desktop closed and run `pnpm add dsh-trivium@0.9.7 --save-exact --ignore-scripts` with the bundled pnpm inside the actual Desktop profile (default `~/.dsh/profiles/desktop`). Restart and check the installed version and original library.
 
 ## Uninstall
 
@@ -220,7 +218,7 @@ Injection detail: autoRecall considers up to 8 candidates when the step has user
 - **Export / import** — JSON is a real round-trip. Markdown is a read-only projection (for people). Git sync uses `.dsh/trivium.jsonl` (business facts, auto). One-shot strict import from WorkBuddy `MEMORY.md`, Claude Code `CLAUDE.md`, and Codex `AGENTS.md`. No watch of those files, no session jsonl dumps.
 - **Check for updates** — Settings compares the installed version with npm latest. Follow the target release instructions. Desktop manages plugins inside the app. Web uses the command for the Web profile.
 - **Moving a project** — The source build can update workspace registration and rebind imported directories while preserving citations. [Workspace maintenance](docs/workspace-maintenance.md#english)
-- **Resume a task (source build)** — In **Context → Task memory changes**, enter an entity name or ID, optionally add a question, and select **Resume task**. The model can request the same context with `ctx_find({query:"release decision", entity_name:"Atlas", resume:true})`. Save a checkpoint explicitly when you want a new comparison point. Review flagged wording in the panel. [Measured costs and limits](docs/reviews/TASK-RESUME-2026-12-03.md)
+- **Resume a task** — In **Context → Task memory changes**, enter an entity name or ID, optionally add a question, and select **Resume task**. The model can request the same context with `ctx_find({query:"release decision", entity_name:"Atlas", resume:true})`. Save a checkpoint explicitly when you want a new comparison point. Review flagged wording in the panel. [Measured costs and limits](docs/reviews/TASK-RESUME-2026-12-03.md)
 
 ### Export approved preferences (0.8.2)
 
@@ -440,8 +438,8 @@ Local source checkout: `npm ci`, then `node scripts/link-dsh.mjs`, then restart 
 See [Unreleased changes and rollback steps](docs/UNRELEASED.md) for development additions, improvements, removals, and data compatibility. Each published version has its own bilingual notes.
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
-- Published package: `0.9.6` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.6) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.6)
-- **Pelorus ANN (optional experiment):** `npx --yes --package=dsh-trivium@0.9.6 dsh-trivium-pelorus --enable-experimental --demo` after 0.9.6 is available. Opt in per command; no changes to DSH search or workspace data. [Usage](docs/pelorus-experiment.en.md)
+- Published package: `0.9.7` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.7) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.7)
+- **Pelorus ANN experiment** runs on demand with `npx --yes --package=dsh-trivium@0.9.7 dsh-trivium-pelorus --enable-experimental --demo`. [Usage](docs/pelorus-experiment.en.md)
 - Tested for 0.9.5: official DSH `0.2.2-rc.5` on Windows, with an isolated Web profile and synthetic workspaces. [Verification scope](docs/release-0.9.5.en.md#verification-scope)
 - License: MIT (depends on [TriviumDB](https://github.com/YoKONCy/TriviumDB), Apache-2.0)
 

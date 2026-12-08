@@ -1,13 +1,12 @@
 # 文档入口
 
-维护状态更新于 2026-12-03。安装和日常使用看[中文 README](../README.zh-CN.md) / [English README](../README.md)，接手开发先读 [CURRENT-STATE](CURRENT-STATE.md)。
+维护状态更新于 2026-12-08。安装和日常使用看[中文 README](../README.zh-CN.md) / [English README](../README.md)，接手开发先读 [CURRENT-STATE](CURRENT-STATE.md)。
 
 ## 发布状态
 
 | 范围 | 记录 |
 |---|---|
-| 本地发布候选 | `dsh-trivium@0.9.7`，沿用 TDB 0.9.4。 [变更与升级回退](release-0.9.7.md) · [English](release-0.9.7.en.md) |
-| 已发布包 | `dsh-trivium@0.9.6`，tag `v0.9.6`。 [中文发布回执](release-0.9.6.md) · [English](release-0.9.6.en.md) |
+| 已发布包 | `dsh-trivium@0.9.7`，tag `v0.9.7`。 [中文发布回执](release-0.9.7.md) · [English](release-0.9.7.en.md) |
 | 运行依赖 | npm 包固定 `triviumdb@0.9.4`。已有格式 15 库先留存再打开，格式 13 走离线迁移。 [0.9.4 升级与回滚](release-tdb-0.9.4-candidate.md) |
 | 已验证宿主 | 0.9.7 成品使用官方 `0.2.2-rc.5` 的隔离 Web 验证干净安装、工作区维护和 0.9.6 往返升级。此前宿主覆盖见当前状态。 [校验值和验收记录](reviews/RELEASE-CANDIDATE-0.9.7-2026-12-03.md) |
 
