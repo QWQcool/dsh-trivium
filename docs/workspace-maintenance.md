@@ -1,6 +1,6 @@
 # 工作区检查、项目搬迁与文档来源重绑
 
-`relocate`、`sources`、`rebind` 从插件 0.9.7 起提供。使用同版本工具和插件。下面的示例从已安装依赖的源码目录运行。使用 npm 0.9.7 时，将 `node scripts/upgrade-kernel.mjs` 替换为 `npm exec --yes --package=dsh-trivium@0.9.7 -- dsh-trivium-upgrade`。也可把 `--package` 的值换成已校验的本地 tarball 绝对路径。 [发布与校验](release-0.9.7.md) · [内核升级](release-tdb-0.9.4-candidate.md) · [English](#english)
+`relocate`、`sources`、`rebind` 从插件 0.9.7 起提供。使用与插件内核匹配的工具。下面的示例从已安装依赖的源码目录运行。使用 npm 0.9.7 与 TDB 0.9.4 时，将 `node scripts/upgrade-kernel.mjs` 替换为 `npm exec --yes --package=dsh-trivium@0.9.7 -- dsh-trivium-upgrade`。主线 tarball 使用其已校验的绝对路径作为 `--package` 的值。 [发布与校验](release-0.9.7.md) · [主线内核升级](tdb-0.9.5-upgrade.md) · [English](#english)
 
 ## 只读检查
 
@@ -56,11 +56,11 @@ node scripts/upgrade-kernel.mjs rebind "D:/new/project" --from SOURCE_ROOT --dir
 - 预览过期时重新预览。设置中的新旧 JSONL 哈希冲突时先核对工作区和文件来源。升级备份校验失败时恢复匹配的完整留存组。
 - 搬迁中断时保留 `.dsh-trivium-upgrade/relocating.json`。工具会阻止常规打开和升级。保持宿主关闭，在相同设置环境运行 `status`，按其中的原路径重新预览并确认。若进程异常退出，遗留锁可能需要约 30 秒才可回收。
 - 返回原路径时先完成当前搬迁，再反向移动并按相同步骤登记和重绑。数据库版本回退仍用 `rollback`。原 `before` 按原校验值保存，工具只在恢复副本中调整交接归属，升级后新增内容随 `after` 留存。若目录绑定晚于恢复点，回退后需再次列出来源并重绑，旧版插件需使用其能识别的原路径。
-- 只把插件降回 0.9.6 时，保留当前 TDB 0.9.4 库。先在新版完成待续写和搬迁，再按[插件回退步骤](release-0.9.7.md)操作。0.9.6 按原目录识别来源。若仍使用新目录，请暂缓再次导入，避免生成第二组来源。
+- 从主线 TDB 0.9.5 回退时，先完成搬迁，再用目标包恢复从 0.9.4 留存的整组库，最后替换插件。已发布 npm 0.9.7 和 0.9.6 共用 TDB 0.9.4，这两版间降级可保留当前库。降到 0.9.6 前先完成待续写和搬迁。0.9.6 按原目录识别来源，若仍使用新目录，请暂缓再次导入。 [内核回退](tdb-0.9.5-upgrade.md#回退到-tdb-094) · [同内核插件回退](release-0.9.7.md)
 
 ## English
 
-Use the matching CLI and plugin from 0.9.7 onwards. For npm 0.9.7, replace `node scripts/upgrade-kernel.mjs` in the examples with `npm exec --yes --package=dsh-trivium@0.9.7 -- dsh-trivium-upgrade`. For a local archive, supply its verified absolute path as the `--package` value. [Release and verification](release-0.9.7.en.md) · [Kernel upgrades](release-tdb-0.9.4-candidate.en.md)
+Use a CLI that matches the plugin's kernel. For the published npm 0.9.7 with TDB 0.9.4, replace `node scripts/upgrade-kernel.mjs` in the examples with `npm exec --yes --package=dsh-trivium@0.9.7 -- dsh-trivium-upgrade`. For a main-based archive, supply its verified absolute path as the `--package` value. [Release and verification](release-0.9.7.en.md) · [Main kernel upgrade](tdb-0.9.5-upgrade.en.md)
 
 Status, integrity and proposal diagnostics borrow a live handle or briefly open an existing library read-only. Loading the memory list can initialize a library or sync JSONL. Participating writers serialize settings changes and merge separate fields. The last save wins for the same field. Retry a busy settings write.
 
@@ -70,4 +70,4 @@ Stop all hosts and Workers. Finish any upgrade or rollback at the original locat
 2. Before importing again, run `sources`. For each moved root, preview `rebind` with its original digest and the new workspace-relative directory. Check the bounded file list and confirm with that preview ID. The binding travels in `.dsh/trivium-document-roots.json`. To reverse a binding, point the same digest back to the original directory.
 3. Preview and confirm the actual import in the evidence panel. Matching relative names keep their document identities and historical citations. Renaming individual files creates new paths.
 4. If interrupted, keep the journal and both file groups. Run `status`, preview again and resume with the same settings location. Resolve conflicting hashes or restore matching retained files before retrying. To move back, finish the current operation first and repeat in reverse. Kernel rollback preserves the original backup and adjusts inbox ownership in the restored copy. Rebind directories again if the restored copy predates the binding.
-5. To downgrade just the plugin to 0.9.6, keep the current TDB 0.9.4 library. Finish pending extraction and relocation first. Version 0.9.6 identifies sources by their original directories. If the paths still differ, pause imports to avoid duplicate sources. [Plugin downgrade steps](release-0.9.7.en.md)
+5. To roll back from main's TDB 0.9.5, finish relocation, restore the complete retained 0.9.4 library with the target package and then replace the plugin. Published versions 0.9.7 and 0.9.6 share TDB 0.9.4, so a downgrade between those versions can keep the current library. Finish pending extraction and relocation before downgrading to 0.9.6. It identifies sources by their original directories. If the paths still differ, pause imports. [Kernel rollback](tdb-0.9.5-upgrade.en.md#roll-back-to-tdb-094) · [Downgrade on the same kernel](release-0.9.7.en.md)

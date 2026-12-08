@@ -963,7 +963,7 @@ try {
     for (const [state, code, guide, hint] of [
       ['relocationRequired', 'WORKSPACE_RELOCATION_REQUIRED', 'workspace-maintenance.md', '路径已变更'],
       ['relocationPending', 'WORKSPACE_RELOCATION_PENDING', 'workspace-maintenance.md', '搬迁尚未完成'],
-      ['prepareRequired', 'WORKSPACE_UPGRADE_PREPARE_REQUIRED', 'release-tdb-0.9.4-candidate.md', '留存旧库'],
+      ['prepareRequired', 'WORKSPACE_UPGRADE_PREPARE_REQUIRED', 'tdb-0.9.5-upgrade.md', '留存旧库'],
     ]) {
       const panel = await mount({damagedCwd: ALPHA, health: {state, code}});
       assert(textOf(panel.tree()).includes(hint));

@@ -18,7 +18,7 @@ DeepSeek Harness 的进程内图记忆插件：按节点和边记，默认少注
 
 ## 安装
 
-先安装 DeepSeek Harness 并初始化所用 profile。Node 要求 `^22.19.0 || >=24`。本版固定 `triviumdb@0.9.4`。已有记忆库请按[更新](#更新)操作。 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [宿主验收范围](docs/README.md)
+先安装 DeepSeek Harness 并初始化所用 profile。Node 要求 `^22.19.0 || >=24`。已发布包固定 `triviumdb@0.9.4`。已有记忆库请按[更新](#更新)操作。 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [宿主验收范围](docs/README.md)
 
 ```sh
 dsh plugin --profile web add dsh-trivium
@@ -50,7 +50,7 @@ clone / `git pull` 后若 jsonl 变了会自动导回。设置里 **Git 旁路**
 
 用 [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart) 的，双击启动就会装上，不必再执行上面这条。
 
-当前源码使用 TDB 0.9.4。接入现有库前，请先按 [0.9.4 准备和回滚指南](docs/release-tdb-0.9.4-candidate.md)操作。
+主线固定 `triviumdb@0.9.5`。使用源码联调或主线 tarball 时，首次可写打开前请用目标包准备已有库。 [TDB 0.9.5 升级与回退](https://github.com/QWQcool/dsh-trivium/blob/main/docs/tdb-0.9.5-upgrade.md)
 
 ```sh
 npm ci
@@ -66,7 +66,7 @@ npm test              # 可选：跑全部离线 smoke
 
 ## 更新
 
-从 0.9.6 升级或需要回退时，请按 [0.9.7 升级与回退步骤](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.md)操作。
+以下步骤适用于 npm 已发布包。请按包内的内核版本选择对应指南。 [npm 0.9.7 / TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.md) · [主线构建 / TDB 0.9.5](https://github.com/QWQcool/dsh-trivium/blob/main/docs/tdb-0.9.5-upgrade.md)
 
 1. 停止所有正在用该工作区的宿主（包括桌面托盘），先备份整个 `.dsh` 和已有升级日志。
 2. 用固定到 0.9.7 的升级工具对各库执行 `status` 和 `check`，按提示执行 `prepare`。 [内核升级和恢复](docs/release-tdb-0.9.4-candidate.md)

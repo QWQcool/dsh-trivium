@@ -20,7 +20,7 @@ The published npm package is **0.9.7**. It adds cross-session task resume, recov
 
 ## Installation
 
-Install DeepSeek Harness and initialize the intended profile. Node must satisfy `^22.19.0 || >=24`. This release pins `triviumdb@0.9.4`. Follow [Updating](#updating) for an existing library. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Host validation](docs/README.md)
+Install DeepSeek Harness and initialize the intended profile. Node must satisfy `^22.19.0 || >=24`. The published package pins `triviumdb@0.9.4`. Follow [Updating](#updating) for an existing library. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Host validation](docs/README.md)
 
 ```sh
 dsh plugin --profile web add dsh-trivium
@@ -51,7 +51,7 @@ Clone / `git pull` re-imports when the jsonl changed. Settings → **Git sidecar
 
 If you launch DSH with [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart), the plugin is installed for you — skip the command above.
 
-The current source uses TDB 0.9.4. Before pointing it at an existing library, follow the [0.9.4 preparation and rollback guide](docs/release-tdb-0.9.4-candidate.en.md).
+The main branch pins `triviumdb@0.9.5`. For source-linked and main-based archives, prepare existing libraries with the target build before the first writable open. [TDB 0.9.5 upgrade and rollback](https://github.com/QWQcool/dsh-trivium/blob/main/docs/tdb-0.9.5-upgrade.en.md)
 
 ```sh
 npm ci
@@ -65,7 +65,7 @@ Then restart `dsh web`.
 
 ## Updating
 
-For the tested upgrade from 0.9.6 and the downgrade procedure, follow the [0.9.7 upgrade guide](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md).
+The steps below apply to the published npm package. Use the guide matching the kernel in your package. [npm 0.9.7 with TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md) · [Main builds with TDB 0.9.5](https://github.com/QWQcool/dsh-trivium/blob/main/docs/tdb-0.9.5-upgrade.en.md)
 
 1. Stop all hosts that use the workspace, including the Desktop tray process. Back up the complete `.dsh` and any existing upgrade journal.
 2. Use the CLI pinned to 0.9.7 to run `status` and `check` for each library. Run `prepare` if the CLI requests it. [Kernel preparation and recovery](docs/release-tdb-0.9.4-candidate.en.md)

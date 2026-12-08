@@ -1,6 +1,14 @@
 # 未发布改动
 
-当前发布基线为 `dsh-trivium@0.9.7`，运行 `triviumdb@0.9.4`。当前未发布改动清单为空。下文保留 0.9.7 开发期间的专项记录。 [中文发布说明](release-0.9.7.md) · [English](release-0.9.7.en.md) · [路线图](ROADMAP.md)
+当前发布基线为 `dsh-trivium@0.9.7`，运行 `triviumdb@0.9.4`。 [中文发布说明](release-0.9.7.md) · [English](release-0.9.7.en.md) · [路线图](ROADMAP.md)
+
+## TDB 0.9.5
+
+主线升至 `triviumdb@0.9.5`。0.9.4 的格式 15 库经 `prepare` 留存后可在原位置写入，回退可恢复旧库并保留升级后整组文件。面板链接到新版检查、中断恢复和回退说明。 [中文](tdb-0.9.5-upgrade.md) · [English](tdb-0.9.5-upgrade.en.md)
+
+Main uses `triviumdb@0.9.5`. Format-15 libraries from 0.9.4 open in place after preparation. Rollback restores the retained library and keeps the newer file group. The workspace panel links to the matching guide.
+
+以下保留 0.9.7 开发期间的专项记录。
 
 ## 0.9.7 收尾
 
