@@ -8,11 +8,9 @@ DeepSeek Harness 的进程内图记忆插件：按节点和边记，默认少注
 
 > **升级已有库时**，先停止所有宿主，保留整组旧库，再按目标插件版本执行检查和准备。 [0.9.8 与 TDB 0.9.5](docs/tdb-0.9.5-upgrade.md) · [0.9.7 与 TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.md)
 >
-> **新工作区快速安装**可运行 `dsh plugin --profile web add dsh-trivium`，重启 **dsh web** 后打开工作区。设置页会出现「Trivium 记忆」。 [安装](#安装)
+> **新工作区快速安装**可运行 `dsh plugin --profile web add dsh-trivium@0.9.8 --ignore-scripts`，重启 **dsh web** 后打开工作区。设置页会出现「Trivium 记忆」。 [安装](#安装)
 
-- 本地发布候选：**0.9.8** 使用 TDB 0.9.5，包内附中英文升级和回退指南。 [候选说明](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.8.md)
-
-> 当前 npm 发布版是 **0.9.7**。支持跨会话续接、抽取跨批补实体关联和项目搬迁续跑，并减少大库批量写入的查库次数。内核为 TriviumDB 0.9.4。 [发布说明、升级与回退](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.md)
+> 当前 npm 发布版是 **0.9.8**。内核升级到 TriviumDB 0.9.5，支持逐条复核文档依据和迁移文档引用。抽取时加强数字与否定核对，Git JSONL 出现冲突时会保留本地修改。 [发布说明、升级与回退](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.8.md)
 
 [**English**](README.md) | [中文版](README.zh-CN.md)
 
@@ -20,10 +18,10 @@ DeepSeek Harness 的进程内图记忆插件：按节点和边记，默认少注
 
 ## 安装
 
-先安装 DeepSeek Harness 并初始化所用 profile。Node 要求 `^22.19.0 || >=24`。已发布包固定 `triviumdb@0.9.4`。已有记忆库请按[更新](#更新)操作。 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [宿主验收范围](docs/README.md)
+先安装 DeepSeek Harness 并初始化所用 profile。Node 要求 `^22.19.0 || >=24`。已发布包固定 `triviumdb@0.9.5`。已有记忆库请按[更新](#更新)操作。 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [宿主验收范围](docs/README.md)
 
 ```sh
-dsh plugin --profile web add dsh-trivium
+dsh plugin --profile web add dsh-trivium@0.9.8 --ignore-scripts
 ```
 
 重启 **dsh web** 后生效。记忆文件在当前工作区：
@@ -48,7 +46,7 @@ dsh plugin --profile web add dsh-trivium
 .dsh/trivium-changes.jsonl*
 ```
 
-clone / `git pull` 后若 jsonl 变了会自动导回。设置里 **Git 旁路** 默认关（和芯片一样）。在「检查更新」下面的 **配置设置** 里打开。开关只控制是否自动写出。开着时 **生成** 用当前 `.tdb` 覆盖写出同一路径的 jsonl；关掉后 **删除 jsonl** 会清掉已知工作区的 jsonl（`.tdb` 不动）。情节、向量、芯片钉选仍只留在本机。
+克隆或拉取后重新打开工作区，即可导入变更的 JSONL。若本地图和文件自上次同步后都有变化，插件会暂停同步并提示冲突。设置里的 **Git 旁路** 默认关闭，只控制自动写出。**生成** 会用本地图覆盖文件，操作前请另存外部修改。关闭写出后，**删除 jsonl** 可清除交换文件。情节、向量和芯片钉选仍保存在本机。 [处理同步冲突](docs/tdb-0.9.5-upgrade.md#处理-git-jsonl-冲突)
 
 用 [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart) 的，双击启动就会装上，不必再执行上面这条。
 
@@ -68,11 +66,11 @@ npm test              # 可选：跑全部离线 smoke
 
 ## 更新
 
-以下步骤适用于 npm 已发布包。请按包内的内核版本选择对应指南。 [npm 0.9.7 / TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.md) · [主线构建 / TDB 0.9.5](https://github.com/QWQcool/dsh-trivium/blob/main/docs/tdb-0.9.5-upgrade.md)
+0.9.8 使用 TDB 0.9.5。升级指南包含格式 15 直开、中断恢复以及回退到 0.9.7 和 TDB 0.9.4 的步骤。 [升级和恢复命令](docs/tdb-0.9.5-upgrade.md)
 
-1. 停止所有正在用该工作区的宿主（包括桌面托盘），先备份整个 `.dsh` 和已有升级日志。
-2. 用固定到 0.9.7 的升级工具对各库执行 `status` 和 `check`，按提示执行 `prepare`。 [内核升级和恢复](docs/release-tdb-0.9.4-candidate.md)
-3. 检查通过后在原 profile 直接替换，跳过卸载（0.8.9 的卸载钩子可能删除记忆）。Web 使用 `dsh plugin --profile web add dsh-trivium@0.9.7 --ignore-scripts`。完成准备后可重开桌面应用，在「插件」页选择 0.9.7。若需离线替换，保持桌面版关闭，进入实际桌面 profile（默认 `~/.dsh/profiles/desktop`），用应用自带 pnpm 执行 `pnpm add dsh-trivium@0.9.7 --save-exact --ignore-scripts`。重启后核对版本和原库。
+1. 停止所有正在使用该工作区的宿主，包括桌面托盘。一起保留完整 `.dsh`、已有的 `.dsh-trivium-upgrade` 目录及对应设置文件。
+2. 沿用宿主设置，用 0.9.8 工具逐库执行 `npm exec --yes --package=dsh-trivium@0.9.8 -- dsh-trivium-upgrade status "D:/projects/Atlas"`，将示例路径换成工作区根目录。用同样方式执行 `check`。格式 15 按提示运行 `prepare`，核对留存组后再替换。更早格式按迁移指南处理。 [旧格式迁移](docs/kernel-upgrade.md)
+3. 检查通过后在原 profile 直接替换，跳过卸载（0.8.9 的卸载钩子可能删除记忆）。Web 使用 `dsh plugin --profile web add dsh-trivium@0.9.8 --ignore-scripts`。完成准备后可重开桌面应用，在「插件」页选择 0.9.8。若用命令行替换，保持桌面版关闭，进入实际桌面 profile（默认 `~/.dsh/profiles/desktop`），用应用自带 pnpm 执行 `pnpm add dsh-trivium@0.9.8 --save-exact --ignore-scripts`。重启后核对版本和原库。
 
 ## 卸载
 
@@ -218,7 +216,7 @@ Trivium 是记忆内核，不是日记、日历或聊天伴侣。它按**节点�
 - **条目** — 可搜、按类型筛、展开业务边邻居、「只看挂在这上面的」、默认隐藏过期决策。可改名 / 改正文 / 别名 / until，同类型合并，归档或删除。
 - **导出导入** — JSON 是真回写。Markdown 只读投影（给人看）。给 git 用的是 `.dsh/trivium.jsonl`（业务事实，自动写）。WorkBuddy `MEMORY.md`、Claude Code `CLAUDE.md`、Codex `AGENTS.md` 可一次性严导入。不监视那些文件，不导入会话 jsonl。
 - **检查更新** — 设置页对比已装版本和 npm latest。按目标版本说明完成准备后，桌面版从应用内管理插件，Web 使用原 Web profile 对应的命令。
-- **项目搬迁** — 源码版支持更新工作区登记、重绑导入目录并保留旧引用。 [工作区维护](docs/workspace-maintenance.md)
+- **项目搬迁** — 支持更新工作区登记、重绑导入目录并保留旧引用。 [工作区维护](docs/workspace-maintenance.md)
 - **跨会话续接** — 在「上下文 → 任务记忆变更」输入实体名称或 ID，可选填关注的问题，点击「续接任务」。模型也能调用 `ctx_find({query:"发布决定", entity_name:"Atlas", resume:true})`。待核对正文可在面板查看。需要更新比较起点时，先查看变化，再手动保存基线。 [使用说明](docs/read-api.md#跨会话续接) · [实测开销](docs/reviews/TASK-RESUME-2026-12-03.md)
 
 ### 来源、历史与只读试算
@@ -394,6 +392,9 @@ npx --package=dsh-trivium dsh-trivium-prefs --help
 
 ## 更新说明
 
+- [0.9.8](docs/release-0.9.8.md) 升级至 TDB 0.9.5，支持逐条复核文档依据和迁移文档引用，保护 Git JSONL 冲突时的本地修改。
+- [0.9.7](docs/release-0.9.7.md) 支持跨会话续接、抽取跨批补实体关联和项目搬迁续跑。
+- [0.9.6](docs/release-0.9.6.md) 升级至 TDB 0.9.4，增加当前版本指引与可选 Pelorus 实验。
 - [0.9.5](docs/release-0.9.5.md) 修复不支持推理档位 `off` 的接口抽取、短地图仅随确认的人类输入步骤投递、现有向量库按原维数打开。
 - [0.9.4](docs/release-0.9.4.md) 新增任务记忆变更基线、按确切修订找原文和重复引用分组，修复读路径的行数边界。
 - [0.9.3](docs/release-0.9.3.md) 补上已有库的首次写入保护、双语证据和同任务续接，并将目录导入接到文档依据面板。
@@ -445,8 +446,8 @@ npx --package=dsh-trivium dsh-trivium-prefs --help
 开发分支的新增、改进、移除及数据兼容见[开发中变更与回退步骤](docs/UNRELEASED.md)。每个正式版本另有双语发布说明。
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
-- 已发布包：`0.9.7` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.7) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.7)
-- **双曲 ANN 实验**可按需运行 `npx --yes --package=dsh-trivium@0.9.7 dsh-trivium-pelorus --enable-experimental --demo`。 [使用说明](docs/pelorus-experiment.md)
+- 已发布包：`0.9.8` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.8) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.8)
+- **双曲 ANN 实验**可按需运行 `npx --yes --package=dsh-trivium@0.9.8 dsh-trivium-pelorus --enable-experimental --demo`。 [使用说明](docs/pelorus-experiment.md)
 - 0.9.5 在 Windows 上用官方 DSH `0.2.2-rc.5` 的隔离 Web profile 与合成工作区验收。[验证范围](docs/release-0.9.5.md#验证边界)
 - License: MIT（依赖 [TriviumDB](https://github.com/YoKONCy/TriviumDB) 为 Apache-2.0）
 

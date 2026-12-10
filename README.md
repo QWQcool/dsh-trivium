@@ -10,22 +10,20 @@ The kernel stays close to DSH: no extra process, no extra nav by default. Pin me
 
 > **Upgrading an existing library?** Stop all hosts, retain the complete library and follow the guide for the target plugin. [0.9.8 with TDB 0.9.5](docs/tdb-0.9.5-upgrade.en.md) · [0.9.7 with TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.en.md)
 >
-> **Quick install for new workspaces**: `dsh plugin --profile web add dsh-trivium` → restart **dsh web** → open a workspace (Settings shows **Trivium memory**; the **Chips** tab stays off until you turn it on). Details in [Installation](#installation).
+> **Quick install for new workspaces**: `dsh plugin --profile web add dsh-trivium@0.9.8 --ignore-scripts` → restart **dsh web** → open a workspace (Settings shows **Trivium memory**; the **Chips** tab stays off until you turn it on). Details in [Installation](#installation).
 
 [**English**](README.md) | [中文版](README.zh-CN.md)
 
-- Local release candidate: **0.9.8** uses TDB 0.9.5. Review preparation and rollback before opening an existing library. [Candidate notes](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.8.en.md)
-
-The published npm package is **0.9.7**. It adds cross-session task resume, recovers entity links across extraction batches, supports resumable workspace moves and reduces database reads during batch writes. It uses TriviumDB 0.9.4. [Release notes, upgrade and downgrade](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md)
+The published npm package is **0.9.8**. It uses TriviumDB 0.9.5, adds per-citation review and document transfer, checks numbers and negation during extraction, and protects local edits when Git JSONL changes. [Release notes, upgrade and rollback](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.8.en.md)
 
 ---
 
 ## Installation
 
-Install DeepSeek Harness and initialize the intended profile. Node must satisfy `^22.19.0 || >=24`. The published package pins `triviumdb@0.9.4`. Follow [Updating](#updating) for an existing library. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Host validation](docs/README.md)
+Install DeepSeek Harness and initialize the intended profile. Node must satisfy `^22.19.0 || >=24`. The published package pins `triviumdb@0.9.5`. Follow [Updating](#updating) for an existing library. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Host validation](docs/README.md)
 
 ```sh
-dsh plugin --profile web add dsh-trivium
+dsh plugin --profile web add dsh-trivium@0.9.8 --ignore-scripts
 ```
 
 Restart **dsh web**. Memory lives in the current workspace:
@@ -49,7 +47,7 @@ Commit `trivium.jsonl`. Ignore the binary store:
 .dsh/trivium-changes.jsonl*
 ```
 
-Clone / `git pull` re-imports when the jsonl changed. Settings → **Git sidecar** is **off** by default (same as chips). Turn it on under **Settings** (the fold below Check for updates). The switch only starts or stops auto-write. **Generate** (while on) overwrites `.dsh/trivium.jsonl` from the current `.tdb` at the same path. **Delete jsonl** (while off) removes known workspace jsonl files (`.tdb` stays). Episodes, embeddings, and chip pins stay local.
+After cloning or pulling, reopen the workspace to import an updated JSONL. If both the graph and the file changed since their last sync, the plugin pauses and reports a conflict. **Settings → Git sidecar** defaults to off and controls automatic output. **Generate** replaces the file with the local graph, so save incoming edits first. **Delete jsonl** removes the exchange files when output is off. Episodes, embeddings and chip pins stay local. [Resolve conflicts](docs/tdb-0.9.5-upgrade.en.md#resolve-git-jsonl-conflicts)
 
 If you launch DSH with [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart), the plugin is installed for you — skip the command above.
 
@@ -67,11 +65,11 @@ Then restart `dsh web`.
 
 ## Updating
 
-The steps below apply to the published npm package. Use the guide matching the kernel in your package. [npm 0.9.7 with TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md) · [Main builds with TDB 0.9.5](https://github.com/QWQcool/dsh-trivium/blob/main/docs/tdb-0.9.5-upgrade.en.md)
+Version 0.9.8 uses TDB 0.9.5. The upgrade guide covers direct format-15 opens, interrupted operations and rollback to 0.9.7 with TDB 0.9.4. [Upgrade and recovery commands](docs/tdb-0.9.5-upgrade.en.md)
 
-1. Stop all hosts that use the workspace, including the Desktop tray process. Back up the complete `.dsh` and any existing upgrade journal.
-2. Use the CLI pinned to 0.9.7 to run `status` and `check` for each library. Run `prepare` if the CLI requests it. [Kernel preparation and recovery](docs/release-tdb-0.9.4-candidate.en.md)
-3. Replace the plugin directly in the original profile. Skip uninstall because the 0.8.9 uninstall hook may delete memory. For Web use `dsh plugin --profile web add dsh-trivium@0.9.7 --ignore-scripts`. For Desktop choose 0.9.7 in **Plugins** after preparation if available. For offline replacement, keep Desktop closed and run `pnpm add dsh-trivium@0.9.7 --save-exact --ignore-scripts` with the bundled pnpm inside the actual Desktop profile (default `~/.dsh/profiles/desktop`). Restart and check the installed version and original library.
+1. Stop every host using the workspace, including the Desktop tray process. Save the complete `.dsh`, any `.dsh-trivium-upgrade` directory and the matching settings file together.
+2. Use the 0.9.8 CLI with the host’s settings. For example, run `npm exec --yes --package=dsh-trivium@0.9.8 -- dsh-trivium-upgrade status "D:/projects/Atlas"` for each workspace, substituting its path. Run `check` the same way. For format 15, run `prepare` when requested and verify the retained copy before replacing the plugin. Follow the migration guide for older formats. [Legacy migration](docs/kernel-upgrade.md#english)
+3. Replace the plugin directly in the original profile. Skip uninstall because the 0.8.9 uninstall hook may delete memory. For Web use `dsh plugin --profile web add dsh-trivium@0.9.8 --ignore-scripts`. For Desktop choose 0.9.8 in **Plugins** after preparation if available. For command-line replacement, keep Desktop closed and run `pnpm add dsh-trivium@0.9.8 --save-exact --ignore-scripts` with the bundled pnpm inside the actual Desktop profile (default `~/.dsh/profiles/desktop`). Restart and check the installed version and original library.
 
 ## Uninstall
 
@@ -219,7 +217,7 @@ Injection detail: autoRecall considers up to 8 candidates when the step has user
 - **Entries** — search, filter by type, expand business-edge neighbors, “only nodes hanging on this one”, hide expired decisions by default. Rename / edit body / aliases / until, merge same type, archive or delete.
 - **Export / import** — JSON is a real round-trip. Markdown is a read-only projection (for people). Git sync uses `.dsh/trivium.jsonl` (business facts, auto). One-shot strict import from WorkBuddy `MEMORY.md`, Claude Code `CLAUDE.md`, and Codex `AGENTS.md`. No watch of those files, no session jsonl dumps.
 - **Check for updates** — Settings compares the installed version with npm latest. Follow the target release instructions. Desktop manages plugins inside the app. Web uses the command for the Web profile.
-- **Moving a project** — The source build can update workspace registration and rebind imported directories while preserving citations. [Workspace maintenance](docs/workspace-maintenance.md#english)
+- **Moving a project** — The plugin can update workspace registration and rebind imported directories while preserving citations. [Workspace maintenance](docs/workspace-maintenance.md#english)
 - **Resume a task** — In **Context → Task memory changes**, enter an entity name or ID, optionally add a question, and select **Resume task**. The model can request the same context with `ctx_find({query:"release decision", entity_name:"Atlas", resume:true})`. Save a checkpoint explicitly when you want a new comparison point. Review flagged wording in the panel. [Measured costs and limits](docs/reviews/TASK-RESUME-2026-12-03.md)
 
 ### Export approved preferences (0.8.2)
@@ -389,6 +387,9 @@ The [historical evidence ledger](docs/evidence/README.md) contains other dataset
 
 ## Changelog
 
+- [0.9.8](docs/release-0.9.8.en.md) upgrades to TDB 0.9.5, supports individual citation reviews and document transfer, and protects conflicting Git JSONL changes.
+- [0.9.7](docs/release-0.9.7.en.md) adds cross-session task resume, recovers entity links across extraction batches and supports resumable workspace moves.
+- [0.9.6](docs/release-0.9.6.en.md) adds current-revision pointers and an optional Pelorus experiment with TDB 0.9.4.
 - [0.9.5](docs/release-0.9.5.en.md) fixes background extraction on providers that reject reasoning `off`, limits the opening map to an admitted human step, and opens existing vector libraries at their stored width.
 - [0.9.4](docs/release-0.9.4.en.md) adds task change baselines, exact-revision source search, and grouped duplicate citations, and fixes read-path limits.
 - [0.9.3](docs/release-0.9.3.en.md) protects the first writable open, adds bilingual evidence retrieval and scoped follow-ups, and brings directory import to the document panel.
@@ -440,8 +441,8 @@ Local source checkout: `npm ci`, then `node scripts/link-dsh.mjs`, then restart 
 See [Unreleased changes and rollback steps](docs/UNRELEASED.md) for development additions, improvements, removals, and data compatibility. Each published version has its own bilingual notes.
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
-- Published package: `0.9.7` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.7) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.7)
-- **Pelorus ANN experiment** runs on demand with `npx --yes --package=dsh-trivium@0.9.7 dsh-trivium-pelorus --enable-experimental --demo`. [Usage](docs/pelorus-experiment.en.md)
+- Published package: `0.9.8` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.8) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.8)
+- **Pelorus ANN experiment** runs on demand with `npx --yes --package=dsh-trivium@0.9.8 dsh-trivium-pelorus --enable-experimental --demo`. [Usage](docs/pelorus-experiment.en.md)
 - Tested for 0.9.5: official DSH `0.2.2-rc.5` on Windows, with an isolated Web profile and synthetic workspaces. [Verification scope](docs/release-0.9.5.en.md#verification-scope)
 - License: MIT (depends on [TriviumDB](https://github.com/YoKONCy/TriviumDB), Apache-2.0)
 

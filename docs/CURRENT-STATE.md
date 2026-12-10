@@ -6,12 +6,11 @@
 
 | 范围 | 状态 |
 |---|---|
-| npm 发布包 | 正式版 `latest = 0.9.7`，运行内核 TDB 0.9.4，tag `v0.9.7`。已验 tarball、npm 下载包和 GitHub Release 附件字节一致。 [发布回执](release-0.9.7.md#发布回执) · [English](release-0.9.7.en.md#publication-receipt) |
-| 本地发布候选 | `dsh-trivium@0.9.8`，TDB 0.9.5。 [中文说明](release-0.9.8.md) · [English](release-0.9.8.en.md) · [成品验收](reviews/RC-0.9.8.md) |
+| npm 发布包 | 正式版 `latest = 0.9.8`，运行内核 TDB 0.9.5，tag `v0.9.8`。 [发布回执](release-0.9.8.md#发布回执) · [English](release-0.9.8.en.md#publication-receipt) · [成品验收](reviews/RC-0.9.8.md) |
 
 ## 当前能力与验证
 
-- 自动抽取支持长消息分段、跨批补关联和人工复核。候选版加强数值、主体和中断重放检查。
+- 自动抽取支持长消息分段、跨批补关联和人工复核。0.9.8 加强数值、主体和中断重放检查。
 - 普通记忆与文档依据分开管理。文档修订可逐条核对和撤销，历史引用随图交换保留。 [读取与复核](read-api.md)
 - 旧库的首写、回退、Git 同步和项目搬迁需要一起核对。 [内核指南](tdb-0.9.5-upgrade.md) · [工作区维护](workspace-maintenance.md)
 - 本机多 Worker 通过中央队列交接。宿主 Executor 接入等待稳定接口。 [交接协议](handoff-protocol.md)

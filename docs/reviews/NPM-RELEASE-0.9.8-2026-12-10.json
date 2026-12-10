@@ -1,0 +1,19 @@
+{
+  "version": "0.9.8",
+  "latest": "0.9.8",
+  "kernel": "0.9.5",
+  "npmPublishedAt": "2026-12-10T07:41:48.689Z",
+  "npmTarball": "https://registry.npmjs.org/dsh-trivium/-/dsh-trivium-0.9.8.tgz",
+  "bytes": 448815,
+  "entries": 83,
+  "sha1": "8e14f20f578b8f88b928bb089072368dd18a6d4b",
+  "integrity": "sha512-lTzp9vcIDLwe0/W6ObWgHCZyJ6duUOrZpCmiO6lj1nRBdSPNLvKfVKdzbBzhKLXS1pxod3S4u6CrFBUsN20yfw==",
+  "tag": "v0.9.8",
+  "tagCommit": "d54acbaf434fb4625485236a366be1e31ad45d7c",
+  "githubRelease": "https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.8",
+  "githubPublishedAt": "2026-12-10T07:42:47Z",
+  "githubTarball": "https://github.com/QWQcool/dsh-trivium/releases/download/v0.9.8/dsh-trivium-0.9.8.tgz",
+  "sha256": "25ed97e9681f867edc43e8ef822da4e3d6b3c4e6793daefac4767376ad5d9fd4",
+  "verifiedNpmAndGitHubByteIdentical": true,
+  "releaseAcceptance": "RC-0.9.8.md"
+}

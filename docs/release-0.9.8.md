@@ -1,10 +1,10 @@
-# dsh-trivium 0.9.8 发布候选
+# dsh-trivium 0.9.8 发布说明
 
 [English](release-0.9.8.en.md) · [验收记录](reviews/RC-0.9.8.md)
 
 从 0.9.7 升级时，TriviumDB 从 0.9.4 变为 0.9.5。已有格式 15 工作区先用目标包运行检查，按提示执行 `prepare`，再替换插件。
 
-候选通过 133 组离线回归和隔离 Web 往返升级。真实模型最后一轮 21 次问答中有 20 次回答和引用同时正确。续接组在一道待复核题中返回空值，却标记为已回答。 [逐轮结果](reviews/AGENT-0.9.8.md)
+正式包通过 133 组离线回归和隔离 Web 往返升级。真实模型最后一轮 21 次问答中有 20 次回答和引用同时正确。续接组在一道待复核题中返回空值，却标记为已回答。 [逐轮结果](reviews/AGENT-0.9.8.md)
 
 ## 新增
 
@@ -28,8 +28,22 @@
 
 ## 安装、升级和恢复
 
-1. 新工作区可用候选 tarball 安装。已有库先退出所有宿主、托盘和 Worker，保留完整 `.dsh`、升级目录与设置。逐库使用同一目标包和原路径运行 `status`、`check`。格式 15 按提示 `prepare`，其他格式按对应指南处理。
+1. 新工作区可直接安装 `dsh-trivium@0.9.8`。已有库先退出所有宿主、托盘和 Worker，保留完整 `.dsh`、升级目录与设置。逐库使用同一目标包和原路径运行 `status`、`check`。格式 15 按提示 `prepare`，其他格式按对应指南处理。
 2. 确认留存有效后，在原 profile 直接替换。启动后检查版本、节点、关系、引用、快照与待办，重开验证。旧版卸载钩子可能清理数据，应跳过卸载。
 3. 中断时先停宿主，按状态续跑同一操作。若需要回退，先用 0.9.8 的工具运行 `rollback` 并确认旧库恢复，再换回 0.9.7。升级后的文件留在 `after`，新增事实需按需合并。首次可写重开后核对归档状态和业务关系。新建库或已有同内核库若没有对应留存，使用升级前独立副本恢复。
 
 已经试用 TDB 0.9.5 的工作区可能保留更早的升级记录。回退前核实留存组对应的内核和时间。如需回到本次更新前的 0.9.5，使用本次单独保存的整组文件、设置和原插件包。完整命令、旧记录缺少基线的处理和 Git 冲突解决步骤见包内[升级与回退](tdb-0.9.5-upgrade.md)。
+
+## 发布回执
+
+npm 于 `2026-12-10T07:41:48.689Z` 将 `0.9.8` 发布到 `latest`。GitHub Release 发布于 `2026-12-10T07:42:47Z`。标签 `v0.9.8` 指向已验收源码提交 `d54acbaf434fb4625485236a366be1e31ad45d7c`。
+
+已验成品、npm 下载包和 GitHub Release 附件逐字节一致。成品共 83 个文件，压缩后 448,815 字节。包内 README 保留封包时的候选说明，仓库 README 已同步正式版状态。
+
+| 校验项 | 校验值 |
+|---|---|
+| SHA-256 | `25ed97e9681f867edc43e8ef822da4e3d6b3c4e6793daefac4767376ad5d9fd4` |
+| SHA-1 | `8e14f20f578b8f88b928bb089072368dd18a6d4b` |
+| npm integrity | `sha512-lTzp9vcIDLwe0/W6ObWgHCZyJ6duUOrZpCmiO6lj1nRBdSPNLvKfVKdzbBzhKLXS1pxod3S4u6CrFBUsN20yfw==` |
+
+[npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.8) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.8) · [结构化回执](reviews/NPM-RELEASE-0.9.8-2026-12-10.json)
