@@ -17,6 +17,8 @@ import {
 import {
   flushSidecarNow,
   parseSidecar,
+  sidecarHealth,
+  SIDECAR_DEBOUNCE_MS,
   sidecarPath,
   syncSidecarOnOpen,
 } from "../lib/sidecar.js";
@@ -168,6 +170,48 @@ try {
   const importedOff = await syncSidecarOnOpen(quiet, quietDb);
   assert(importedOff.action === "import", "write-off still imports a pulled jsonl");
   assert(listNodes(quietDb).some((n) => n.name === "header-x"), "imported facts land while write is off");
+  closeAll();
+
+  writeUiSettings({ gitSidecarEnabled: true });
+  const concurrent = join(root, "concurrent");
+  let active = await openWorkspaceDb(concurrent);
+  const output = sidecarPath(concurrent);
+  const remote = JSON.stringify({ op: "node", uri: "ctx://decision/remote", type: "decision", text: "incoming" }) + "\n";
+  const incoming = readFileSync(output, "utf8") + remote;
+  writeFileSync(output, incoming);
+  const local = insertNode(active, { type: "decision", text: "local concurrent edit" });
+  await new Promise(resolve => setTimeout(resolve, SIDECAR_DEBOUNCE_MS + 250));
+  assert(!sidecarHealth(concurrent).ok, "scheduled output reports external edits");
+  closeAll();
+  assert(readFileSync(output, "utf8") === incoming, "scheduled and shutdown writes preserve the pull");
+  active = await openWorkspaceDb(concurrent);
+  assert(active.getPayload(local).status === "active", "reopening preserves a concurrent local fact");
+  assert((await syncSidecarOnOpen(concurrent, active)).code === "SIDECAR_CONFLICT", "two-sided changes require explicit review");
+  assert(generateSidecarFromDb(concurrent, active).wrote, "explicit generation can choose the local graph");
+  closeAll();
+  const merged = readFileSync(output, "utf8") + remote;
+  writeFileSync(output, merged);
+  active = await openWorkspaceDb(concurrent);
+  assert(sidecarHealth(concurrent).ok && listNodes(active).some(n => n.text === "incoming"), "merged input imports on restart");
+  assert(active.getPayload(local).status === "active", "merged input retains local work");
+  // The incoming row omitted dates and empty fields. A second external-only
+  // edit must compare against the normalized graph, not the raw JSONL bytes.
+  const second = merged.replace("incoming", "second change");
+  writeFileSync(output, second);
+  closeAll();
+  assert(readFileSync(output, "utf8") === second, "external-only update survives close");
+  active = await openWorkspaceDb(concurrent);
+  assert(sidecarHealth(concurrent).ok && listNodes(active).some(n => n.text === "second change"), "normalized imported rows permit another one-sided pull");
+  closeAll();
+
+  const paused = join(root, "paused");
+  active = await openWorkspaceDb(paused);
+  writeUiSettings({ gitSidecarEnabled: false });
+  const unassigned = insertNode(active, { type: "decision", text: "still local" });
+  writeFileSync(sidecarPath(paused), incoming);
+  closeAll();
+  active = await openWorkspaceDb(paused);
+  assert(!sidecarHealth(paused).ok && active.getPayload(unassigned).status === "active", "a local row without a URI is protected even with output disabled");
   closeAll();
 } finally {
   closeAll();

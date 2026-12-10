@@ -1,6 +1,12 @@
 # 开发与验证
 
-更新于 2026-12-03。功能状态和最近验证见 [CURRENT-STATE](CURRENT-STATE.md)，下一步见 [ROADMAP](ROADMAP.md)。
+更新于 2026-12-10。功能状态和最近验证见 [CURRENT-STATE](CURRENT-STATE.md)，下一步见 [ROADMAP](ROADMAP.md)。
+
+## 0.9.8 专项入口
+
+`node scripts/memory-eval-agent.mjs` 离线检查三组夹具。使用真实模型时显式传 `--paid --out 新文件.json`，在环境中配置官方 API。结果包含合成会话和用量。 [方法与结果](reviews/AGENT-0.9.8.md)
+
+图交换的校验与编号映射集中在 `lib/graph-transfer.js`。预览与写入共用同一计划。文档按内核格式 15 的 v2 结构随原图事务恢复，升级内核时须复验导入后检索、修订、原引用和重复导入。 [专项](../scripts/smoke-p148.mjs)
 
 ## 环境与命令
 

@@ -1,14 +1,15 @@
 # 文档入口
 
-维护状态更新于 2026-12-08。安装和日常使用看[中文 README](../README.zh-CN.md) / [English README](../README.md)，接手开发先读 [CURRENT-STATE](CURRENT-STATE.md)。
+维护状态更新于 2026-12-10。安装和日常使用看[中文 README](../README.zh-CN.md) / [English README](../README.md)，接手开发先读 [CURRENT-STATE](CURRENT-STATE.md)。
 
 ## 发布状态
 
 | 范围 | 记录 |
 |---|---|
+| 本地发布候选 | `dsh-trivium@0.9.8`，TDB 0.9.5。 [中文说明](release-0.9.8.md) · [English](release-0.9.8.en.md) · [成品验收](reviews/RC-0.9.8.md) |
 | 已发布包 | `dsh-trivium@0.9.7`，tag `v0.9.7`。 [中文发布回执](release-0.9.7.md) · [English](release-0.9.7.en.md) |
 | 运行依赖 | 主线固定 `triviumdb@0.9.5`，已发布 npm 包使用 0.9.4。格式 15 内核升级按目标包执行留存检查。 [0.9.5 升级与回退](tdb-0.9.5-upgrade.md) · [English](tdb-0.9.5-upgrade.en.md) · [0.9.4 指南](release-tdb-0.9.4-candidate.md) |
-| 已验证宿主 | 0.9.7 成品使用官方 `0.2.2-rc.5` 的隔离 Web 验证干净安装、工作区维护和 0.9.6 往返升级。此前宿主覆盖见当前状态。 [校验值和验收记录](reviews/RELEASE-CANDIDATE-0.9.7-2026-12-03.md) |
+| 已验证宿主 | 0.9.8 候选使用官方 `0.2.2-rc.5` 的隔离 Web 验证干净安装、图交换、交接归档、0.9.7 往返升级及两次中断恢复。 [本次验收](reviews/RC-0.9.8.md) · [0.9.7 验收](reviews/RELEASE-CANDIDATE-0.9.7-2026-12-03.md) |
 
 ## 日常维护
 

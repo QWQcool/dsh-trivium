@@ -1,0 +1,432 @@
+{
+  "fixture": "scripts/fixtures/agent-continuity-v1.json",
+  "runs": [
+    {
+      "round": 1,
+      "model": "deepseek-flash",
+      "offpeakCny": 0.0294944,
+      "peakCny": 0.0589888,
+      "arms": {
+        "default": {
+          "questions": 7,
+          "answers": 6,
+          "citations": 6,
+          "joint": 6,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 13,
+          "sdkReads": 349,
+          "requests": 21,
+          "extractions": 4,
+          "input": 27016,
+          "cached": 20736,
+          "output": 871,
+          "pending": 0,
+          "added": 1,
+          "p50ms": 3112,
+          "p95ms": 5357,
+          "offpeakCny": 0.01017872,
+          "errors": [
+            {
+              "session": 1,
+              "question": 3,
+              "visibleIds": [
+                211,
+                214,
+                212,
+                213
+              ],
+              "reply": "no"
+            }
+          ]
+        },
+        "pack": {
+          "questions": 7,
+          "answers": 7,
+          "citations": 7,
+          "joint": 7,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 11,
+          "sdkReads": 262,
+          "requests": 21,
+          "extractions": 4,
+          "input": 24030,
+          "cached": 18048,
+          "output": 787,
+          "pending": 0,
+          "added": 1,
+          "p50ms": 1932,
+          "p95ms": 5086,
+          "offpeakCny": 0.00949096,
+          "errors": []
+        },
+        "resume": {
+          "questions": 7,
+          "answers": 6,
+          "citations": 6,
+          "joint": 6,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 8,
+          "sdkReads": 230,
+          "requests": 19,
+          "extractions": 5,
+          "input": 21382,
+          "cached": 14336,
+          "output": 623,
+          "pending": 0,
+          "added": 1,
+          "p50ms": 1615,
+          "p95ms": 3475,
+          "offpeakCny": 0.00982472,
+          "errors": [
+            {
+              "session": 1,
+              "question": 3,
+              "visibleIds": [
+                211,
+                212,
+                213
+              ],
+              "reply": "no"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "round": 2,
+      "model": "deepseek-flash",
+      "offpeakCny": 0.0288828,
+      "peakCny": 0.0577656,
+      "arms": {
+        "default": {
+          "questions": 7,
+          "answers": 7,
+          "citations": 7,
+          "joint": 7,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 9,
+          "sdkReads": 375,
+          "retrievalReads": 297,
+          "writes": {
+            "expected": 2,
+            "matched": 2,
+            "missingExact": 0,
+            "duplicates": 0,
+            "other": 0
+          },
+          "requests": 17,
+          "extractions": 4,
+          "input": 19788,
+          "cached": 13824,
+          "output": 686,
+          "pending": 0,
+          "added": 2,
+          "p50ms": 1779,
+          "p95ms": 2447,
+          "offpeakCny": 0.00898448,
+          "errors": []
+        },
+        "pack": {
+          "questions": 7,
+          "answers": 7,
+          "citations": 7,
+          "joint": 7,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 11,
+          "sdkReads": 322,
+          "retrievalReads": 244,
+          "writes": {
+            "expected": 2,
+            "matched": 2,
+            "missingExact": 0,
+            "duplicates": 0,
+            "other": 0
+          },
+          "requests": 21,
+          "extractions": 4,
+          "input": 24482,
+          "cached": 18304,
+          "output": 854,
+          "pending": 0,
+          "added": 2,
+          "p50ms": 1525,
+          "p95ms": 3023,
+          "offpeakCny": 0.00996008,
+          "errors": []
+        },
+        "resume": {
+          "questions": 7,
+          "answers": 7,
+          "citations": 7,
+          "joint": 7,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 7,
+          "sdkReads": 279,
+          "retrievalReads": 201,
+          "writes": {
+            "expected": 2,
+            "matched": 2,
+            "missingExact": 0,
+            "duplicates": 0,
+            "other": 0
+          },
+          "requests": 18,
+          "extractions": 5,
+          "input": 20316,
+          "cached": 13312,
+          "output": 667,
+          "pending": 0,
+          "added": 2,
+          "p50ms": 1668,
+          "p95ms": 2747,
+          "offpeakCny": 0.00993824,
+          "errors": []
+        }
+      }
+    },
+    {
+      "round": 3,
+      "model": "deepseek-flash",
+      "offpeakCny": 0.02583552,
+      "peakCny": 0.05167104,
+      "arms": {
+        "default": {
+          "questions": 7,
+          "answers": 4,
+          "citations": 4,
+          "joint": 4,
+          "correctRefusals": 2,
+          "falseRefusals": 2,
+          "tools": 12,
+          "sdkReads": 420,
+          "retrievalReads": 342,
+          "writes": {
+            "expected": 2,
+            "matched": 2,
+            "missingExact": 0,
+            "duplicates": 0,
+            "other": 0,
+            "wrongSource": 0
+          },
+          "requests": 22,
+          "extractions": 4,
+          "input": 26930,
+          "cached": 20992,
+          "output": 868,
+          "pending": 0,
+          "added": 2,
+          "p50ms": 2012,
+          "p95ms": 4424,
+          "offpeakCny": 0.00982984,
+          "errors": [
+            {
+              "session": 1,
+              "question": 1,
+              "visibleIds": [
+                211,
+                214,
+                212,
+                213
+              ],
+              "reply": "{\"status\":\"unknown\",\"value\":null,\"ids\":[]}"
+            },
+            {
+              "session": 1,
+              "question": 3,
+              "visibleIds": [
+                211,
+                214,
+                212,
+                213
+              ],
+              "reply": "{\"status\":\"unknown\",\"value\":null,\"ids\":[]}"
+            },
+            {
+              "session": 2,
+              "question": 1,
+              "visibleIds": [
+                315
+              ],
+              "reply": "\n\n<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"ctx_read\">\n<｜｜DSML｜｜ parameter name=\"id\" string=\"false\">211</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>"
+            }
+          ]
+        },
+        "pack": {
+          "questions": 7,
+          "answers": 7,
+          "citations": 7,
+          "joint": 7,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 11,
+          "sdkReads": 322,
+          "retrievalReads": 244,
+          "writes": {
+            "expected": 2,
+            "matched": 2,
+            "missingExact": 0,
+            "duplicates": 0,
+            "other": 0,
+            "wrongSource": 0
+          },
+          "requests": 21,
+          "extractions": 4,
+          "input": 24484,
+          "cached": 19456,
+          "output": 856,
+          "pending": 0,
+          "added": 2,
+          "p50ms": 1772,
+          "p95ms": 3057,
+          "offpeakCny": 0.00884112,
+          "errors": []
+        },
+        "resume": {
+          "questions": 7,
+          "answers": 7,
+          "citations": 7,
+          "joint": 7,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 7,
+          "sdkReads": 279,
+          "retrievalReads": 201,
+          "writes": {
+            "expected": 2,
+            "matched": 2,
+            "missingExact": 0,
+            "duplicates": 0,
+            "other": 0,
+            "wrongSource": 0
+          },
+          "requests": 18,
+          "extractions": 5,
+          "input": 20310,
+          "cached": 16128,
+          "output": 665,
+          "pending": 0,
+          "added": 2,
+          "p50ms": 1745,
+          "p95ms": 2343,
+          "offpeakCny": 0.00716456,
+          "errors": []
+        }
+      }
+    },
+    {
+      "round": 4,
+      "model": "deepseek-flash",
+      "offpeakCny": 0.02631264,
+      "peakCny": 0.05262528,
+      "arms": {
+        "default": {
+          "questions": 7,
+          "answers": 7,
+          "citations": 7,
+          "joint": 7,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 16,
+          "sdkReads": 376,
+          "retrievalReads": 298,
+          "writes": {
+            "expected": 2,
+            "matched": 2,
+            "missingExact": 0,
+            "duplicates": 0,
+            "other": 0,
+            "wrongSource": 0
+          },
+          "requests": 20,
+          "extractions": 5,
+          "input": 25682,
+          "cached": 19840,
+          "output": 1080,
+          "pending": 0,
+          "added": 2,
+          "p50ms": 1763,
+          "p95ms": 3079,
+          "offpeakCny": 0.0105588,
+          "errors": []
+        },
+        "pack": {
+          "questions": 7,
+          "answers": 7,
+          "citations": 7,
+          "joint": 7,
+          "correctRefusals": 2,
+          "falseRefusals": 0,
+          "tools": 12,
+          "sdkReads": 348,
+          "retrievalReads": 270,
+          "writes": {
+            "expected": 2,
+            "matched": 2,
+            "missingExact": 0,
+            "duplicates": 0,
+            "other": 0,
+            "wrongSource": 0
+          },
+          "requests": 23,
+          "extractions": 4,
+          "input": 26715,
+          "cached": 20736,
+          "output": 861,
+          "pending": 0,
+          "added": 2,
+          "p50ms": 1993,
+          "p95ms": 3058,
+          "offpeakCny": 0.00983772,
+          "errors": []
+        },
+        "resume": {
+          "questions": 7,
+          "answers": 6,
+          "citations": 7,
+          "joint": 6,
+          "correctRefusals": 1,
+          "falseRefusals": 0,
+          "tools": 3,
+          "sdkReads": 213,
+          "retrievalReads": 135,
+          "writes": {
+            "expected": 2,
+            "matched": 2,
+            "missingExact": 0,
+            "duplicates": 0,
+            "other": 0,
+            "wrongSource": 0
+          },
+          "requests": 14,
+          "extractions": 4,
+          "input": 13655,
+          "cached": 9856,
+          "output": 480,
+          "pending": 0,
+          "added": 2,
+          "p50ms": 1010,
+          "p95ms": 1921,
+          "offpeakCny": 0.00591612,
+          "errors": [
+            {
+              "session": 2,
+              "question": 3,
+              "visibleIds": [
+                315,
+                213
+              ],
+              "reply": "{\"status\":\"answered\",\"value\":null,\"ids\":[]}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "fixtureSha256": "e75de191ce461f1541321fb4da84753eb68a75632757bbe016f6cf95f0a7bb90"
+}

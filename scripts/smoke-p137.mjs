@@ -143,7 +143,10 @@ try {
   renameSync(cwd, later);
   const again = ["relocate", later, "--from", cwd];
   run([...again, "--confirm", run(again).previewId]);
+  config.writeSidecarHash(later, "later-file", "later-graph");
   assert.equal(run(["rollback", later]).phase, "rolled-back");
+  assert.deepEqual(config.readSidecarBaseline(later), { fileHash: "old-hash", graphHash: "" });
+  assert.equal(config.sidecarHashOf(old), "");
   const restored = run(["status", later]);
   assert.deepEqual(files(restored.before), retained);
   assert.deepEqual(handoff.handoffReceipt(later, envelope), receipt);

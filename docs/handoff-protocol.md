@@ -4,29 +4,36 @@
 
 ## 本机接入
 
-npm 0.9.1 提供 `dsh-trivium/handoff` 入口。
+在源码目录运行 `node scripts/example-handoff.mjs`。示例创建临时项目，让两个独立 Worker 提交同一条来源，再启动中央进程处理。结束时验证两份回执指向同一节点、归档后重放仍返回原回执、中央进程重启后没有重复写入。示例退出后清理临时项目。 [可执行示例](../scripts/example-handoff.mjs)
+
+`dsh-trivium/handoff` 从插件 0.9.1 起提供。下例使用主线新增的单次处理入口。由宿主传入已登记的中央工作区路径 `cwd`，单次处理时由独立中央进程持有写句柄。
 
 ```js
-import {configureHandoff,submitHandoff,handoffReceipt} from 'dsh-trivium/handoff';
+import {configureHandoff,submitHandoff,drainHandoffOnce,handoffReceipt} from 'dsh-trivium/handoff';
 
 // 只由主宿主配置；cwd 是持久主项目，不是 Worker 临时目录。
-const assignments=[{ticketId:'OPS-17',assignmentId:'assignment-1',workerId:'worker-1',canRead:false,canWrite:true}];
+const worker={ticketId:'OPS-17',assignmentId:'assignment-1',workerId:'worker-1'};
+const assignments=[{...worker,canRead:true,canWrite:true}];
 await configureHandoff(cwd,{projectScopeId:'project-A',assignments});
 
 const envelope={
-  version:1,projectScopeId:'project-A',...assignments[0],eventId:'source-event-42',sessionId:'executor-1',
+  version:1,projectScopeId:'project-A',...worker,eventId:'source-event-42',sessionId:'executor-1',
   sourceTurns:[{role:'user',text:'记住：服务端口是 7431。',sourceSessionId:'main-session',messageId:'message-42',seq:42,recorded:true}],
   candidates:[{type:'decision',name:'端口',text:'服务端口是 7431。',quote:'服务端口是 7431。'}],
 };
 const accepted=await submitHandoff(cwd,envelope); // 先写中央文件，成功回执才允许发送者消费自己的副本。
+await drainHandoffOnce(cwd); // 中央进程执行，默认最多处理 16 个信封，结束后释放本次打开的句柄。
 const current=handoffReceipt(cwd,envelope);
 ```
 
 中央进程显式 `startRouter({cwd,allow:true,handoff:{projectScopeId:'project-A',assignments}})`，或用持有正确工作区句柄的 `drainHandoff(cwd,db)` 处理。Worker 仅提交文件队列，不能自行开同一 TDB。Router 启动时接收之前的队列，运行时每秒检查；`drainHandoff()` 可由主宿主主动触发。
 
+交接专用 Router 的通用请求缺少工单和分配身份，因此 `map` 及通用写入均返回 `HANDOFF_ENVELOPE_REQUIRED`。普通 Router 仍支持 `map`。交接模式下请使用登记身份提交信封和读取获准的回执。
+
 ## 身份、确认与失败
 
 - **读与写分开授权**：`assignments` 的每一项可带 `canRead` / `canWrite`（布尔，缺省为 true）。只有写权限的 Worker 能提交候选、不能回读中央收件箱（`HANDOFF_READ_NOT_AUTHORIZED`）；只有读权限的 Worker 能读回执、不能提交（`HANDOFF_WRITE_NOT_AUTHORIZED`）。两者都为 false 在登记时直接拒绝（`HANDOFF_INVALID`），不改用默认值。
+- 只写 Worker 首次提交及重放均收到接收回执，包含事件身份、状态、时间和 `durable`，重放时带 `replayed: true`。即使已处理或已归档，返回的 `outcomes` 仍为空数组。中央文件保留完整处理结果。拥有读写权限的 Worker 重放时可查看自己事件的完整回执。
 - 稳定事件键为 projectScopeId、ticketId、assignmentId、eventId 的规范哈希；登记的 workerId 也须相符。同键同内容返回原回执，同键不同内容拒绝，不能把不同内容伪装成一次重试。被拒绝的提交不会写入队列，也不会创建节点。
 - 跨 Worker 去重使用同一主工作区内的项目、已记录来源定位、原文、事实类型、名称和正文。名称和正文去除首尾空白后精确比较。`messageId` 沿用宿主的原始消息标识。消息 ID 按会话分配或只提供 `seq` 时，各 Worker 应转交相同的原始 `sourceSessionId`。旧信封仍可使用，缺少原始会话的序号只在 `sessionId` 内比较。无法定位来源时，只对同一次交接重试去重。
 - `queued` 表示中央候选已持久接收。同来源的同一事实落盘后，各 Worker 的回执会返回同一个 `nodeId`，复用的结果标记 `reused: true`。`needs_review` 表示至少有一条尚需复核，`committed` 表示全部已写入或复用，`reviewed` 表示已处理完毕且至少一条被不采纳（`dismissed`）。
@@ -43,4 +50,19 @@ const current=handoffReceipt(cwd,envelope);
 
 ## 容量与范围
 
-单信封最多 128 KiB、24 条候选（提交时按实现上限校验），每条正文最多 240 字符；来源最多 16 段。中央历史最多 4096 个事件，满后拒绝新增，不删历史。后续压缩和归档需要独立的可审阅设计。评测只使用合成目录，不接入真实用户库。
+单信封最多 128 KiB、24 条候选、16 段来源，每条正文最多 240 字符。中央收件箱有 4096 个活动名额。「运行记录 → 待补写」显示占用、可归档和已归档数量，剩余不足一成时提醒。满额时新提交返回 `HANDOFF_CAPACITY`，发送者保留信封。已有事件仍可重放。
+
+在面板确认「归档已完成交接」后，`committed` 和 `reviewed` 记录释放名额，排队和待核对的交接继续占用名额。宿主也可先读取预览，再提交对应的 `etag`。可归档集合发生变化会返回 `HANDOFF_ARCHIVE_STALE`，刷新后重新核对。
+
+```js
+import {handoffCapacity,archiveHandoff} from 'dsh-trivium/handoff';
+
+const preview = handoffCapacity(cwd);
+if (preview?.archivable) {
+  console.log(await archiveHandoff(cwd,{etag:preview.etag}));
+}
+```
+
+归档采用同文件标记。插件持收件箱锁，将带有 `archivedAt` 的完整 v1 记录和活动队列用紧凑 JSON 原子写回 `.dsh/trivium-handoff.json`。原始信封、去重身份、每个 Worker 的回执和复核历史一起保留。文件随累计历史增长，每次更新仍需重写整个文件。请将它与数据库同组留存。
+
+旧版可读取这些 v1 记录并重放回执，但按全部记录计算 4096 上限。回退前核对 `used + archived`。达到上限时，旧版会拒绝新增事件，后续新交接请使用支持归档的版本。若按整库升级流程恢复了旧组，升级后的回执可在留存的新组中核对。

@@ -8,7 +8,7 @@ import engine from "triviumdb";
 const root = mkdtempSync(join(tmpdir(), "trivium-entity-scale-"));
 process.env.DSH_HOME = join(root, "profile");
 process.env.DSH_TRIVIUM_SETTINGS = join(root, "settings.json");
-const { hardenEngine } = await import("../lib/store.js");
+const { hardenEngine, insertNode } = await import("../lib/store.js");
 const { captureTaskChangeScope, searchEntity } = await import("../lib/entity-search.js");
 const { searchEntitySnapshot } = await import("../lib/entity-search-snapshot.js");
 const { createReadSnapshot } = await import("../lib/read-snapshots.js");
@@ -136,6 +136,48 @@ try {
     return true;
   });
   console.log("ok exact names, scope reads, limits, snapshots, expiry, ambiguity and native invalidation");
+
+  const byName = { entityName: "Ridge Relay", query: "rollout quota" };
+  await searchEntity(db, byName);
+  const added = insertNode(db, { type: "decision", name: "rollout", text: "rollout quota" }, { linkToWorkspace: false });
+  db.link(added, target, "about");
+  const changed = await searchEntity(db, byName);
+  assert.equal(changed.work.nameIndexHits, 1);
+  assert.equal(changed.work.nameRows, 0);
+  assert.equal(changed.work.cache.status, "miss");
+  assert.equal(Number(changed.textCandidates[0].id), added);
+  db.unlink(added, target, "about");
+  assert.equal((await searchEntity(db, byName)).textCandidates.length, 0);
+  db.upsertWithId(target, vector, { type: "decision", text: "formerly the anchor" });
+  await assert.rejects(searchEntity(db, byName), missing);
+  console.log("ok ordinary fact insertion and linking preserve names while refreshing scope, and replacement drops names");
+
+  const hub = db.insert(vector, entity("Dense"));
+  const deadline = Date.parse("2032-01-01T00:00:00Z");
+  let now = deadline - 10;
+  const read = (query, options = {}) => searchEntity(db, { entityId: hub, query },
+    { timeNow: () => new Date(now), ...options });
+  for (let i = 0; i < 64; i++) {
+    const id = db.insert(vector, { type: "decision", text: i ? "regular" : "expiring", status: "active",
+      ...(i ? {} : { untilAt: new Date(deadline).toISOString() }) });
+    db.link(id, hub, "about");
+  }
+  const dense = await read("regular");
+  const reused = await read("expiring");
+  assert.equal(reused.work.scopeCacheHit, true);
+  assert.equal(reused.work.scopeQueries + reused.work.payloadReads, 0);
+  assert.equal(reused.textCandidates.length, 1);
+  assert.deepEqual(reused.textCandidates, (await read("expiring", { cache: false })).textCandidates);
+  await assert.rejects(read("regular", { limits: { nodes: 64 } }), workLimit);
+  now = deadline + 1;
+  const expired = await read("expiring");
+  assert.equal(expired.textCandidates.length, 0);
+  assert.equal(expired.work.scopeCacheHit, undefined);
+  assert.notEqual(expired.scope.fingerprint, dense.scope.fingerprint);
+  const extra = db.insert(vector, { type: "decision", text: "expiring" });
+  db.link(extra, hub, "about");
+  assert.equal(Number((await read("expiring")).textCandidates[0].id), extra);
+  console.log("ok dense reuse respects budget, expiry, current links and matching uncached evidence");
 } finally {
   db.close();
   rmSync(root, { recursive: true, force: true, maxRetries: 3 });

@@ -6,10 +6,12 @@
 
 DeepSeek Harness 的进程内图记忆插件：按节点和边记，默认少注入，设置页可改可归档。内核贴近 DSH：不另起进程、默认不加导航。要钉住某些记忆片段，再在设置里打开 **芯片** 注入；情节画布是可选的自嗨层，嵌在芯片开关下。每个工作区一个 `.dsh/trivium.tdb`，不另起服务。
 
-> **已有库升级到 TDB 0.9.4？** 停止所有宿主，先备份并按[升级指南](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.md)检查和准备，再更新插件。
+> **升级已有库时**，先停止所有宿主，保留整组旧库，再按目标插件版本执行检查和准备。 [0.9.8 与 TDB 0.9.5](docs/tdb-0.9.5-upgrade.md) · [0.9.7 与 TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.md)
 >
 > **新工作区快速安装**可运行 `dsh plugin --profile web add dsh-trivium`，重启 **dsh web** 后打开工作区。设置页会出现「Trivium 记忆」。 [安装](#安装)
->
+
+- 本地发布候选：**0.9.8** 使用 TDB 0.9.5，包内附中英文升级和回退指南。 [候选说明](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.8.md)
+
 > 当前 npm 发布版是 **0.9.7**。支持跨会话续接、抽取跨批补实体关联和项目搬迁续跑，并减少大库批量写入的查库次数。内核为 TriviumDB 0.9.4。 [发布说明、升级与回退](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.md)
 
 [**English**](README.md) | [中文版](README.zh-CN.md)

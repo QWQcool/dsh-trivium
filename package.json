@@ -1,6 +1,6 @@
 {
   "name": "dsh-trivium",
-  "version": "0.9.7",
+  "version": "0.9.8",
   "description": "In-process graph memory for DeepSeek Harness, backed by TriviumDB.",
   "license": "MIT",
   "type": "module",
@@ -23,6 +23,8 @@
     "cordis.patch.yml",
     "README.md",
     "README.zh-CN.md",
+    "docs/tdb-0.9.5-upgrade.md",
+    "docs/tdb-0.9.5-upgrade.en.md",
     "LICENSE"
   ],
   "bin": {

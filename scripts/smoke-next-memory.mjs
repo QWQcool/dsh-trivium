@@ -197,7 +197,8 @@ async function p110(){await environment(async({root,s,check})=>{
     s.closeAll();const row={...envelope(2),eventId:'after-owner-exit'};await h.submitHandoff(cwd,row);
     const {startRouter,createRouterClient}=await import('../lib/router.js');const router=await startRouter({cwd,allow:true,handoff:{projectScopeId:'project-alpha',assignments}});
     try{assert.equal(router.stats().handoff.enabled,true);assert.equal(h.handoffReceipt(cwd,row).status,'committed');
-      const client=createRouterClient({cwd,allow:true});await client.ready;try{assert.ok((await client.map()).version);
+      const client=createRouterClient({cwd,allow:true});await client.ready;try{
+        await assert.rejects(client.map(),e=>e.code==='HANDOFF_ENVELOPE_REQUIRED');
         await assert.rejects(client.writer.insert({type:'decision',text:'Bypass'}),e=>e.code==='HANDOFF_ENVELOPE_REQUIRED');
       }finally{await client.close();}
     }finally{await router.close();}

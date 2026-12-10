@@ -69,6 +69,17 @@ async function largeBatch() {
   await extract.savePending(cwd, { sessionId: "review", turns, unverified: [candidates[0]] });
   const matches = () => extract.pendingSummary(cwd).windows[0].unverified[0].existingFacts.map(row => row.id);
   assert.deepEqual(matches(), [first.applied[0].id, sparse]);
+  const projections = reads.indexedLookup;
+  const firstPage = extract.pendingSummary(cwd).windows[0];
+  firstPage.unverified[0].existingFacts.pop();
+  assert.deepEqual(matches(), [first.applied[0].id, sparse]);
+  assert.equal(reads.indexedLookup, projections, "repeat reads reuse only exact-match hints");
+  const file = extract.pendingPath(cwd);
+  writeFileSync(file, JSON.stringify({ windows: [{ sessionId: "other", turns, unverified: [candidates[0]] }] }));
+  const refreshed = extract.pendingSummary(cwd).windows[0];
+  assert.equal(refreshed.sessionId, "other");
+  assert.notEqual(refreshed.etag, firstPage.etag);
+  assert.equal(reads.indexedLookup, projections, "fresh pending windows can share matching graph hints");
   db.patchPayload(sparse, { $set: { status: "archived" } });
   assert.deepEqual(matches(), [first.applied[0].id]);
   for (let i = 1; i <= 10; i++) db.insertWithId(sparse + i, vector, extra);

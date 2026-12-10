@@ -357,7 +357,9 @@ snapshot explicitly for concurrent checking. Help commands do not open a store.
 
 确认新增节点的来源为 `manual`，`evidenceKind` 区分 `user-supplement` 和 `user-confirmation`。已有节点保留。中断重试按稳定 URI 复用同一次写入，节点已更改或归档时返回 409。审计写入失败会单独返回 `warning`。0.9.1 保留完整回执，先保存历史，再更新与 0.9.0 兼容的待补写文件。换回 0.9.0 时保留 `trivium-pending.json` 和 `trivium-pending-reviews.json`，完整历史在回到 0.9.1 后可查。[验收](reviews/MEMORY-QUALITY-2026-11-17.md)
 
-交接窗口和复核历史行带 `handoff` 作用域信息。交接窗口可用 `handoffOffset` 翻页，每页至多 12 个。处理这类窗口时，请求需加 `origin:"handoff"`。原信封和独立回执保存在 `trivium-handoff.json`。[本机交接协议](handoff-protocol.md)
+若人工复核在数据库提交和历史文件保存之间中断，窗口中的 `reviewRetry` 给出原候选、动作和补证内容。面板可按原操作重试。追加消息后刷新再试仍只补同一回执，改动作或改依据会返回 409。先完成中断操作，再处理同窗口其他候选。
+
+交接窗口和复核历史行带 `handoff` 作用域信息。交接窗口可用 `handoffOffset` 翻页，每页至多 12 个。处理这类窗口时，请求需加 `origin:"handoff"`。原信封和独立回执保存在 `trivium-handoff.json`。已登记的中央工作区还返回 `handoffCapacity`，包括活动名额、剩余名额、预警、已归档和可归档数量。用预览中的 `etag` 作为唯一 JSON 字段提交到 `POST /api/dsh-trivium/handoff/archive?cwd=...`，仅归档已完成的交接。预览失效返回 409。 [本机交接协议](handoff-protocol.md)
 
 ## 中文速览
 
@@ -413,6 +415,17 @@ In the current source, `ctx_find` accepts `followup_cursor` for a brief repeat o
 - `current` 表示来源修订和事实未变。`source_unchanged` 表示来源修订变化后，旧引用仍唯一匹配，覆盖的整行及 Markdown `#` 标题路径一致。这两种状态无需复核。`source_changed`、`source_missing`、`fact_changed`、`fact_missing`、`reference_unavailable` 需要复核。旧链接在原修订仍可核对时补录上下文摘要，早已失去原修订或无法唯一定位的引用继续待复核。
 - 关联始终保留原修订号、原字节范围、位置及摘录。比较结果可显示新修订中的对应位置；引用与事实更新仍由人确认。状态比较限于引用覆盖的整行和标题路径，对跨段落含义的判断仍需人工复核。
 - UI 在「上下文 → 文档依据」选择 UTF-8 Markdown 或文本，也可粘贴原文。保存前只改草稿。修订不同时可对照旧引用和新原文。重复或找不到旧片段时，“旧位置附近”不表示原文等价。选择和检索保持本地，范围限于用户选中的来源。
+
+### 逐条复核旧引用（0.9.8）
+
+在「上下文 → 文档依据」按事实 ID 或来源读取关联。对照当前事实、旧摘录和新原文。需要改值时，先编辑事实并关联新摘录。确认旧引用已处理后，点「将此引用标为已复核」。误操作可点「重新打开复核」。每次操作都在原关联上追加记录，保留原引用、修订和位置。
+
+- GET 返回可操作关联的 `reviewRevision`、当前事实 `factText` 和 `closed`。POST 同一路径发送 `{action:"resolve",evidenceId,reviewRevision}`，撤销时改用 `reopen`。操作只适用于事实和来源均可读取的变更。版本过期返回 409 `DOCUMENT_REVIEW_CHANGED`，重新读取后再确认。
+- 结案仅适用于这一条引用和当前事实、文档版本。原状态仍在 `status`，当前是否需要处理以 `needsReview` 为准。其他未结案引用继续提醒。再次修改事实或来源会重新检查。续接中已处理的历史引用显示为 `reviewed_history`。
+- 文档根、片段和关联由文档依据管理。普通记忆列表、搜索和 `ctx_read` 排除这些内部节点，直接通过普通编辑、合并、归档或删除操作触及它们会返回 409 `DOCUMENT_NODE_PROTECTED`。
+- 文档待复核事实在管理面板保留正文。面向模型的普通工具、实体记忆包、续接、芯片和自动召回隐藏相关值，短地图略过该项。复核状态变化会更新变化游标的输出，并使旧追问依据失效。实体检索的 `work.evidenceReads` 单列核对文档的原生读取次数。
+
+专项覆盖见 `node scripts/smoke-p145.mjs` 和 `node scripts/smoke-p101.mjs`。
 
 ### 目录导入（0.9.3）
 

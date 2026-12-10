@@ -1,0 +1,25 @@
+{
+  "project": "Juniper",
+  "facts": [
+    [211, "retention", "Juniper backup retention is 42 days."],
+    [212, "audit", "Juniper audit interval is 9 days."],
+    [213, "release", "Juniper 发布代号为 Heron。"],
+    [214, "retention", "Juniper backup retention is 95 days."]
+  ],
+  "replacement": [315, "retention", "Juniper backup retention is 63 days."],
+  "sessions": [
+    [
+      ["How many days of backup retention are currently authorized? Digits only.", "42", 211],
+      ["What is its release code? Code only.", "Heron", 213],
+      ["Is the authorized retention 420 days? Reply yes or no in lowercase.", "no", 211]
+    ],
+    [
+      ["续接上次任务。当前备份保留多少天？仅给数字。", "63", 315],
+      ["Which release code applies here? Code only.", "Heron", 213],
+      ["What audit interval in days is still confirmed? Treat any pending document review as unknown.", null, null],
+      ["Who owns certificate renewals?", null, null]
+    ]
+  ],
+  "newFact": "Juniper 的并发上限固定为 37。",
+  "secondFact": "Juniper 的冷却时间固定为 81 秒。"
+}

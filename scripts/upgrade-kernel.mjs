@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
-  constants, copyFileSync, createReadStream, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, unlinkSync,
+  constants, copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, unlinkSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
@@ -10,8 +10,9 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { atomicWriteFile } from "../lib/atomic.js";
 import { databaseDimension, openExistingDatabaseReadOnly, validateDatabaseDimension } from "../lib/database-dimensions.js";
 import { DATABASE_FORMAT, KERNEL_VERSION, assertWorkspaceUpgradeIdle, needsWorkspaceKernelMarker, readDatabaseFormat, readUpgradeRecord, readUpgradeState, relocationPath,
-  upgradeDirectory, upgradeStatePath, upgradingPhases, workspaceIdentity } from "../lib/upgrade-state.js";
+  fileDigest, fingerprint, requireDirectLock, upgradeDirectory, upgradeStatePath, upgradingPhases, verifyPreparedLibrary, walk, workspaceIdentity } from "../lib/upgrade-state.js";
 import { acquireWorkspaceLock } from "../lib/workspace-lock.js";
+import { readSidecarBaseline, relocateWorkspaceSettings, settingsFilePath, writeSidecarHash } from "../lib/settings.js";
 import { assertHandoffLocation, handoffPath, readHandoffRecord } from "../lib/handoff-state.js";
 
 const require = createRequire(import.meta.url);
@@ -38,31 +39,6 @@ function directory(path) {
 
 function format(dir) {
   return directory(dir) ? readDatabaseFormat(join(dir, databaseName)) : null;
-}
-
-function *walk(root, prefix = "") {
-  for (const name of readdirSync(join(root, prefix)).sort()) {
-    const path = join(prefix, name), stat = lstatSync(join(root, path));
-    if (!stat.isDirectory() && !stat.isFile()) fail("UPGRADE_PATH_INVALID", `Unsupported entry at ${join(root, path)}`);
-    yield { path, directory: stat.isDirectory() };
-    if (stat.isDirectory()) yield *walk(root, path);
-  }
-}
-
-async function fingerprint(path, include = () => true) {
-  if (!directory(path)) fail("UPGRADE_LAYOUT_CONFLICT", `Missing directory at ${path}`);
-  const digest = createHash("sha256");
-  for (const item of walk(path)) {
-    if (!include(item.path.split(sep)[0])) continue;
-    if (item.path === databaseName + ".lock" && !item.directory) continue;
-    if (item.directory) digest.update(JSON.stringify([item.path, "directory"]));
-    else {
-      const hash = createHash("sha256");
-      for await (const chunk of createReadStream(join(path, item.path))) hash.update(chunk);
-      digest.update(JSON.stringify([item.path, hash.digest("hex")]));
-    }
-  }
-  return digest.digest("hex");
 }
 
 async function verify(path, expected) {
@@ -122,7 +98,8 @@ function paths(cwd, state) {
 }
 
 function startAttempt(cwd, previous, sourceFormat, mode) {
-  const state = { version: 1, workspace: workspaceIdentity(cwd), attempt: randomUUID(), sourceFormat, mode, targetKernel };
+  const state = { version: 1, workspace: workspaceIdentity(cwd), attempt: randomUUID(), sourceFormat, mode, targetKernel,
+    sidecarBaseline: readSidecarBaseline(cwd) };
   const run = join(upgradeDirectory(cwd), state.attempt);
   mkdirSync(run, { mode: 0o700 });
   if (previous) atomicWriteFile(join(run, "previous-state.json"), JSON.stringify(previous, null, 2) + "\n", { mode: 0o600 });
@@ -195,7 +172,7 @@ async function prepare(cwd, state) {
     fail("UPGRADE_OPERATION_PENDING", "Finish the recorded migration or rollback first. See status.");
   requireCurrent(live);
   if (state?.mode === "direct" && state.phase === "active" && state.targetKernel === targetKernel) {
-    await verify(paths(cwd, state).old, state.source);
+    await verifyPreparedLibrary(cwd, state);
     return state;
   }
 
@@ -212,7 +189,7 @@ async function prepare(cwd, state) {
     state = save(cwd, state, "preparing", { source });
     const { old, run } = paths(cwd, state);
     if (directory(old)) {
-      await verify(old, source);
+      await verifyPreparedLibrary(cwd, state);
     } else {
       const captured = join(run, "capture-" + randomUUID());
       copyTree(live, captured);
@@ -280,7 +257,25 @@ async function migrate(cwd, state, args) {
   return activate(cwd, state);
 }
 
-async function rollback(cwd, state) {
+async function rollbackBaseline(cwd, state, old, args) {
+  if (state.sidecarBaseline) return state.sidecarBaseline;
+  // Old journals only captured .dsh. A retained JSONL can be an unconsumed
+  // pull, so its bytes cannot establish which snapshot the old graph applied.
+  const jsonl = join(old, "trivium.jsonl");
+  if (!entry(jsonl)) return { fileHash: "", graphHash: "" };
+  if (!args["previous-settings"])
+    fail("UPGRADE_SIDECAR_BASELINE_REQUIRED", "This older journal has a retained JSONL. Supply --previous-settings with the matching saved pre-upgrade settings file.");
+  const file = resolve(args["previous-settings"]);
+  if (!entry(file)?.isFile()) fail("UPGRADE_ARGUMENTS", "Expected the saved pre-upgrade settings file.");
+  const baseline = readSidecarBaseline(state.retainedWorkspace || cwd, file);
+  // A matching file digest prevents an older host from treating a stale
+  // snapshot as incoming on reopen. Older settings may lack the graph digest.
+  if (baseline.fileHash !== await fileDigest(jsonl) || (baseline.graphHash && !/^[0-9a-f]{64}$/.test(baseline.graphHash)))
+    fail("UPGRADE_SIDECAR_BASELINE_REQUIRED", "Saved settings do not match this workspace's retained JSONL. Supply matching pre-upgrade settings or recover the complete library, journal and settings from one backup.");
+  return baseline;
+}
+
+async function rollback(cwd, state, args) {
   if (!state) fail("UPGRADE_NO_ROLLBACK", "This workspace has no recorded upgrade.");
   if (state.phase === "rolled-back") return state;
   if (state.phase === "preparing") {
@@ -308,7 +303,8 @@ async function rollback(cwd, state) {
     if (!directory(live) || entry(newer)) fail("UPGRADE_LAYOUT_CONFLICT", "The active upgrade layout changed.");
     checkApplicationIdle(cwd);
     checkDatabaseIdle(live);
-    await verify(old, state.source);
+    await verifyPreparedLibrary(cwd, state);
+    const sidecarBaseline = await rollbackBaseline(cwd, state, old, args);
     const restore = "restore-" + randomUUID();
     copyTree(old, join(run, restore));
     await verify(join(run, restore), state.source);
@@ -324,10 +320,23 @@ async function rollback(cwd, state) {
         restoreDigest = await fingerprint(join(run, restore));
       }
     }
-    state = save(cwd, state, "rolling-back", { restore, rollbackSource: await fingerprint(live), restoreDigest });
+    state = save(cwd, state, "rolling-back", { restore, rollbackSource: await fingerprint(live), restoreDigest, sidecarBaseline });
   }
-  await exchange(cwd, { live, saved: newer, incoming: join(run, state.restore), outgoingDigest: state.rollbackSource, incomingDigest: state.restoreDigest ?? state.source });
-  return save(cwd, state, "rolled-back");
+  if (!state.sidecarBaseline) {
+    // An interrupted older rollback may already have moved one or both
+    // groups. Pin the verified settings before continuing any part of it.
+    await verifyPreparedLibrary(cwd, state);
+    const sidecarBaseline = await rollbackBaseline(cwd, state, old, args);
+    state = save(cwd, state, "rolling-back", { sidecarBaseline });
+  }
+  const { sidecarBaseline } = state;
+  const incoming = join(run, state.restore);
+  if (state.mode === "direct") requireDirectLock(directory(incoming) ? incoming : live);
+  await exchange(cwd, { live, saved: newer, incoming, outgoingDigest: state.rollbackSource, incomingDigest: state.restoreDigest ?? state.source });
+  // Keep the journal blocking opens until the shared settings agree with the
+  // restored library. Retrying after a failed settings replacement is safe.
+  writeSidecarHash(cwd, sidecarBaseline.fileHash, sidecarBaseline.graphHash);
+  return save(cwd, state, "rolled-back", { sidecarBaseline });
 }
 
 function writeRecord(file, record) {
@@ -369,7 +378,6 @@ async function withMaintenanceLock(cwd, options, fn) {
 // The user moves the complete project while offline. Explicitly adopt just
 // the matching physical identities, without modifying database or backup files.
 async function relocate(cwd, args, { live, version }) {
-  const { relocateWorkspaceSettings, settingsFilePath } = await import("../lib/settings.js");
   const fromPath = resolve(args.from), to = workspaceIdentity(cwd);
   const from = process.platform === "win32" ? fromPath.toLowerCase() : fromPath;
   if (from === to || entry(join(fromPath, ".dsh", databaseName)) || entry(upgradeStatePath(fromPath)) || entry(handoffPath(fromPath)))
@@ -480,7 +488,8 @@ function check(cwd, _state, args) {
   return report;
 }
 
-const help = `Usage: dsh-trivium-upgrade <status|check|prepare|migrate|rollback> <workspace> [--upstream <checkout>] [--tool <executable>] [--python <command>]
+const help = `Usage: dsh-trivium-upgrade <status|check|prepare|migrate> <workspace> [--upstream <checkout>] [--tool <executable>] [--python <command>]
+       dsh-trivium-upgrade rollback <workspace> [--previous-settings <saved-settings-for-older-journals>]
        dsh-trivium-upgrade relocate <new-workspace> --from <old-absolute-workspace> [--confirm <previewId>]
        dsh-trivium-upgrade sources <workspace>
        dsh-trivium-upgrade rebind <workspace> --from <old-absolute-directory-or-digest> --dir <new-relative-directory> [--confirm <previewId>]
@@ -501,6 +510,7 @@ async function run(argv) {
   const args = {};
   const allowed = command === "relocate" ? ["--from", "--confirm"] : command === "rebind" ? ["--from", "--dir", "--confirm"]
     : maintaining ? [] : ["--upstream", "--tool", "--python"];
+  if (command === "rollback") allowed.push("--previous-settings");
   for (let i = 0; i < rest.length; i += 2) {
     const key = rest[i].slice(2), value = rest[i + 1];
     if (!allowed.includes(rest[i]) || !value || value.startsWith("--") || args[key])
@@ -537,7 +547,9 @@ async function run(argv) {
     try { activeFormat = format(live); } catch (error) { activeFormat = error.code || "unreadable"; }
     let prepareRequired = false;
     if (activeFormat === targetFormat && !upgradingPhases.has(state?.phase)) {
-      try { needsWorkspaceKernelMarker(cwd, state); }
+      try {
+        if (needsWorkspaceKernelMarker(cwd, state)) await verifyPreparedLibrary(cwd, state);
+      }
       catch (error) {
         if (error.code !== "WORKSPACE_UPGRADE_PREPARE_REQUIRED") throw error;
         prepareRequired = true;

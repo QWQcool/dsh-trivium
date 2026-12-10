@@ -7,7 +7,8 @@
  * without the flags keep the previous behaviour so existing state files stay
  * valid. A rejected write must not leave a node behind.
  */
-import { mkdtempSync, rmSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,6 +72,16 @@ try {
     const cwd = await fresh([{ ticketId: 'ticket-1', assignmentId: 'assign-1', workerId: 'worker-1', canRead: false, canWrite: true }]);
     const receipt = await handoff.submitHandoff(cwd, envelope());
     if (receipt.ok !== true) throw new Error(JSON.stringify(receipt));
+    assert.deepEqual(receipt.outcomes,[]);
+    const central = (await handoff.drainHandoffOnce(cwd)).receipts[0];
+    assert.equal(central.status,'committed');
+    assert.ok(central.outcomes[0].nodeId > 0);
+    const expected = {...central,outcomes:[],replayed:true};
+    assert.deepEqual(await handoff.submitHandoff(cwd,envelope()),expected);
+    await handoff.archiveHandoff(cwd,handoff.handoffCapacity(cwd));
+    assert.deepEqual(await handoff.submitHandoff(cwd,envelope()),expected);
+    const saved = JSON.parse(readFileSync(handoff.handoffPath(cwd),'utf8'));
+    assert.deepEqual(saved.entries[0].outcomes,central.outcomes);
     const denied = codeOf(() => handoff.handoffReceipt(cwd, identity()));
     if (denied !== 'HANDOFF_READ_NOT_AUTHORIZED') throw new Error(`receipt read returned ${denied}`);
   });

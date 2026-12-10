@@ -8,11 +8,13 @@ In-process graph memory for DeepSeek Harness. One `.tdb` per workspace. No extra
 
 The kernel stays close to DSH: no extra process, no extra nav by default. Pin memory fragments with optional chip inject; the plot canvas is an optional extra, loaded from Settings.
 
-> **Moving an existing library onto TDB 0.9.4?** Stop all hosts, back up the library and follow the [upgrade guide](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.en.md) before replacing the plugin.
+> **Upgrading an existing library?** Stop all hosts, retain the complete library and follow the guide for the target plugin. [0.9.8 with TDB 0.9.5](docs/tdb-0.9.5-upgrade.en.md) · [0.9.7 with TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.en.md)
 >
 > **Quick install for new workspaces**: `dsh plugin --profile web add dsh-trivium` → restart **dsh web** → open a workspace (Settings shows **Trivium memory**; the **Chips** tab stays off until you turn it on). Details in [Installation](#installation).
 
 [**English**](README.md) | [中文版](README.zh-CN.md)
+
+- Local release candidate: **0.9.8** uses TDB 0.9.5. Review preparation and rollback before opening an existing library. [Candidate notes](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.8.en.md)
 
 The published npm package is **0.9.7**. It adds cross-session task resume, recovers entity links across extraction batches, supports resumable workspace moves and reduces database reads during batch writes. It uses TriviumDB 0.9.4. [Release notes, upgrade and downgrade](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.7.en.md)
 

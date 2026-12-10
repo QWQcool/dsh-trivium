@@ -900,6 +900,29 @@ try {
     assert(!next.server.documents.some(r=>r.body?.action==='delete'),'document review unexpectedly deletes facts');
   },'changed document evidence displays review status and retained original excerpt');
   await check(async()=>{
+    const link={evidenceId:4,factId:2,sourceId:'policy.md',quote:'旧证据',factText:'已修正事实',
+      status:'fact_changed',needsReview:true,reviewRevision:'first'};
+    const load=button('读取来源与关联').props.onClick();await settle();
+    next.server.documents.at(-1).reply(200,{ok:true,links:[link]});await load;await refresh();
+    assert(textOf(next.tree()).includes(link.factText),'current fact missing before review');
+    const count=next.server.documents.length;
+    const pending=button('将此引用标为已复核').props.onClick();next.render();
+    assert(next.server.documents.length===count,'closed before confirmation');
+    nodesOf(next.tree()).filter(n=>n.props?.children==='将此引用标为已复核'&&n.props?.onClick).at(-1).props.onClick();
+    await settle();
+    const close=next.server.documents.at(-1);
+    assert(close.body.action==='resolve'&&close.body.evidenceId===4&&close.body.reviewRevision==='first','wrong closure');
+    close.reply(200,{ok:true,factId:2,review:{links:[{...link,closed:true,needsReview:false,reviewRevision:'second'}]}});
+    await pending;await refresh();
+    assert(textOf(next.tree()).includes('保留为历史引用')&&textOf(next.tree()).includes(link.quote),'old quote missing');
+    const reopen=button('重新打开复核').props.onClick();await settle();
+    const request=next.server.documents.at(-1);
+    assert(request.body.action==='reopen'&&request.body.reviewRevision==='second','wrong reopen');
+    request.reply(200,{ok:true,factId:2,review:{links:[{...link,reviewRevision:'third'}]}});
+    await reopen;await refresh();
+    assert(!!button('将此引用标为已复核'),'cannot close after reopening');
+  },'document review requires confirmation, keeps the old quote and can be reopened');
+  await check(async()=>{
     const load=button('读取来源与关联').props.onClick();await settle();next.render();
     next.server.documents.at(-1).reply(200,{ok:true,documents:[],document:{document_id:'101',source_id:'docs/revisions.md',revision:'rev-1',content:'旧依据'},links:[]});await load;await refresh();
     nodesOf(next.tree()).find(n=>n.props?.['aria-label']==='已有记忆 ID').props.onChange({target:{value:'2'}});next.render();
