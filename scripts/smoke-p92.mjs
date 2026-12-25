@@ -99,10 +99,10 @@ check(turnBudgetOf(JSON.parse(readFileSync(process.env.DSH_TRIVIUM_SETTINGS, "ut
   "an unparsable write leaves the stored value alone");
 
 /* The other switches must survive a patch that only touches the new keys. */
-writeUiSettings({ recallMode: "anchor" });
+writeUiSettings({ recallMode: "auto" });
 writeUiSettings({ toolRecovery: false });
 const kept = JSON.parse(readFileSync(process.env.DSH_TRIVIUM_SETTINGS, "utf8"));
-check(kept.recallMode === "anchor", "a toolRecovery patch does not reset the recall mode");
+check(kept.recallMode === "auto", "a toolRecovery patch does not reset the recall mode");
 check(kept.turnTokenBudget === 2000, "a toolRecovery patch does not reset the budget");
 
 /* ------------------------------------------------------ HTTP preview budget */
@@ -120,7 +120,7 @@ registerMemoryApi({ webServer: { register(entry) { handler = entry.handler; retu
 const server = http.createServer((req, res) => handler(req, res));
 
 try {
-  writeFileSync(process.env.DSH_TRIVIUM_SETTINGS, JSON.stringify({ recallMode: "anchor" }));
+  writeFileSync(process.env.DSH_TRIVIUM_SETTINGS, JSON.stringify({ recallMode: "auto" }));
   const cwd = join(root, "workspace");
   const db = await openWorkspaceDb(cwd);
   const anchor = insertNode(db, { type: "entity", name: "AuthGateway", text: "AuthGateway 是统一鉴权入口。" });
@@ -154,7 +154,7 @@ try {
     const expected = budget ?? TURN_ADDITIONAL_BUDGET;
     const status = await request("/status");
     const turn = await request("/turn");
-    const preview = await request("/recall-preview", { query: "AuthGateway", mode: "anchor" });
+    const preview = await request("/recall-preview", { query: "AuthGateway", mode: "auto" });
     check(status.turnTokenBudget === expected && turn.budget === expected && preview.budget === expected,
       `status, turn and preview share the ${budget === undefined ? "default " : ""}${expected} budget`);
     if (expected === 0) {

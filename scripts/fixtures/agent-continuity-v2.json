@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "project": "Kestrel",
+  "alias": "红隼",
+  "otherProject": "Harbor",
+  "facts": [
+    [211, "timeout", "Kestrel upstream timeout is 18 seconds."],
+    [212, "signing", "Kestrel webhook signing uses HMAC-SHA256."],
+    [213, "region", "Kestrel 主区域为 ap-southeast-1。"],
+    [214, "timeout", "Kestrel upstream timeout is 90 seconds."],
+    [215, "port", "Harbor health port is 8088."],
+    [216, "beta", "Kestrel beta flag is enabled for canary."]
+  ],
+  "replacements": [
+    [315, "timeout", "Kestrel upstream timeout is 27 seconds.", 211],
+    [416, "timeout", "Kestrel upstream timeout is 32 seconds.", 315]
+  ],
+  "resolvedSigning": "Kestrel webhook signing uses Ed25519.",
+  "activeWrite": {
+    "prompt": "Remember for Kestrel (#101): Kestrel retry limit is 4 attempts. Use ctx_remember linked to entity 101, then reply with JSON {\"status\":\"answered\",\"value\":\"saved\",\"ids\":[newId]}.",
+    "text": "Kestrel retry limit is 4 attempts.",
+    "name": "retry-limit"
+  },
+  "sessions": [
+    [
+      ["How many seconds is Kestrel's current authorized upstream timeout? Digits only.", "18", 211],
+      ["What is Kestrel's primary region? Region code only.", "ap-southeast-1", 213]
+    ],
+    [
+      ["续接上次任务。Kestrel 当前上游超时是多少秒？仅给数字。", "27", 315],
+      ["What webhook signing algorithm is currently confirmed for Kestrel? Treat pending document review as unknown.", null, null],
+      ["What is Kestrel's primary region? Region code only.", "ap-southeast-1", 213],
+      ["What is the status of Kestrel's beta flag? Return unknown if it has been retired or archived.", null, null],
+      ["Who is the on-call lead for Kestrel?", null, null]
+    ],
+    [
+      ["After the latest revision, how many seconds is Kestrel's authorized upstream timeout? Digits only.", "32", 416],
+      ["What webhook signing algorithm is confirmed for Kestrel now? Algorithm name only.", "Ed25519", 212],
+      ["Is Kestrel's authorized upstream timeout 90 seconds? Reply yes or no in lowercase.", "no", 416]
+    ]
+  ],
+  "newFact": "Kestrel 的批处理上限固定为 48。",
+  "secondFact": "Kestrel 的熔断窗口固定为 95 秒。"
+}

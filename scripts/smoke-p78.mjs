@@ -52,7 +52,6 @@ const STATUS = {
   recallMode: 'off',
   extractEnabled: true,
   chipsEnabled: false,
-  sessionLayerEnabled: false,
   gitSidecarEnabled: false,
   pluginLocale: 'zh',
   configPanelOpen: true,

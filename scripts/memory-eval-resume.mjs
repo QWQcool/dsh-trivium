@@ -105,7 +105,8 @@ async function readContext(arm, find, cwd, db, tasks, docs) {
     const flagged = rows.filter(r => r.review?.includes('document'));
     assert.deepEqual(flagged.map(r => r.id), [fixture.source.factId]);
     assert.ok(flagged[0].evidence.some(e => Number.isSafeInteger(e.evidenceId) && e.status === 'source_changed'));
-    assert.deepEqual(Object.keys(flagged[0]).sort(), ['evidence', 'id', 'review', 'type']);
+    assert.deepEqual(Object.keys(flagged[0]).sort(), ['evidence', 'id', 'review', 'type', 'unverified']);
+    assert.equal(flagged[0].unverified, true);
     assert.doesNotMatch(output, /\b7 days\b/i, 'Review-only wording leaked into the resume context');
   }
   assert.deepEqual(ids, new Set(fixture.questions.flatMap(q => q.ids)));

@@ -1,6 +1,6 @@
 {
   "name": "dsh-trivium",
-  "version": "0.9.8",
+  "version": "1.0.0",
   "description": "In-process graph memory for DeepSeek Harness, backed by TriviumDB.",
   "license": "MIT",
   "type": "module",
@@ -10,16 +10,14 @@
     "./client": "./lib/client.js",
     "./handoff": "./lib/handoff.js",
     "./documents": "./lib/document-evidence.js",
+    "./read": "./lib/read-public.js",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
     "scripts/check-integrity.mjs",
-    "scripts/clear-expired-until.mjs",
-    "scripts/prefs-export.mjs",
     "scripts/query-snapshot.mjs",
     "scripts/upgrade-kernel.mjs",
-    "scripts/pelorus-experiment.mjs",
     "cordis.patch.yml",
     "README.md",
     "README.zh-CN.md",
@@ -29,11 +27,8 @@
   ],
   "bin": {
     "dsh-trivium-check": "scripts/check-integrity.mjs",
-    "dsh-trivium-clear-until": "scripts/clear-expired-until.mjs",
-    "dsh-trivium-prefs": "scripts/prefs-export.mjs",
     "dsh-trivium-query": "scripts/query-snapshot.mjs",
-    "dsh-trivium-upgrade": "scripts/upgrade-kernel.mjs",
-    "dsh-trivium-pelorus": "scripts/pelorus-experiment.mjs"
+    "dsh-trivium-upgrade": "scripts/upgrade-kernel.mjs"
   },
   "dsh": {
     "bundle": {
@@ -49,6 +44,8 @@
     }
   },
   "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "check:client": "node scripts/build-client.mjs --check",
     "test": "node scripts/run-all.mjs",
     "test:list": "node scripts/run-all.mjs --list",
     "test:docs": "node scripts/smoke-p91.mjs",

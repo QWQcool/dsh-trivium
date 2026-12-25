@@ -64,7 +64,7 @@ async function call(method, url, body) {
     },
   };
   await handleMemoryApi(mockReq({ method, url, body }), res, {
-    liveOptions: () => ({ recallMode: "anchor", topK: 8 }),
+    liveOptions: () => ({ recallMode: "auto", topK: 8 }),
     status: { lastInjectTokens: 0, lastContextPlan: null, lastTrace: null },
   });
   let json = null;
@@ -163,11 +163,11 @@ try {
   const gateway = insertNode(db, { type: "entity", name: "AuthGateway", text: "统一鉴权入口。" });
   const decision = insertNode(db, { type: "decision", name: "鉴权", text: "鉴权走 header X。" });
   ensureLink(db, decision, gateway, "about");
-  const preview = recallPreview(db, { cwd: WORKSPACE, sessionId, query: "AuthGateway", mode: "anchor" });
+  const preview = recallPreview(db, { cwd: WORKSPACE, sessionId, query: "AuthGateway", mode: "auto" });
   check(preview.ok === true, "TRACE-01 the preview answers");
   check(preview.semantic === "not_run", "TRACE-01 the preview never claims a semantic run");
   const stageNames = (preview.traceId ? getTrace(preview.traceId, { cwd: WORKSPACE, sessionId }).trace.stages : []).map((s) => s.stage);
-  check(stageNames.includes("entity-anchor"), "TRACE-01 the anchor branch that actually ran is recorded");
+  check(stageNames.includes("entity-anchor"), "TRACE-01 the entity-anchor stage that ran is recorded");
   check(
     !/bm25|vector|contribution|confidence/i.test(JSON.stringify(preview.dropped)),
     "TRACE-01 no fabricated BM25/vector contribution is reported",
@@ -197,7 +197,7 @@ try {
   const httpPreview = await call(
     "POST",
     `/api/dsh-trivium/recall-preview?cwd=${encodeURIComponent(WORKSPACE)}`,
-    JSON.stringify({ query: "鉴权", sessionId, mode: "anchor" }),
+    JSON.stringify({ query: "鉴权", sessionId, mode: "auto" }),
   );
   check(httpPreview.status === 200 && httpPreview.json.semantic === "not_run", "TRACE-02 POST /recall-preview answers");
 

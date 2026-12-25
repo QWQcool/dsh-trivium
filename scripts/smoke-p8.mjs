@@ -6,7 +6,6 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { EDGE_LABELS } from "../lib/schema.js";
-import { recordCheckpoint, syncForkLineage } from "../lib/episode.js";
 import {
   addChipsFromText,
   applyPinsUpdate,
@@ -19,7 +18,7 @@ import {
   splitChipDraft,
   stripMarkdownMarkup,
 } from "../lib/pins.js";
-import { chipsEnabledOf, sessionLayerEnabledOf, writeUiSettings, readUiSettings } from "../lib/settings.js";
+import { chipsEnabledOf, writeUiSettings, readUiSettings } from "../lib/settings.js";
 import { closeAll, ensureLink, insertNode, openWorkspaceDb } from "../lib/store.js";
 
 const cwd = mkdtempSync(join(tmpdir(), "dsh-trivium-p8-"));
@@ -38,14 +37,10 @@ function assert(cond, msg) {
 try {
   assert(CHIP_TYPES.join(",") === "preference,decision,entity", "CHIP_TYPES stay preference/decision/entity");
   assert(chipsEnabledOf({}) === false, "chips default off when key missing");
-  assert(sessionLayerEnabledOf({ sessionLayerEnabled: true }) === false, "session layer off unless chips on");
-  assert(
-    sessionLayerEnabledOf({ chipsEnabled: true, sessionLayerEnabled: true }) === true,
-    "session layer on only with chips",
-  );
-  writeUiSettings({ chipsEnabled: false, sessionLayerEnabled: true });
-  assert(readUiSettings().sessionLayerEnabled === true, "session layer preference kept while chips off");
-  assert(sessionLayerEnabledOf(readUiSettings()) === false, "runtime still treats nested layer as off");
+  writeUiSettings({ chipsEnabled: true });
+  assert(chipsEnabledOf(readUiSettings()) === true, "chips toggle persists");
+  writeUiSettings({ chipsEnabled: false });
+  assert(chipsEnabledOf(readUiSettings()) === false, "chips toggle turns off cleanly");
 
   const db = await openWorkspaceDb(cwd);
   const sessionId = "sess-p8";
@@ -60,24 +55,9 @@ try {
   ensureLink(db, aboutPref, entity, EDGE_LABELS.about);
   ensureLink(db, decided, entity, EDGE_LABELS.decided);
 
-  recordCheckpoint(db, {
-    sessionId,
-    atSeq: 40,
-    compactionId: "cmp-p8",
-    summary: "本段：鉴权改为 header X，并修了登录超时。AuthGateway 仍是入口。",
-  });
-
   const chips = listChips(db, { sessionId });
-  const byId = new Map(chips.map((c) => [c.id, c]));
-  assert(byId.get(aboutPref)?.suggested === true, "about-neighbor of named entity is suggested");
-  assert(byId.get(decided)?.suggested === true, "decided-neighbor of named entity is suggested");
-  assert(byId.get(entity)?.suggested !== true, "named entity itself is not a neighbor suggestion");
-  assert(byId.get(unrelated)?.suggested !== true, "unrelated chip is not suggested");
   assert(!chips.some((c) => c.id === exp), "experience stays out of chips");
-  assert(
-    livePinIds(db, sessionId).length === 0,
-    "suggested flags do not write pins",
-  );
+  assert(livePinIds(db, sessionId).length === 0, "listing chips does not write pins");
 
   const qHeader = listChips(db, { q: "header", sessionId });
   assert(
@@ -125,14 +105,6 @@ try {
   assert(
     merged.ids.includes(aboutPref) && merged.ids.includes(entity),
     "inherit:true then merges optional ids",
-  );
-
-  const graphChild = "sess-p8-graph";
-  syncForkLineage(db, { childSessionId: graphChild, parentSessionId: sessionId, atSeq: 40 });
-  const viaParent = applyPinsUpdate(db, { sessionId: graphChild, inherit: true });
-  assert(
-    viaParent.ids.includes(aboutPref),
-    "inherit:true without inheritFrom uses graph parent",
   );
 
   assert(

@@ -7,12 +7,11 @@
 | 范围 | 记录 |
 |---|---|
 | 已发布包 | `dsh-trivium@0.9.8`，tag `v0.9.8`。 [中文发布回执](release-0.9.8.md) · [English](release-0.9.8.en.md) |
+| 本地发布候选 | `1.0.0`（固定 `triviumdb@0.9.5`）。 [中文说明](release-1.0.0.md) · [English](release-1.0.0.en.md) |
 | 运行依赖 | 固定 `triviumdb@0.9.5`。格式 15 内核升级按目标包执行留存检查。 [0.9.5 升级与回退](tdb-0.9.5-upgrade.md) · [English](tdb-0.9.5-upgrade.en.md) · [0.9.4 指南](release-tdb-0.9.4-candidate.md) |
 | 已验证宿主 | 0.9.8 使用官方 `0.2.2-rc.5` 的隔离 Web 验证干净安装、图交换、交接归档、0.9.7 往返升级及两次中断恢复。 [本次验收](reviews/RC-0.9.8.md) · [0.9.7 验收](reviews/RELEASE-CANDIDATE-0.9.7-2026-12-03.md) |
 
 ## 日常维护
-
-- [双曲 ANN 实验命令](pelorus-experiment.md) · [English](pelorus-experiment.en.md)
 
 | 目的 | 文档 |
 |---|---|
@@ -22,7 +21,7 @@
 | 现在到哪一步、哪些结论作废 | [CURRENT-STATE](CURRENT-STATE.md) |
 | 低成本记忆、Super Agent、TDB 开发顺序 | [ROADMAP](ROADMAP.md) |
 | 实体面板与记忆评测的任务交接 | [AI-TASK-HANDOFF](AI-TASK-HANDOFF.md) |
-| 产品契约、模块与并发 | [PLAN](../PLAN.md) · [芯片与会话层](../PLAN-session-map.md) |
+| 产品契约、模块与并发 | [PLAN](../PLAN.md) · [芯片（及历史会话层说明）](../PLAN-session-map.md) |
 | 环境、按主题回归、实验入口 | [DEVELOPMENT](DEVELOPMENT.md) |
 | HTTP、TQL、快照、实体搜索 | [read-api](read-api.md) |
 | 请求、token 与费用 | [COST-MODEL](COST-MODEL.md) |

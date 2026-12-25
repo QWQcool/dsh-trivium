@@ -20,7 +20,6 @@ import {
   insertNode,
   listIncomingBusiness,
   mergeNodes,
-  namedRecallHits,
   openWorkspaceDb,
   searchNodes,
   updateNode,
@@ -43,15 +42,16 @@ function assert(cond, msg) {
 try {
   assert(recallModeOf({}) === "off", "default recall off");
   assert(recallModeOf({ autoRecall: true }) === "auto", "legacy autoRecall boolean");
-  assert(recallModeOf({ anchorRecall: true }) === "anchor", "anchor boolean");
+  assert(recallModeOf({ anchorRecall: true }) === "off", "legacy anchor boolean falls back to off");
   assert(recallModeOf({ autoRecall: true, anchorRecall: true }) === "off", "both booleans → off");
-  assert(recallModeOf({ recallMode: "anchor", autoRecall: true }) === "anchor", "recallMode wins");
+  assert(recallModeOf({ recallMode: "anchor", autoRecall: true }) === "off", "legacy recallMode=anchor falls back to off");
+  assert(recallModeOf({ recallMode: "auto" }) === "auto", "recallMode=auto works");
   const mutex = applyRecallMode({}, "auto");
-  assert(mutex.autoRecall === true && mutex.anchorRecall === false, "auto excludes anchor");
+  assert(mutex.recallMode === "auto" && mutex.autoRecall === true && mutex.anchorRecall === undefined, "auto sets recallMode=auto");
   applyRecallMode(mutex, "anchor");
-  assert(mutex.autoRecall === false && mutex.anchorRecall === true, "anchor excludes auto");
+  assert(mutex.recallMode === "off" && mutex.autoRecall === false && mutex.anchorRecall === undefined, "legacy anchor coerces to off");
   applyRecallMode(mutex, "off");
-  assert(mutex.autoRecall === false && mutex.anchorRecall === false, "off clears both");
+  assert(mutex.recallMode === "off" && mutex.autoRecall === false, "off clears autoRecall");
 
   assert(normalizeVector([1, 2]) === null, "wrong-dimensional vectors are rejected");
   assert(normalizeVector(Array(DIM).fill(0)) === null, "zero vectors are rejected");
@@ -102,23 +102,23 @@ try {
   const imported = importGraph(db2, graph);
   assert(imported.ok === true && imported.created >= 2, "import creates nodes in a new workspace");
   assert(
-    namedRecallHits(db2, "AuthGateway").some((h) => /header X/.test(h.payload?.text || "")),
+    searchNodes(db2, "AuthGateway", { topK: 8 }).some((h) => /header X/.test(h.payload?.text || "")),
     "import restores about-neighbor for AuthGateway",
   );
   const again = importGraph(db2, graph);
   assert(again.ok === true && again.created === 0, "re-import merges by uri instead of duplicating");
 
-  const hits = namedRecallHits(db, "AuthGateway", { topK: 8 });
+  const hits = searchNodes(db, "AuthGateway", { topK: 8, expandDepth: 1 });
   const formatted = hits.map((h) => formatHit(db, h));
   assert(
     formatted.some((h) => h.id === keep),
-    "named recall hits keep entity",
+    "search hits keep entity",
   );
   assert(
     formatted.some((h) => h.id === pref),
-    "named recall expands about neighbor",
+    "search expands about neighbor",
   );
-  assert(namedRecallHits(db, "hello there").length === 0, "no entity name → no named recall");
+  assert(searchNodes(db, "hello there", { topK: 8 }).length === 0, "unrelated query → no hits");
 
   setTestEmbed(() => Array.from({ length: DIM }, (_, i) => (i === 0 ? 0.5 : 0)));
   const queryVector = await (await import("../lib/embed.js")).embedText("AuthGateway");

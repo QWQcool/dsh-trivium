@@ -12,7 +12,7 @@ import { zeroVector, EDGE_LABELS } from "../lib/schema.js";
 import { isStalePayload } from "../lib/until.js";
 import {
   openWorkspaceDb, closeAll, insertNode, updateNode, mergeInto, mergeNodes,
-  searchNodes, namedRecallHits, formatHit, listNodes, buildShortMapReport,
+  searchNodes, formatHit, listNodes, buildShortMapReport,
   exportGraph, importGraph,
 } from "../lib/store.js";
 
@@ -86,7 +86,7 @@ try {
   check(path.includes(`<-decided-${expired}`), "explicit search explains the historical relation");
   const activeEntity = searchNodes(db,"缓存",{now,includeStale:false}).find(x=>x.id===entity);
   check(!formatHit(db,activeEntity).path.some(p=>p.includes(`<-decided-${expired}`)), "current-only paths do not leak expired decisions");
-  check(!namedRecallHits(db,"缓存 周五",{now}).some(x=>x.id===expired), "automatic anchor recall excludes expired decisions even for date queries");
+  check(!searchNodes(db,"缓存 周五",{now,includeStale:false}).some(x=>x.id===expired), "automatic recall excludes expired decisions even for date queries");
   check(!buildShortMapReport(db,400).text.includes("缓存旧策略"), "the automatic short map excludes expired decisions");
   check(setSessionPins(db,"history-pin",[expired]).text.includes("stale until=2020-01-01"), "an explicitly pinned historical decision is labeled stale");
 

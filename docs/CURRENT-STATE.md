@@ -7,6 +7,7 @@
 | 范围 | 状态 |
 |---|---|
 | npm 发布包 | 正式版 `latest = 0.9.8`，运行内核 TDB 0.9.5，tag `v0.9.8`。 [发布回执](release-0.9.8.md#发布回执) · [English](release-0.9.8.en.md#publication-receipt) · [成品验收](reviews/RC-0.9.8.md) |
+| 本地发布候选 | `1.0.0`（固定 TDB 0.9.5；132/132 离线回归通过，1.0 UI 升级与 5 项瘦身减负完成）。 [中文说明](release-1.0.0.md) · [English](release-1.0.0.en.md) |
 
 ## 当前能力与验证
 

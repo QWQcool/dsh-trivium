@@ -94,10 +94,9 @@ try {
   assert(existsSync(settingsFilePath()) === false, "home trivium.json deleted");
   assert(rememberWorkspace(cwd).length >= 1, "can record again after wipe");
 
-  writeUiSettings({ chipsEnabled: true, sessionLayerEnabled: true });
+  writeUiSettings({ chipsEnabled: true });
   writeUiSettings({ extractEnabled: false });
   assert(readUiSettings().chipsEnabled === true, "later settings save keeps chipsEnabled");
-  assert(readUiSettings().sessionLayerEnabled === true, "later settings save keeps sessionLayerEnabled");
   rememberWorkspace(join(root, "ws2"));
   assert(readUiSettings().chipsEnabled === true, "rememberWorkspace does not drop chipsEnabled");
 } finally {

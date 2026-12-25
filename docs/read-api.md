@@ -469,3 +469,14 @@ Content-Type: application/json
 - `GET /api/dsh-trivium/document-evidence?cwd=…&sourcesOnly=1` 分页读取来源目录，无需扫描引用；续页可带 `documentAfter`。
 - `POST /api/dsh-trivium/document-evidence/search-sources?cwd=…` 接收 `{sources:[{sourceId,documentId,revision}],query,limit,budgetTokens}`。默认 8 条片段、600 估算 token。查找只针对列出的精确修订；返回 UTF-8 字节区间和可定位原文、覆盖范围和截断提示。不会判断候选能否回答问题，不调用模型或 embedding。
 - 现有依据入口带 `groupCitations=1` 时，增加紧凑的 `citationGroups`（组键和原各 `evidenceIds`）。同来源、同文档、同修订、同字节区间和完全相同原文才合并展示；每份事实引用、ID、待复核状态和修订对照均保留。面板在已加载窗口内跨页合并，不删除持久化引用。
+
+## 批量待复核与 Git JSONL 冲突处理（1.0 主线）
+
+- `POST /api/dsh-trivium/pending/review-batch?cwd=…` 接收 `{action:"confirm"|"dismiss",sessionId,etag,candidateIds}`（1–24 个唯一候选 ID）。批前校验窗口 `etag`、是否存在未完成中断复核与单条正文长度上限；按序复核每条候选并保留各自独立回执与审计记录。
+- `GET /api/dsh-trivium/sidecar/conflict?cwd=…` 只读比较当前库与 `.dsh/trivium.jsonl`，返回 `fileHash`、`localNodes`、`fileNodes`、`onlyLocal`、`onlyFile` 与 `modified`。
+- `POST /api/dsh-trivium/sidecar/adopt?cwd=…` 接收 `{expectedFileHash}`，在工作区写锁内核对磁盘哈希未变（否则返回 409 `SIDECAR_CHANGED`）后事务导入 JSONL 并刷新同步基线。
+
+## `dsh-trivium/read` 公共只读导出与宿主发现（1.0 主线）
+
+- 包子路径 `dsh-trivium/read`（`lib/read-public.js`，`READ_CONTRACT_VERSION = 1`）提供零宿主依赖的稳定只读入口，包含 `openWorkspaceDbReadOnly`、`buildShortMapReport`、`searchNodes`、`searchEntity`、`resumeTask`、`previewTaskChanges`、`listTaskCheckpoints`、只读快照查询、`checkRevisionIntegrity` 与宿主运行态发现接口。
+- 宿主进程打开或关闭工作区时，在当前设置文件同级的 `trivium-hosts/<workspace-sha256>.json` 原子维护本进程的回环运行态记录，不向工作区 `.dsh/` 目录写入临时文件。外部只读消费者通过 `readHostDiscovery(cwd)` 判断宿主是否存活（PID 探测）以及是否存在可用的本机回环读端点。

@@ -50,13 +50,10 @@ try {
   await check(() => {
     const r = store.resolveScope(cwd, 'inherit');
     assert.equal(r.scope, 'inherit');
-    // Stage 1 part A: inherit is implemented as read-parent, write-local.
-    assert.equal(r.implemented, true);
-    assert.equal(r.mode, 'read-parent');
-    assert.equal(r.path, join(resolve(cwd), '.dsh', 'trivium.tdb'), 'writes stay in the child');
-    assert.equal(r.parentPath, join(dirname(resolve(cwd)), '.dsh', 'trivium.tdb'));
+    assert.equal(r.implemented, false);
+    assert.equal(r.path, null);
     assert.equal(r.parentCwd, dirname(resolve(cwd)));
-  }, 'inherit resolves to read-parent with a local write path');
+  }, 'inherit fails closed as unimplemented in 1.0');
   await check(() => assert.equal(store.resolveScope(cwd, 'PARENT').scope, 'parent'), 'the scope name is case-insensitive');
   await check(() => assert.equal(store.resolveScope(cwd, '').scope, 'workspace'), 'an empty scope falls back to workspace');
   await check(() => {
@@ -108,10 +105,8 @@ try {
     }
   }, 'the read-only opener refuses an unimplemented scope too');
   await check(async () => {
-    await store.openWorkspaceDb(cwd, 'inherit');
-    assert.equal(store.dbPathFor(cwd, 'inherit'), join(cwd, '.dsh', 'trivium.tdb'));
-    store.closeAll();
-  }, 'inherit opens the local store instead of throwing');
+    await assert.rejects(() => store.openWorkspaceDb(cwd, 'inherit'), (err) => err.code === 'SCOPE_NOT_IMPLEMENTED');
+  }, 'inherit refuses with SCOPE_NOT_IMPLEMENTED in 1.0');
 
   // 4) The default path is the 0.8.3 path, and it is where facts land.
   const db = await store.openWorkspaceDb(cwd);

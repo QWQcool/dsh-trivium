@@ -167,17 +167,8 @@ try {
     store.closeAll();
   }
 
-  /*
-   * The old "paraphrase merges through the extraction pipeline" check seeded
-   * BOTH wordings first, so the second write passed by exact text match without
-   * ever reaching the fuzzy rule (external review assertion audit, 2026-11-06).
-   * Prove the entry point with the switch on and only one wording seeded.
-   */
-  const settings = await import('../lib/settings.js');
-  // `identityMerge` is a manual config key, not a panel field: writeUiSettings
-  // whitelists panel keys and silently drops it. Write the settings file directly.
+  // Legacy `identityMerge: true` in settings is ignored in 1.0 (similarity never auto-merges).
   writeFileSync(process.env.DSH_TRIVIUM_SETTINGS, JSON.stringify({ identityMerge: true }), 'utf8');
-  await check(() => assert.equal(settings.identityMergeOf(), true), 'fixture: fuzzy merging is enabled');
   const fuzzyDb = await store.openWorkspaceDb(join(root, 'ws-fuzzy'));
   try {
     const seed = extract.applyCandidates(
@@ -193,11 +184,11 @@ try {
         [{ type: 'preference', name: '部署窗口', text: '记住：每周四晚上是发布窗口。' }],
         { sessionId: 'p87-fuzzy' },
       );
-      assert.equal(applied[0].action, 'merge', `expected a fuzzy merge, got ${applied[0].action}`);
-    }, 'with identityMerge on, a different wording merges through the extraction pipeline');
+      assert.equal(applied[0].action, 'insert', `expected an independent insert, got ${applied[0].action}`);
+    }, 'legacy identityMerge:true does not silently merge distinct wordings in 1.0');
     await check(
-      () => assert.equal(store.findByType(fuzzyDb, 'preference').length, beforeFuzzy),
-      'the merge added no node',
+      () => assert.equal(store.findByType(fuzzyDb, 'preference').length, beforeFuzzy + 1),
+      'the distinct wording stays separate',
     );
   } finally {
     store.closeAll();

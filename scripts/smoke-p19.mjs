@@ -76,7 +76,7 @@ async function call(method, url, body) {
     },
   };
   await handleMemoryApi(mockReq({ method, url, body }), res, {
-    liveOptions: () => ({ recallMode: "anchor" }),
+    liveOptions: () => ({ recallMode: "auto" }),
     status: {},
   });
   let json = null;

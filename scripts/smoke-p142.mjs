@@ -136,8 +136,9 @@ async function batchEdits() {
   const id = store.insertNode(db, original);
   assert.equal(store.findMergeTarget(db, reordered), null);
   writeFileSync(process.env.DSH_TRIVIUM_SETTINGS, JSON.stringify({ identityMerge: true }));
-  assert.equal(store.findMergeTarget(db, reordered), id);
-  console.log("ok negation, numeric differences, same-batch alias updates and opt-in fuzzy matching");
+  assert.equal(store.findMergeTarget(db, reordered), null);
+  assert.ok(id > 0);
+  console.log("ok negation, numeric differences, same-batch alias updates and disabled fuzzy matching");
 }
 
 try {

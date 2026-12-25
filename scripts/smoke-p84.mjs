@@ -29,18 +29,9 @@ const WORKER_FLAG = '--worker';
 /** Child: read the inherited map, then send two candidates to the router. */
 async function runWorker(repo, itemDir, label) {
   const { createRouterClient } = await import('../lib/router.js');
-  const { readInheritedMap } = await import('../lib/inherit.js');
 
   const client = createRouterClient({ cwd: repo });
   await client.ready;
-
-  let localRead = null;
-  try {
-    const inherited = await readInheritedMap(itemDir, { budget: 400 });
-    localRead = { ok: inherited.ok, via: inherited.via || null, reason: inherited.reason || null };
-  } catch (err) {
-    localRead = { ok: false, reason: 'threw:' + String(err?.message || err).slice(0, 60) };
-  }
 
   const map = await client.map(400);
   const applied = await client.apply(
@@ -58,7 +49,6 @@ async function runWorker(repo, itemDir, label) {
   process.stdout.write(
     `${JSON.stringify({
       label,
-      localRead,
       mapTokens: map.tokens,
       mapHasBaseline: String(map.text || '').includes('鉴权'),
       applied: applied.length,
@@ -139,17 +129,9 @@ try {
 try {
   await check(() => assert.equal(rows.length, 3), 'all three workers ran');
 
-  // 1) The inherited map is readable in every worker and carries the baseline.
+  // 1) The shared map is readable in every worker through the router and carries the baseline.
   await check(() => assert.ok(rows.every((row) => row.mapHasBaseline), `a worker missed the baseline (${JSON.stringify(rows.map((r) => r.mapTokens))})`), 'every worker sees the baseline facts');
-  await check(() => assert.ok(rows.every((row) => row.mapTokens > 0)), 'the inherited map is empty');
-  /*
-   * The engine refuses a second handle, so in this shape the file path is closed
-   * and `readInheritedMap` has to answer through the router. Measured, not
-   * assumed: the assertion is on `via`, and the raw reasons are printed.
-   */
-  console.log('   inherit path per worker: ' + JSON.stringify(rows.map((r) => r.localRead)));
-  await check(() => assert.ok(rows.every((row) => row.localRead && row.localRead.ok)), 'inherit failed for a worker');
-  await check(() => assert.ok(rows.every((row) => row.localRead.via === 'router')), `a worker did not read through the router (${JSON.stringify(rows.map((r) => r.localRead.via))})`);
+  await check(() => assert.ok(rows.every((row) => row.mapTokens > 0)), 'the router map is non-empty');
 
   // 2) + 3) The shared fact is stored once; every distinct fact lands.
   const db = await store.openWorkspaceDb(repo);
@@ -173,14 +155,6 @@ try {
   }, 'the workers were told about four distinct nodes');
 
   store.closeAll();
-
-  // 6) A worker outside this repository inherits nothing from it.
-  const other = join(root, 'other-repo', 'item-x');
-  mkdirSync(other, { recursive: true });
-  const { readInheritedMap } = await import('../lib/inherit.js');
-  const stray = await readInheritedMap(other);
-  await check(() => assert.equal(stray.ok, false), 'an unrelated directory inherited a library');
-  await check(() => assert.equal(stray.reason, 'no-parent-db'), `unexpected reason ${stray.reason}`);
 } finally {
   store.closeAll();
   rmSync(root, { recursive: true, force: true });

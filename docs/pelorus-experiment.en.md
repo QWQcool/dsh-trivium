@@ -1,5 +1,7 @@
 # Pelorus ANN experiment
 
+> Historical record: the experimental `dsh-trivium-pelorus` CLI was removed in the 1.0.0 slimming pass. This document is kept only for traceability from the [0.9.6 release notes](release-0.9.6.en.md) and the [evidence gate](reviews/PELORUS-RELEASE-GATE-2026-11-30.md).
+
 [简体中文](pelorus-experiment.md)
 
 Off unless you opt in per invocation. This command never opens a DSH workspace, downloads weights, sends your data to a model, changes settings or replaces normal memory search.

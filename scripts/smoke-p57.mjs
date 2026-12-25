@@ -56,11 +56,11 @@ let handler;
 registerMemoryApi({webServer:{register(x) {handler=x.handler; return () => {};}}}, {liveOptions:()=>({}), status:{}});
 const server = http.createServer((req,res)=>handler(req,res));
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const paths=['import','import-workbuddy','import-external'];
+const paths=['import','import-external'];
 const responses=[];
 for (const path of paths) {
   const graph={version:2,nodes:[{id:999,payload:{type:'preference',uri:'ctx://p57/imported',text:'Synthetic import fact.'}}],edges:[]};
-  const input=path==='import'?{graph}:{ids:[path==='import-workbuddy'?'workspace':'claude-workspace']};
+  const input=path==='import'?{graph}:{};
   const res=await fetch('http://127.0.0.1:'+server.address().port+'/api/dsh-trivium/'+path+'?cwd='+encodeURIComponent(cwd), {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(input)});
   responses.push({status:res.status, body:await res.json()});
 }

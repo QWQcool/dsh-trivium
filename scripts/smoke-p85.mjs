@@ -26,7 +26,6 @@ process.env.DSH_TRIVIUM_SETTINGS = settingsFile;
 
 const store = await import('../lib/store.js');
 const settings = await import('../lib/settings.js');
-const inherit = await import('../lib/inherit.js');
 const { createRouterClient, startRouter } = await import('../lib/router.js');
 
 let checks = 0;
@@ -44,11 +43,6 @@ try {
   // 1) Default: off.
   await check(() => assert.equal(settings.scopeInheritanceOf(), false), 'the switch is off when the key is missing');
   await check(() => assert.equal(settings.scopeInheritanceOf({ scopeInheritance: 'true' }), false), 'only a real boolean enables it');
-  await check(async () => {
-    const result = await inherit.readInheritedMap(item);
-    assert.equal(result.ok, false);
-    assert.equal(result.reason, 'disabled');
-  }, 'inheritance is off by default');
   await check(async () => {
     await assert.rejects(() => startRouter({ cwd: repo }), (err) => err.code === 'SCOPE_DISABLED');
   }, 'the router refuses to start while the switch is off');
@@ -73,19 +67,12 @@ try {
     const map = await client.map(200);
     await check(() => assert.equal(typeof map.text, 'string'), 'the map operation works once enabled');
     await client.close();
-    const inherited = await inherit.readInheritedMap(item, { allow: true });
-    await check(() => assert.equal(inherited.ok, true), `inheritance works once enabled (${inherited.reason || inherited.via})`);
-    await check(() => assert.equal(inherited.via, 'router'), 'with a router running, the inherited map comes from it');
   } finally {
     await router.close();
     store.closeAll();
   }
 
   // 3) An explicit argument wins over the file, both ways.
-  await check(async () => {
-    const blocked = await inherit.readInheritedMap(item, { allow: false });
-    assert.equal(blocked.reason, 'disabled');
-  }, 'allow:false overrides an enabled file');
   await check(async () => {
     await assert.rejects(() => startRouter({ cwd: repo, allow: false }), (err) => err.code === 'SCOPE_DISABLED');
   }, 'the router honours an explicit refusal');

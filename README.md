@@ -6,7 +6,7 @@
 
 In-process graph memory for DeepSeek Harness. One `.tdb` per workspace. No extra server.
 
-The kernel stays close to DSH: no extra process, no extra nav by default. Pin memory fragments with optional chip inject; the plot canvas is an optional extra, loaded from Settings.
+The kernel stays close to DSH: no extra process, no extra nav by default. Pin stable memory fragments with optional Chips whitelist inject loaded from Settings.
 
 > **Upgrading an existing library?** Stop all hosts, retain the complete library and follow the guide for the target plugin. [0.9.8 with TDB 0.9.5](docs/tdb-0.9.5-upgrade.en.md) · [0.9.7 with TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.en.md)
 >
@@ -149,7 +149,7 @@ In a test workspace, ask the agent in session A to remember a project decision a
 ### Under the hood
 
 - **In-process, one store per workspace** — TriviumDB (vectors + JSON payload + directed weighted graph) opens with the DSH process. Its file group includes storage sidecars; no separate HTTP/Python service is needed.
-- **Four tools only** — `ctx_find` / `ctx_read` / `ctx_remember` / `ctx_link`. Chips / session layer do not add a fifth.
+- **Four tools only** — `ctx_find` / `ctx_read` / `ctx_remember` / `ctx_link`. Chips do not add a fifth.
 - **Opening map stays with the human step** (0.9.5): it is attached to the admitted step prompt, not queued in the agent inbox or written to the system prompt.
 - **Recall carries paths** — every hit says which node it came from and along which edge.
 - **Failure handling** — embedding failures fall back to keyword and graph retrieval; extraction failures can be queued for replay. Some storage failures still need attention; see the [known limits](docs/HISTORY.md).
@@ -183,9 +183,7 @@ Lists unarchived preference / decision / entity (experience stays out). Check to
 | Select → Delete | Removed from `.tdb`, not recoverable |
 | Turns already sent | Not rewritten |
 
-Chips are per session. New sessions and forked children start unchecked. Inherit pins when the session layer fork dialog is on, or check them again on the child. In 0.9.5, the short map rides the first eligible admitted human step and does not use a chip slot.
-
-**Session layer** is a nested switch, also off. When on, the same tab draws compaction / fork boxes (Create checkpoint, Update checkpoints, fork from a box). Episode nodes are not recalled by `ctx_find`. Turning the layer off stops writing episodes; existing `.tdb` nodes stay.
+Chips are per session. New sessions and forked children start unchecked. Historical `episode` nodes left in older `.tdb` files remain intact and safely excluded from default `ctx_find`, short maps, and Chips. In 0.9.5+, the short map rides the first eligible admitted human step and does not use a chip slot.
 
 ### Settings (Trivium memory)
 
@@ -193,8 +191,8 @@ Settings → **Trivium memory** manages the store. The host gives a plugin exact
 
 | Page | Answers | Was |
 |---|---|---|
-| **Memory** (default) | What is stored; search, filter, edit, archive, delete, merge, replace | the list tab |
-| **Context** | What was actually sent last turn, and a read-only probe of what would be sent | the first half of the recall tab |
+| **Memory** (default) | What is stored; search, quick type filter pills, inline **+ New memory**, edit, archive, delete, merge, replace, and clickable neighbor jumps | the list tab |
+| **Context** | Task resume, entity search, document evidence, what was actually sent last turn, read-only probe, and folded **Advanced queries (TQL & snapshots)** | the first half of the recall tab |
 | **Activity** | What the plugin has been doing: last extraction, stuck/recovered, map injection, revision check, pending corrections, recovery, change log, recall traces | the second half of the recall tab + the old diagnostics block |
 | **Settings** | Memory behaviour, display, data, vector, about | the always-visible tail of the old page |
 
@@ -205,24 +203,19 @@ At the top of **Activity**, four rows say what the last run did. An unobserved v
 | Switch | Default | What it does |
 |---|---|---|
 | **Chips (memory whitelist)** | off | Title-bar **Chips** tab next to Conversation / Trajectory. Checked chips are a whitelist for the next turn (L0, ≤300 tokens). |
-| **Session layer** | off (needs Chips on) | Plot canvas on the same tab: Create checkpoint, Update checkpoints, fork from a box. |
-| **Git sidecar** | off | Debounced write of `.dsh/trivium.jsonl` (format v2; relations included, local sources never written). **Generate** (on) overwrites from the current `.tdb`. **Delete jsonl** (off) removes known files. Clone / pull re-imports. |
+| **Git sidecar** | off | Debounced write of `.dsh/trivium.jsonl` (format v2; relations included, local sources never written). **Generate** (on) overwrites from the current `.tdb`. **Delete jsonl** (off) removes known files. Clone / pull re-imports; dual-side conflicts offer diff preview and explicit keep/adopt controls. |
 | **Plugin language** | follow host | Chinese / English for this plugin's Settings card and Chips tab only. Does not change DSH. |
-| **Injection** | off | Short map only, unless you pick autoRecall or entity-name path. |
+| **Injection** | off | Short map only (`off`), or `autoRecall` (2-way switch; legacy `anchor` settings fall back to `off`). |
 | **Extract** | on | Write from compaction / idle. |
 | **Embedding** | off | Enter a URL and use **Save**; restart if the saved change does not take effect. |
 
-Injection detail: autoRecall considers up to 8 candidates when the step has user text, then selects L0 records within the remaining shared budget; entity-name path injects 1-hop business neighbors only when the utterance names an existing entity. Corrections for delivered facts take priority, followed by checked chips and recall, all within the same allowance. Disabled injection or insufficient budget keeps notices pending with a reason; delivery on the next message is not guaranteed. Later pre-steps detect expiry of delivered decisions; there is no background timer and the ledger clears on restart. Extract runs after `compaction/end` and a short idle; failures go to pending and replay on the next session-start (body ≤3000 chars, at most 24 items).
+Injection detail: autoRecall considers up to 8 candidates when the step has user text, then selects L0 records within the remaining shared budget. Corrections for delivered facts take priority, followed by checked chips and recall, all within the same allowance. Disabled injection or insufficient budget keeps notices pending with a reason; delivery on the next message is not guaranteed. Later pre-steps detect expiry of delivered decisions; there is no background timer and the ledger clears on restart. Extract runs after `compaction/end` and a short idle; failures go to pending and replay on the next session-start (body ≤3000 chars, at most 24 items).
 
-- **Entries** — search, filter by type, expand business-edge neighbors, “only nodes hanging on this one”, hide expired decisions by default. Rename / edit body / aliases / until, merge same type, archive or delete.
+- **Entries** — search, quick type filter pills, inline **+ New memory**, clickable business-edge neighbors, “only nodes hanging on this one”, hide expired decisions by default. Rename / edit body / aliases / until, merge same type, archive or delete.
 - **Export / import** — JSON is a real round-trip. Markdown is a read-only projection (for people). Git sync uses `.dsh/trivium.jsonl` (business facts, auto). One-shot strict import from WorkBuddy `MEMORY.md`, Claude Code `CLAUDE.md`, and Codex `AGENTS.md`. No watch of those files, no session jsonl dumps.
 - **Check for updates** — Settings compares the installed version with npm latest. Follow the target release instructions. Desktop manages plugins inside the app. Web uses the command for the Web profile.
 - **Moving a project** — The plugin can update workspace registration and rebind imported directories while preserving citations. [Workspace maintenance](docs/workspace-maintenance.md#english)
 - **Resume a task** — In **Context → Task memory changes**, enter an entity name or ID, optionally add a question, and select **Resume task**. The model can request the same context with `ctx_find({query:"release decision", entity_name:"Atlas", resume:true})`. Save a checkpoint explicitly when you want a new comparison point. Review flagged wording in the panel. [Measured costs and limits](docs/reviews/TASK-RESUME-2026-12-03.md)
-
-### Export approved preferences (0.8.2)
-
-`dsh-trivium-prefs` can create a workspace-, consumer- and purpose-scoped binding for explicitly approved entries, export a bounded snapshot, revoke it, and verify the files. It produces a separate persona copy rather than modifying the original. Verification is optional and must be called by the consumer; it does not happen automatically. Use `npm exec --package=dsh-trivium -- dsh-trivium-prefs --help` for arguments and see the [0.8.2 release notes](docs/release-0.8.2.md) for limits and known issues.
 
 ### Sources, history, and the read-only probe
 
@@ -277,7 +270,7 @@ Automatic recall still only speaks about the current version: a hit on an old bo
 | `ctx_remember` | Manual write; optional explicit `until` field for real expiry, never inferred from dates in prose |
 | `ctx_link` | Directed edge between two nodes |
 
-The kernel is still these four. Chips / session layer do not add a fifth tool.
+The kernel is still these four. Chips do not add a fifth tool.
 
 ---
 
@@ -329,7 +322,7 @@ Type a word you know — **恢复**, **导入**, **芯片** — and the palette 
 
 <img width="560" alt="Chips tab" src="docs/screenshots/07-chips.png">
 
-Off by default. After you turn **Chips (memory whitelist)** on in Settings, the title bar shows **Chips** immediately. With **Session layer** also on, a never-compacted session has one “Next” box; chips sit on top (unchecked by default). **Create checkpoint** folds “Next” into a left box. After compaction or `/compact`, historical boxes appear on the left; forks leave a box toward a child session.
+Off by default. After you turn **Chips (memory whitelist)** on in Settings, the title bar shows **Chips** immediately as a lightweight whitelist bar (the legacy Session layer plot canvas was retired in 1.0.0).
 
 ---
 
@@ -341,8 +334,7 @@ Off by default. After you turn **Chips (memory whitelist)** on in Settings, the 
 - **Supported window width: 900 px and up.** At 390 px the host keeps a fixed 188 px settings sidebar, leaving ~154 px for the plugin column (~106 px cards); the layout collapses but is not readable. Phone-width support is intentionally not claimed.
 - Markdown export is for humans; it cannot be parsed back. Git-friendly write-back is `trivium.jsonl`, not Markdown. External import (WorkBuddy / Claude Code / Codex) is one-shot, not two-way sync, and does not ingest session jsonl dumps.
 - Do not merge `.tdb` in git (binary). Track `trivium.jsonl`; ignore `.tdb`. jsonl merge conflicts are ordinary text — resolve, then reopen the workspace.
-- The session layer (when on) projects compaction and fork; it does not split boxes by message count. If the window has not reached DSH’s compact line, **Update checkpoints** will not invent history boxes — use **Create checkpoint**.
-- Plugin setting toggles (chips / session layer / git sidecar / recall / extract) save immediately. Embedding fields use Save; if a saved change does not take effect, restart `dsh web`.
+- Plugin setting toggles (chips / git sidecar / recall / extract) save immediately. Embedding fields use Save; if a saved change does not take effect, restart `dsh web`.
 - **0.5.0 writes JSONL `v: 2` and graph JSON `version: 2`.** Both are additive and a v1 file still reads, but downgrading is not supported in place: an older build ignores the revision relations and will drop them on its next write. To go back, restore the pre-upgrade file group (`.dsh/trivium.tdb` plus `.dsh/trivium.jsonl`) rather than letting the old build rewrite it.
 - A decision chain is linear in this release: one predecessor, one successor. Splitting one version into several, or a fan-in, is refused instead of half-applied.
 - Deleting a replacement relation from the JSONL file is reported as a conflict, not applied. Revoke it in the panel.
@@ -387,6 +379,7 @@ The [historical evidence ledger](docs/evidence/README.md) contains other dataset
 
 ## Changelog
 
+- [1.0.0](docs/release-1.0.0.en.md) delivers the 1.0 UI overhaul with inline manual memory creation, batch pending review, Git JSONL conflict preview/adopt, stratified resume review, `dsh-trivium/read` public read export, and a major slimming pass (3 core CLIs, retired Session Layer canvas and legacy prototypes, 2-way recall mode) on stable TDB 0.9.5.
 - [0.9.8](docs/release-0.9.8.en.md) upgrades to TDB 0.9.5, supports individual citation reviews and document transfer, and protects conflicting Git JSONL changes.
 - [0.9.7](docs/release-0.9.7.en.md) adds cross-session task resume, recovers entity links across extraction batches and supports resumable workspace moves.
 - [0.9.6](docs/release-0.9.6.en.md) adds current-revision pointers and an optional Pelorus experiment with TDB 0.9.4.
@@ -418,8 +411,7 @@ The [historical evidence ledger](docs/evidence/README.md) contains other dataset
 | Settings card / Chips tab shows Chinese on an English host | Fixed in 0.4.19 ([issue #2](https://github.com/QWQcool/dsh-trivium/issues/2)). On an older build pick **Settings → Trivium memory → Settings → Plugin language → English**; that is stored in `~/.dsh/trivium.json` and a page reload is enough (no host restart). |
 | Title bar has no **Chips** | Turn on **Chips (memory whitelist)** in Settings (it saves as soon as you toggle). Switch back to the conversation; the tab should appear without restarting. |
 | Injection / extract / embedding / chip tab changes have no effect | Chip / extract / recall toggles save immediately. Embedding fields use **Save**; restart `dsh web` if a saved change does not take effect or the settings page is missing. |
-| Session layer shows only a **Next** box | Expected when the nested session layer is on. Boxes follow DSH compaction; a long session is not the same as already compacted (auto-compact is around 80% of the window). To split: `/compact` in the conversation, or **Create checkpoint** (plot only, does not compact the window). Older sessions can use **Update checkpoints** to backfill past compaction / forks. |
-| `ctx_find` returns nothing | A new session injects the short map only; the model must call the tool. You can also **Add** on the chip strip or tell the model “remember: …”. Chitchat and one-off file edits are not auto-written. |
+| `ctx_find` returns nothing | A new session injects the short map only; the model must call the tool. You can also use **+ New memory** in Settings, **Add** on the chip strip, or tell the model “remember: …”. Chitchat and one-off file edits are not auto-written. |
 | `.tdb` is locked / will not open | Run one `dsh web`. Do not run two Node processes that both linked this plugin. |
 | Embedding is filled but search is no more accurate | Failures fall back to keyword + graph. Check the OpenAI-compatible URL in the active settings file. Restart after changing it. |
 | Memory still there after uninstall | 0.9.2 retains it for reinstallation. Replace the old 0.8.9 package before uninstalling it. See Updating. |
@@ -427,10 +419,11 @@ The [historical evidence ledger](docs/evidence/README.md) contains other dataset
 | Old conversations will not open after rc.8 | That is DSH’s own session-store format change, not a broken `.tdb`. Graph memory still works via `ctx_find`; leftover boxes on unmatched old sessions are plot residue. |
 | Desktop shows “A JavaScript error occurred in the main process” with `EPIPE: broken pipe, write` | Host-side, not the plugin: `electron-updater` writes a log line to a console pipe whose parent process has exited (typical when the app was started by a test launcher with `--inspect`). No `dsh-trivium` frame is in that stack. Click OK and start the app from the Start menu; avoid launching it from a terminal or harness that closes. |
 
-**Maintenance commands** (shipped with the package since 0.6.0):
+**Maintenance commands** (3 core CLIs shipped with `1.0.0`):
 
 - `npx dsh-trivium-check <workspace>` — opens the graph **read-only** and reports `supersedes` self loops, cycles, forks, duplicate URIs, dangling endpoints and unresolvable chains. Exit code 0 clean, 2 issues, 1 cannot open.
-- `npx dsh-trivium-clear-until <workspace>` — dry run: lists stale decisions that still carry a deadline. `--apply` clears only deadlines whose text also appears in the body (the shape 0.4.21 produced from prose dates); `--apply --all` clears every stale deadline, including explicit ones. Close the host first — the kernel is single-writer.
+- `npx dsh-trivium-query --snapshot <directory> --tql '...'` — runs bounded read-only TQL or named queries against an isolated snapshot.
+- `npx dsh-trivium-upgrade <status|check|prepare|migrate|rollback|relocate|sources> <workspace>` — checks format compatibility, retains pre-upgrade backups, handles kernel migration/rollback, and updates workspace relocation records.
 
 Local source checkout: `npm ci`, then `node scripts/link-dsh.mjs`, then restart `dsh web`. `triviumdb` is a native module; if it will not install, check Node against `package.json` `engines` (`^22.19.0 || >=24`).
 
@@ -442,8 +435,8 @@ See [Unreleased changes and rollback steps](docs/UNRELEASED.md) for development 
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
 - Published package: `0.9.8` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.8) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.8)
-- **Pelorus ANN experiment** runs on demand with `npx --yes --package=dsh-trivium@0.9.8 dsh-trivium-pelorus --enable-experimental --demo`. [Usage](docs/pelorus-experiment.en.md)
-- Tested for 0.9.5: official DSH `0.2.2-rc.5` on Windows, with an isolated Web profile and synthetic workspaces. [Verification scope](docs/release-0.9.5.en.md#verification-scope)
+- Local release candidate: `1.0.0` ([Release notes](docs/release-1.0.0.en.md))
+- Tested for 0.9.8: official DSH `0.2.2-rc.5` on Windows, with an isolated Web profile and synthetic workspaces. [Acceptance record](docs/reviews/RC-0.9.8.md)
 - License: MIT (depends on [TriviumDB](https://github.com/YoKONCy/TriviumDB), Apache-2.0)
 
 ---

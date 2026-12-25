@@ -12,7 +12,7 @@ import {
   parseWorkbuddyMarkdown,
   importWorkbuddy,
 } from "../lib/markdown.js";
-import { closeAll, insertNode, namedRecallHits, openWorkspaceDb } from "../lib/store.js";
+import { closeAll, insertNode, openWorkspaceDb, searchNodes } from "../lib/store.js";
 
 const cwd = mkdtempSync(join(tmpdir(), "dsh-trivium-p6-"));
 let failed = 0;
@@ -82,7 +82,7 @@ try {
   const imported = importWorkbuddy(db, { cwd, ids: ["workspace"] });
   assert(imported.ok === true && imported.created >= 2, "one-shot import creates nodes");
   assert(
-    namedRecallHits(db, "AuthGateway").some((h) => /header X/.test(h.payload?.text || "")),
+    searchNodes(db, "AuthGateway", { topK: 8, expandDepth: 1 }).some((h) => /header X/.test(h.payload?.text || "")),
     "imported preference is 1-hop from AuthGateway",
   );
   const again = importWorkbuddy(db, { cwd, ids: ["workspace"] });

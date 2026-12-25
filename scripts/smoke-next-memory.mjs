@@ -462,7 +462,7 @@ async function p114() {
       writeFileSync(originalSettings, JSON.stringify({autoRecall: true, pinsBySession: {old: [3]}, legacyField: 'retain'}));
       assert.equal(settings.settingsFilePath(), originalSettings);
       assert.equal(settings.recallModeOf(settings.readUiSettings()), 'auto');
-      settings.writeUiSettings({recallMode: 'anchor'});
+      settings.writeUiSettings({recallMode: 'off'});
       assert.deepEqual(settings.pinsOf('old'), [3]);
       assert.equal(settings.readUiSettings().legacyField, 'retain');
       const before = readFileSync(originalSettings);

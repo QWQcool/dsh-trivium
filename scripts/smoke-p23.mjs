@@ -240,14 +240,14 @@ try {
   const runCli = (name, args) => spawnSync(process.execPath, [fileURLToPath(new URL(name, import.meta.url)), ...args], {
     cwd: root, encoding: "utf8", env: { ...process.env, DSH_HOME: join(root, "cli-home") },
   });
-  const dryRun = runCli("clear-expired-until.mjs", [cliCwd, "--json"]);
-  check(dryRun.status === 0 && JSON.parse(dryRun.stdout).staleDecisions === 1, "CLI-23-01 dry-run lists the existing database without applying changed JSONL");
+  const dryRun = runCli("check-integrity.mjs", [cliCwd, "--json"]);
+  check(dryRun.status === 0 && JSON.parse(dryRun.stdout).ok === true, "CLI-23-01 read-only check inspects the existing database without applying changed JSONL");
   const readOnlyDb = openWorkspaceDbReadOnly(cliCwd);
-  try { check(snapshot(readOnlyDb) === cliBefore, "CLI-23-01 dry-run leaves facts and relations unchanged"); }
+  try { check(snapshot(readOnlyDb) === cliBefore, "CLI-23-01 read-only check leaves facts and relations unchanged"); }
   finally { readOnlyDb.close(); }
-  check(JSON.stringify(fileHashes()) === cliFilesBefore, "CLI-23-01 dry-run leaves all database and sidecar file bytes unchanged");
-  check(readFileSync(process.env.DSH_TRIVIUM_SETTINGS, "utf8") === settingsBefore, "CLI-23-01 dry-run does not register workspaces or sync hashes");
-  for (const cli of ["clear-expired-until.mjs", "check-integrity.mjs"]) {
+  check(JSON.stringify(fileHashes()) === cliFilesBefore, "CLI-23-01 read-only check leaves all database and sidecar file bytes unchanged");
+  check(readFileSync(process.env.DSH_TRIVIUM_SETTINGS, "utf8") === settingsBefore, "CLI-23-01 read-only check does not register workspaces or sync hashes");
+  for (const cli of ["check-integrity.mjs"]) {
     const absent = join(root, `missing-${cli}`);
     const help = runCli(cli, [absent, "--help"]);
     check(help.status === 0 && /usage:/i.test(help.stdout) && !existsSync(absent), `CLI-23-02 ${cli} --help succeeds without accessing a database`);

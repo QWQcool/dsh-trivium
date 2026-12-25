@@ -43,7 +43,6 @@ function workspaceStatus(cwd, other, nodeCount) {
     recallMode: 'off',
     extractEnabled: true,
     chipsEnabled: false,
-    sessionLayerEnabled: false,
     gitSidecarEnabled: false,
     pluginLocale: 'en',
     configPanelOpen: true,

@@ -2,6 +2,12 @@
 
 更新于 2026-12-10。功能状态和最近验证见 [CURRENT-STATE](CURRENT-STATE.md)，下一步见 [ROADMAP](ROADMAP.md)。
 
+## 1.0 收口专项入口
+
+- 前端面板源码位于 `src/client/*.js`。修改后运行 `npm run build:client` 组装 `lib/client.js`，用 `npm run check:client` 验证同步。
+- `node scripts/memory-eval-agent-v2.mjs` 离线验证 3 会话盲测夹具（主动写入、compaction、超时重试、双跳替代与文档复核结案）；真实模型对照传 `--paid --out 新文件.json [--model deepseek-flash] [--reps 1]`。
+- 新增 1.0 收口回归：`npm test -- p150`（续接待复核分层、短地图导航提示与盲测 v2）、`npm test -- p151`（批量复核、Git JSONL 冲突预览与 CAS 采纳、维护向导）、`npm test -- p152`（`dsh-trivium/read` 公共导出与运行态宿主发现）、`npm test -- p153`（手动新增记忆 `POST /nodes`、状态 KPI 计数与 1.0 升级 UI 交互）。
+
 ## 0.9.8 专项入口
 
 `node scripts/memory-eval-agent.mjs` 离线检查三组夹具。使用真实模型时显式传 `--paid --out 新文件.json`，在环境中配置官方 API。结果包含合成会话和用量。 [方法与结果](reviews/AGENT-0.9.8.md)
@@ -24,7 +30,7 @@ npm test -- retrieval
 npm run test:docs
 ```
 
-筛选保持子串语义：`p8` 匹配 p8、p80 等，`p93` 只匹配该组；主题名匹配所属集合。`--list` 只列出匹配项。
+筛选保持子串语义：`p8` 匹配 p8、p84 等，`p93` 只匹配该组；主题名匹配所属集合。`--list` 只列出匹配项。
 
 真实宿主验收另用对应版本 DSH 和独立 `DSH_HOME`。新源码默认将插件设置保存在该目录内。验收 npm 0.9.0 等旧构建时，仍需设置独立的 `DSH_TRIVIUM_SETTINGS`。`node scripts/link-dsh.mjs` 会修改所选 profile、联入源码并对齐宿主 peer 模块，只在准备联调时运行。
 
@@ -65,7 +71,7 @@ npm run test:docs
 | TQL 负载、写延迟 | `bench-live-tql.mjs`，见[方法](reviews/WRITE-LATENCY-RESULTS-2026-11-12.md) |
 | 原始证据完整性 | `node scripts/verify-evidence.mjs` |
 | Router / 并发 | `bench-router-queue.mjs`、`bench-lock-contention.mjs` |
-| 随包维护 CLI | check-integrity、clear-expired-until、prefs-export、query-snapshot、upgrade-kernel |
+| 随包维护 CLI | check-integrity、query-snapshot、upgrade-kernel |
 
 bench-c3/c4/d1、成本归一和评分工具仍被实验回归调用，继续保留。旧实验结论按 [HISTORY](HISTORY.md) 理解。先核对离线/联网参数，不批量运行带 `--run` 的历史实验。
 
