@@ -1,37 +1,48 @@
-# dsh-trivium — DSH 进程内图记忆
+# dsh-trivium — DeepSeek Harness 进程内图记忆
 
 <p align="center">
   <img width="820" alt="dsh-trivium 封面" src="docs/cover.png">
 </p>
 
-DeepSeek Harness 的进程内图记忆插件：按节点和边记，默认少注入，设置页可新增、编辑与归档。内核贴近 DSH：不另起进程、默认不加导航。要钉住稳定记忆片段，可在设置里按需打开 **芯片** 白名单。每个工作区一个 `.dsh/trivium.tdb`，不另起服务。
+基于 **TriviumDB** 的 DeepSeek Harness 进程内图记忆插件。每个工作区一个 `.dsh/trivium.tdb`，不另起服务、默认安静少注入、人类全程可查可改。
 
-> **升级已有库时**，先停止所有宿主，保留整组旧库，再按目标插件版本执行检查和准备。 [1.0.0 与 TDB 0.9.5](docs/tdb-0.9.5-upgrade.md) · [0.9.7 与 TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.md)
+> **新工作区快速安装**：`dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts` → 重启 **dsh web** → 打开工作区（设置页立即可见「Trivium 记忆」；标题栏「芯片」白名单默认关闭，按需开启）。
 >
-> **新工作区快速安装**可运行 `dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts`，重启 **dsh web** 后打开工作区。设置页会出现「Trivium 记忆」。 [安装](#安装)
-
-> 当前 npm 发布版是 **1.0.0**。内核稳守 TriviumDB 0.9.5，全面升级前端 UI 并支持记忆库手动新增、批量待复核、Git JSONL 冲突预览与采纳、`dsh-trivium/read` 公共只读导出，并完成 CLI 与注入模式瘦身。 [发布说明、升级与回退](docs/release-1.0.0.md)
+> **升级已有库？** 请先停止所有宿主、完整备份 `.dsh` 与设置文件，并按升级指南核验。 [1.0.0 与 TDB 0.9.5](docs/tdb-0.9.5-upgrade.md) · [0.9.7 与 TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.md)
 
 [**English**](README.md) | [中文版](README.zh-CN.md)
+
+当前 npm 发布版是 **1.0.0**。内核稳守最新稳定版 `triviumdb@0.9.5`（格式 15），交付全面升级的 1.0 前端 UI 与记忆库内联「+ 新增记忆」、批量待复核、Git JSONL 冲突预览与采纳、续接待复核显式分层、零 DSH 依赖的 `dsh-trivium/read` 公开只读导出，并完成全面瘦身（3 个核心 CLI、2 选 1 注入模式、轻量芯片白名单）。 [发布说明、升级与回退](docs/release-1.0.0.md)
+
+---
+
+## 为什么选择 dsh-trivium
+
+Trivium 是**图记忆内核**，不是日记、日历或聊天伴侣。它按结构化的**节点与关系边**沉淀项目事实，默认极少注入上下文，并把纠错、版本替代与冲突裁决的最终控制权交给人类。
+
+- **默认安静，始终只有四个工具** — 新会话仅在首次被接纳的人类输入步骤注入一张紧凑开场短地图（≤400 估算 token）。模型按需调用 `ctx_find`、`ctx_read`、`ctx_remember`、`ctx_link` 展开细节；不增加第五个工具，不另起后台进程，默认不在标题栏多加标签。
+- **全面升级的 1.0 面板** — 组件级 Scoped CSS 与统一深浅主题体系、顶部实时 KPI 状态概览栏（健康灯、节点数、地图预算条、自动注入徽章、可直达运行的待核对/提案提醒）、标题栏可见 **Ctrl/Cmd+K** 快捷跳转、内联 **+ 新增记忆**、类型快筛胶囊、彩色类型/状态徽章以及**关联邻接节点可点击直达跳转**。
+- **可核验、可回滚的可靠性** — 来源核验抽取与批量待复核、受工作区锁与双端 ETag 保护的线性决策替代链（`supersedes`）、支持逐条结案的文档依据引用，以及拒绝乱码与规则可识别疑似凭据的写入卫生闸门。
+- **团队协作与外部集成就绪** — 可选 `.dsh/trivium.jsonl` Git 旁路（两端冲突支持差异预览与保留本地/采纳外部文件）、实时只读 TQL 与独立快照、3 个精简运维 CLI，以及稳定子路径导出 `dsh-trivium/read`。
 
 ---
 
 ## 安装
 
-先安装 DeepSeek Harness 并初始化所用 profile。Node 要求 `^22.19.0 || >=24`。已发布包固定 `triviumdb@0.9.5`。已有记忆库请按[更新](#更新)操作。 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [宿主验收范围](docs/README.md)
+先安装 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 并初始化所用 profile。Node 需满足 `^22.19.0 || >=24`，`dsh-trivium@1.0.0` 固定稳定内核 `triviumdb@0.9.5`。 [宿主验收范围与文档入口](docs/README.md)
 
 ```sh
 dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts
 ```
 
-重启 **dsh web** 后生效。记忆文件在当前工作区：
+重启 **dsh web** 后生效。记忆文件保存在各自工作区下：
 
-```
-<workspace>/.dsh/trivium.tdb      # 本地索引（二进制，建议 gitignore）
-<workspace>/.dsh/trivium.jsonl    # 可选 Git 交换快照（业务事实）
+```text
+<workspace>/.dsh/trivium.tdb      # 本地二进制库（建议 gitignore）
+<workspace>/.dsh/trivium.jsonl    # 可选 Git 交换快照（仅业务事实与关系）
 ```
 
-把 `trivium.jsonl` 交给 git。二进制库不要进版本库：
+启用 Git 旁路时可提交 `trivium.jsonl`，二进制库与本地运行态文件请加入 `.gitignore`：
 
 ```gitignore
 .dsh/trivium.tdb
@@ -40,404 +51,237 @@ dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts
 .dsh/trivium-pending.json
 .dsh/trivium-pending-reviews.json
 .dsh/trivium-handoff.json
+.dsh/trivium.task-checkpoints.json
 .dsh-trivium-upgrade/
-.dsh/consumer-preferences/
 .dsh/trivium-changes.jsonl*
 ```
 
-克隆或拉取后重新打开工作区，即可导入变更的 JSONL。若本地图和文件自上次同步后都有变化，插件会暂停同步并提示冲突。设置里的 **Git 旁路** 默认关闭，只控制自动写出。**生成** 会用本地图覆盖文件，操作前请另存外部修改。关闭写出后，**删除 jsonl** 可清除交换文件。情节、向量和芯片钉选仍保存在本机。 [处理同步冲突](docs/tdb-0.9.5-upgrade.md#处理-git-jsonl-冲突)
+> 若通过 [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart) 启动 DSH，插件会自动安装，无需重复执行上述命令。
 
-用 [Dsh_BatStart](https://github.com/QWQcool/Dsh_BatStart) 的，双击启动就会装上，不必再执行上面这条。
+### AI 时代快速安装
 
-主线固定 `triviumdb@0.9.5`。使用源码联调或主线 tarball 时，首次可写打开前请用目标包准备已有库。 [TDB 0.9.5 升级与回退](https://github.com/QWQcool/dsh-trivium/blob/main/docs/tdb-0.9.5-upgrade.md)
+直接把下面这段复制给你的助手即可：
+
+```text
+请在 DeepSeek Harness 上执行：dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts
+然后重启 dsh web。设置页会出现「Trivium 记忆」。标题栏标签叫「芯片」，默认关；如需使用，在设置「Trivium 记忆 → 设置」里打开「芯片（记忆白名单）」即可，拨一下立即保存，不必二次重启。
+```
+
+### 源码本地开发与联调
 
 ```sh
 npm ci
+npm run build:client   # 从 src/client/*.js 组装单一 lib/client.js
 node scripts/link-dsh.mjs
-npm test              # 可选：跑全部离线 smoke
+npm test               # 在独立临时子进程中运行全部 132 项离线回归
 ```
 
-回归与按主题筛选见 [开发指南](docs/DEVELOPMENT.md)，后续重点见 [路线图](docs/ROADMAP.md)。
+`npm test` 无需 DSH 宿主，也不会触碰真实的 `~/.dsh/trivium.json`。支持按编号或主题筛选：`npm test -- p153` 或 `npm test -- retrieval`，详见 [DEVELOPMENT.md](docs/DEVELOPMENT.md)。
 
-`npm test` 不需要 DSH 宿主，也不会碰你真实的 `~/.dsh/trivium.json`（每个脚本用独立的临时设置文件）。想只跑一部分就传子串：`npm test -- p8`。
+---
 
-然后重启 `dsh web`。
+## 更新与回退
 
-## 更新
+`1.0.0` 与 `0.9.8` 均固定 **TriviumDB 0.9.5（格式 15）**。从 `0.9.8` 升级无需更改数据库格式（备份后即可原位替换）；从 `0.9.7`（TDB 0.9.4）或更早版本升级请按 [TDB 0.9.5 升级与回退](docs/tdb-0.9.5-upgrade.md) 执行。
 
-1.0.0 与 0.9.8 均使用 TDB 0.9.5（格式 15）。升级指南包含格式 15 直开、中断恢复以及回退到 0.9.7 和 TDB 0.9.4 的步骤。 [升级和恢复命令](docs/tdb-0.9.5-upgrade.md)
+1. 停止所有访问目标工作区的宿主（含桌面托盘与 Worker），将完整 `.dsh` 目录、已有 `.dsh-trivium-upgrade` 目录及对应设置文件一并备份到工作区之外。
+2. 若从 `0.9.7` 或更早版本升级，沿用宿主设置运行 `1.0.0` 升级工具核验：
+   ```sh
+   npm exec --yes --package=dsh-trivium@1.0.0 -- dsh-trivium-upgrade status "D:/projects/Atlas"
+   npm exec --yes --package=dsh-trivium@1.0.0 -- dsh-trivium-upgrade check "D:/projects/Atlas"
+   ```
+   格式 15 按提示执行 `prepare`，更早格式按[旧格式迁移](docs/kernel-upgrade.md)处理。
+3. 在原 profile **直接原位替换**（跳过卸载，因旧版 `0.8.9` 卸载钩子可能删除记忆）：
+   - **Web**：`dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts`
+   - **Desktop**：在桌面端「插件」页更新至 `1.0.0`；若用命令行替换，请完全退出桌面端后在 `~/.dsh/profiles/desktop` 中用应用自带 pnpm 执行 `pnpm add dsh-trivium@1.0.0 --save-exact --ignore-scripts`。
+4. 重启宿主并核对版本号与原工作区记忆。
 
-1. 停止所有正在使用该工作区的宿主，包括桌面托盘。一起保留完整 `.dsh`、已有的 `.dsh-trivium-upgrade` 目录及对应设置文件。
-2. 沿用宿主设置，用 1.0.0 工具逐库执行 `npm exec --yes --package=dsh-trivium@1.0.0 -- dsh-trivium-upgrade status "D:/projects/Atlas"`，将示例路径换成工作区根目录。用同样方式执行 `check`。格式 15 按提示运行 `prepare`，核对留存组后再替换。更早格式按迁移指南处理。 [旧格式迁移](docs/kernel-upgrade.md)
-3. 检查通过后在原 profile 直接替换，跳过卸载（0.8.9 的卸载钩子可能删除记忆）。Web 使用 `dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts`。完成准备后可重开桌面应用，在「插件」页选择 1.0.0。若用命令行替换，保持桌面版关闭，进入实际桌面 profile（默认 `~/.dsh/profiles/desktop`），用应用自带 pnpm 执行 `pnpm add dsh-trivium@1.0.0 --save-exact --ignore-scripts`。重启后核对版本和原库。
+**1.0.0 历史配置与数据兼容**：
+- 旧 `.tdb` 中遗留的历史 `episode` 节点不会被删除，且继续默认隔离在 `ctx_find`、开场短地图、芯片与 Git JSONL 旁路之外。
+- 旧设置中的 `recallMode: "anchor"` / `anchorRecall: true` 会自动降级为 `off`；`identityMerge` 与 `sessionLayerEnabled` 会被静默忽略。
 
-## 卸载
+### 卸载
 
-> **0.9.2 起卸载默认保留记忆。** 旧的 npm 0.8.9 带有会删除记忆的卸载钩子，请先直接替换为新版再卸载。
-
-停止宿主后可从对应 profile 卸载。
+> **0.9.2 起卸载默认保留全部记忆数据。** 若仍在 `0.8.9`，请先原位替换为新版再卸载。
 
 ```sh
 dsh plugin --profile web remove dsh-trivium
 ```
 
-卸载会保留配置文件和工作区中的记忆库、待处理条目、旁路文件、快照、变更记录及偏好导出。重新安装后可继续使用。确实需要清除时，请先核对相应工作区和设置，再自行删除选定文件。
-
-然后再重启 **dsh web**：设置里不再有「Trivium 记忆」，标题栏不再有「芯片」，四个工具不再注册。
-
-只想停用、不卸载：在该 profile 的 `cordis.patch.yml` 里加：
+重启 **dsh web** 后设置页与四个工具均会移除，而 `.dsh/trivium.*` 与设置文件会保留供日后重装复用；如需彻底清空请人工确认后删除对应文件。仅停用不卸载可在 `cordis.patch.yml` 中配置：
 
 ```yaml
 - id: dsh-trivium
   disabled: true
 ```
 
-再重启 `dsh web`。
+---
 
 ## 权限与数据
 
-插件随 `dsh web` 进程加载，不另起端口、不另起服务。
+插件运行在 DSH 进程内部，不另开独立端口或常驻守护服务。
 
-| 访问 | 默认 | 说明 |
+| 位置 / 能力 | 访问方式 | 说明 |
 |---|---|---|
-| 工作区 `.dsh/trivium.tdb` | 读写 | 记忆库。同一文件不要两个 Node 进程同时打开 |
-| 工作区 `.dsh/trivium.jsonl` | 读写 | Git 旁路（默认关）。只含业务节点和边，不含向量 |
-| 当前设置文件 | 读写 | 保存设置和芯片钉选，也可保存手填的 embedding API key。路径依次为 `DSH_TRIVIUM_SETTINGS`、`$DSH_HOME/trivium.json`、`~/.dsh/trivium.json`。 |
-| `.dsh/trivium-pending.json` | 读写 | 抽取失败时的本地队列 |
-| `.dsh/consumer-preferences/` | 按需读写 | 授权绑定、偏好快照及人设副本；可能包含已批准的记忆，卸载后保留 |
-| `.dsh/trivium-changes.jsonl` | 按需写入 | 本地记忆变更记录，卸载后保留 |
-| 模型抽取 | 开 | 宿主模型服务可用时，通过 DSH 把限长的对话片段交给当前会话选用的 provider/model；远程模型意味着联网和可能的模型费用。没有模型服务时使用本地规则 |
-| 远程 embedding | 关 | 开启后，节点正文和查询文本会发送到配置的 embedding URL。不开也可使用关键词和图检索 |
-| 检查更新 | 手动触发 | 请求 npm 包元数据，不发送对话 |
-| 对话片段 | 可能交给宿主模型 | 长期记忆存储在本地，不等于抽取或 DSH 对话全程离线。关闭抽取和远程 embedding，可停止插件主动发起的这两类模型／向量调用 |
+| `<workspace>/.dsh/trivium.tdb*` | 读写 | TriviumDB 二进制文件组（单工作区单写者，不可多 Node 进程并发直开）。 |
+| `<workspace>/.dsh/trivium.jsonl` | 按需读写（默认关） | Git 交换旁路，仅含业务节点与关系边，不含向量、历史情节与本机来源。 |
+| 当前设置文件 | 读写 | 路径依次为 `DSH_TRIVIUM_SETTINGS`、`$DSH_HOME/trivium.json`、`~/.dsh/trivium.json`，保存开关、芯片钉选与可选 embedding API key。 |
+| `<settingsDir>/trivium-hosts/` | 读写 | 回环宿主运行态发现文件（落在工作区 `.dsh/` 之外，不干扰升级整组摘要校验）。 |
+| `.dsh/trivium-pending*.json`、`trivium-changes.jsonl`、`trivium.task-checkpoints.json`、`trivium-handoff.json` | 读写 | 待重试抽取窗口、复核回执、有界变更日志、任务基线与本机多 Worker 交接队列。 |
+| 模型抽取 | 默认开启 | 宿主模型服务可用时通过 DSH 发送限长对话片段给当前会话模型（可能产生联网与费用）；无模型服务时退回本地规则抽取。 |
+| 远程 embedding | 默认关闭 | 显式开启并填写 OpenAI 兼容 URL 后才调用；官方 DeepSeek 对话接口不含 embeddings，不开也能用关键词 + 图检索。 |
+| 检查更新 | 手动触发 | 仅查询 npm registry 元数据，不上传对话或工作区内容。 |
 
-官方 DeepSeek 对话接口没有 embeddings。不开 embedding 也能用关键词 + 图遍历。开关会保存；embedding 地址、模型和密钥需要点「保存设置」。如果设置保存后仍未生效，重启 `dsh web` 再检查。
+> 在设置页关闭「抽取」和「Embedding」即可完全停止插件主动发起的模型与向量请求。
 
-0.9.5「设置 → 向量」里的「新建记忆库的向量维数」（`embeddingDimensions`）默认 **1536**，请在建库前设置。现有库按原文件记录的维数（包括 1024）打开，不受此默认值影响。「在请求中发送 dimensions」（`embeddingRequestDimensions`）默认关闭，请仅在接口支持该参数时启用；关闭时需要让服务本身返回正确维数。维数不匹配时不会补零、截断或写入错误向量，关键词和图检索仍可用。库存向量和查询应使用同一个模型及同一套配置；维数一样不代表模型可以互换。这些设置不会迁移库或重算原有向量。
+---
 
-## AI 时代安装
+## 核心能力
 
-把下面这句话复制给助手即可：
+### 1. 跨会话图记忆与四个工具
 
-```text
-请在 DeepSeek Harness 上执行：dsh plugin --profile web add dsh-trivium
-然后重启 dsh web。设置里会出现「Trivium 记忆」。标题栏标签叫「芯片」，默认关；在设置「Trivium 记忆」里打开「芯片（记忆白名单）」即可，拨一下就保存，不必再重启。
+节点分为 `entity`（实体）、`preference`（偏好）、`decision`（决策）、`experience`（经验）；业务边为 `about`、`decided`、`broke`、`fixed`。
+
+| 工具 | 作用 |
+|---|---|
+| `ctx_find` | 关键词 / 可选向量 / 图关系检索，返回 L0 摘要与路径（入边写成 `<-label-id`）。支持 `entity_name` / `entity_id`、紧凑任务记忆包、变化游标、`include_stale`，以及 `resume: true`（待复核行排在已确认事实之后并显式标 `unverified: true`）。 |
+| `ctx_read` | 按整数 ID 读取节点全文、元数据与入边。 |
+| `ctx_remember` | 手动写入事实；可用独立 `until` 字段声明有效期（`YYYY-MM-DD`、`Friday` / `周五`、`周末`、`下周`），绝不从正文日期盲猜过期时间。 |
+| `ctx_link` | 在两个节点间建立有向业务边。 |
+
+**开场短地图与单轮预算**：
+- 开场短地图（≤400 估算 token）附在首次被接纳的人类输入步骤。`1.0.0` 在存在同名实体、任务检查点或隐藏待复核项时补充紧凑导航提示（`#id`、`#id[resume]`、`review=N`），普通工作区零额外 token。
+- 开启芯片或 `autoRecall` 时，已送达事实更正、勾选芯片和召回共用同一单轮预算（默认 **300** 估算 token，可设 **0–2000**；设为 `0` 暂停这三类注入而不影响开场短地图）。预算均为输出长度估算，不代表真实账单上限。
+
+### 2. 全面升级的 1.0 设置面板（`设置 → Trivium 记忆`）
+
+在一个宿主入口内按四页清晰组织，顶部配实时 **KPI 状态概览栏**（健康灯、节点数、地图预算条、自动注入状态、可一键跳转「运行记录」的待复核/提案提醒）及可见 **Ctrl/Cmd+K** 快捷跳转按钮：
+
+| 页面 | 覆盖能力 |
+|---|---|
+| **记忆库**（默认） | 全文搜索、**类型快筛胶囊**、过期/已替代独立筛选、内联 **+ 新增记忆**（`POST /api/dsh-trivium/nodes`）、彩色类型与状态徽章、响应式详情编辑（`<720` 行内 / `720–999` 弹窗 / `≥1000 px` 右侧并列）、一键 **复制 `#ID`**、**关联邻接节点可点击跳转**、同类型合并、归档、删除与决策替代（`替代…`）。 |
+| **上下文** | **任务记忆变更与续接**、**实体范围检索**（词面与可选语义双通道独立展示 + 显式记忆包）、**文档依据与确切修订原文检索**、**本轮实际送达账本**、**只读召回试算**，以及底部折叠的**高级查询与快照（TQL）**。 |
+| **运行记录** | **待确认替代提案**（带 ETag 校验的人工确认/拒绝）、**运行诊断**（上次抽取、卡住/自愈、上次地图注入，未观测一律显示「没有记录」）、**待补写队列与批量来源复核**（补充依据核对、整窗批量确认/不采纳、复核历史）、版本链体检、待送达更正、恢复状态、有界变更日志与召回轨迹。 |
+| **设置** | **二选一注入策略**（`关（默认）` / `autoRecall`）、单轮预算、抽取与工具恢复开关、**芯片**开关、**Git 旁路**（两端冲突支持**差异预览**与**保留本地 / 采纳外部文件**，升级/搬迁告警内嵌可一键复制的**维护命令向导**）、插件语言（`跟随宿主` / `中文` / `English`）、JSON 完整导入导出与 Markdown 只读投影、`MEMORY.md` / `CLAUDE.md` / `AGENTS.md` 一次性严导入、可选 embedding 配置（`embeddingDimensions` 默认 `1536`，老库保持原维数打开）及检查更新。 |
+
+### 3. 轻量芯片白名单
+
+默认关闭。在设置中打开 **芯片（记忆白名单）** 后，会话标题栏立即出现同步深浅主题的轻量 **芯片** 面板：
+- 列出活跃的 `preference` / `decision` / `entity` 条目；勾选即可在下一轮按共享预算注入 L0 摘要。
+- 支持关键词筛选、整段一键新增以及批量归档/删除。
+- 钉选按会话隔离，新会话与分叉子会话默认不勾。（旧版会话层 SVG 情节画布已于 `1.0.0` 退场。）
+
+### 4. 线性决策替代链（`supersedes`）
+
+新决策替代旧决策，而不是静默覆盖历史：
+- 线性链约束（最多 32 跳、禁止环与分叉/汇入），在工作区写锁内按双端 ETag 校验提交。
+- 链上正文作为已确认历史受保护（`REVISION_PROTECTED` / `REVISION_LINKED`）；名称、别名、期限与来源补充仍可编辑。
+- 自动抽取默认仅生成**替代提案**（`supersedeMode: "propose"`），交由人类在「运行记录」显式确认或拒绝；自动召回始终前向映射到当前版本，且不会复活已归档或已过期的链。
+
+### 5. 实时 TQL、独立快照与 `dsh-trivium/read` 公开只读导出
+
+- **实时只读 HTTP**：`POST /api/dsh-trivium/query?cwd=...` 支持参数化只读 TQL 与具名查询；`POST /api/dsh-trivium/snapshots?cwd=...` 可捕获独立只读快照。详见 [docs/read-api.md](docs/read-api.md)。
+- **可编程只读导出（`dsh-trivium/read`）**：`1.0.0` 新增，零 `@deepseek-ai/*` 运行时依赖（`READ_CONTRACT_VERSION = 1`），供外部脚本、工具及后续 `1.1.0` 单包 MCP 复用：
+
+```js
+import { READ_CONTRACT_VERSION, listNodes, findHostForWorkspace } from "dsh-trivium/read";
+
+const host = findHostForWorkspace("/path/to/workspace");
+console.log({ READ_CONTRACT_VERSION, runningHost: host?.baseUrl || null });
 ```
 
----
+### 6. 随包维护命令（3 个核心 CLI）
 
-## 默认安静的图记忆
-
-Trivium 是记忆内核，不是日记、日历或聊天伴侣。它按**节点和边**记，默认少注入，记错了人能改。
-
-- **跨会话** — 会话 A 记下「鉴权走 header X」，会话 B 调用 `ctx_find("鉴权")` 命中，并带上它连着谁（`about` / `decided` / `broke` / `fixed`）。
-- **默认安静** — 新会话只注入一张短地图（≤400 token）。模型要用再调工具，不会每一步灌满。标题栏默认也不加第三标签。
-- **芯片 / 记忆白名单（默认关）** — 设置里打开后，标题栏「对话 / 轨迹」旁出现 **芯片**。开关立即保存，重启后仍保持。勾选的条目从下一轮注入（L0，≤300 token）。
-- **人能改错** — 芯片条可新增、归档、删除；设置页管搜、改名 / 正文、合并、导入导出、全局开关。
-- **抽取偏严** — 闲聊和一次性改文件通常不会从对话自动入库。芯片「新增」按你写的存（点一次整段一条），同样过写入卫生闸门。
-- **写入卫生** — `ctx_remember`、芯片新增、抽取、外部导入会拒绝规则可识别的乱码、复读、JSON envelope、base64 残骸和疑似凭据。规则无法识别所有敏感值，不应将其视为完整的秘密保护。已经进 `.tdb` 的脏节点仍可在设置里看见以便归档；find / 短地图 / 芯片不再带它们。
-- **可选 embedding** — 默认关。官方 DeepSeek 对话接口没有 embeddings；可填 OpenAI 兼容地址。不开也能用：关键词 + 图遍历。
-
-### 预算与记忆效果
-
-短地图每会话最多 400 估算 token；开启芯片或自动召回后，芯片、召回和更正在每轮共用 300 估算 token，工具可按需读取全文。纯致谢等确认短句不会触发抽取模型。这些预算不包括工具定义、工具返回、模型回答或后台抽取，不能当作整次请求的费用上限。
-
-预算是输出长度的估算，不等于整次请求或账单的上限。历史合成测试的结果和限制见[评测报告](docs/HISTORY.md)；不能据此声称真实会话固定省钱或优于其他产品。当前可展示的测试数据见[验证与测试数据](#验证与测试数据)。
-
-### 底层工程
-
-- **进程内、一个文件** — TriviumDB（向量 + JSON payload + 有向带权图）随 DSH 进程打开。不另起 HTTP / Python 服务。
-- **只有四个工具** — `ctx_find` / `ctx_read` / `ctx_remember` / `ctx_link`。芯片不加第五个。
-- **短地图跟随人类输入步骤**（0.9.5）：附到宿主确认接纳的人类输入步骤，不排入 agent 收件箱，也不写入 system prompt。
-- **召回带路径** — 每条命中都说明从哪个节点、沿哪条边过来。
-- **失败不挡主循环** — 存储 / embedding / 抽取出错只记日志，Agent 继续。
-- **界面跟随宿主语言** — 设置页和「芯片」标签随 DSH `locale/change` 切换（`zh` / `en`），也可在配置设置里锁定。其它已解析的宿主语言、以及浏览器未命名任何注册语言的情况，一律回落英文（与宿主自己的 `FALLBACK_LOCALE` 一致）。
-- **首轮短地图**（0.9.5）：短地图在首次符合条件、被宿主接纳的人类输入步骤生成并附上。刷新也等符合条件的步骤；生产者、后台和合成步骤不推进投递状态。
-
-## 功能
-
-### 跨会话图
-
-节点类型是 `entity` / `preference` / `decision` / `experience`。业务边是 `about`、`decided`、`broke`、`fixed`。
-
-`ctx_find` 返回 L0 摘要和图路径（入边写成 `<-label-id`）。查询点到已有实体名时，还会带上 about/decided/broke/fixed 邻居，即使邻居正文不含查询词。相关的过期决策仍可作为历史返回，标记 `stale` 并降权；设置 `include_stale: false` 可排除过期条目。自动召回和开场短地图仍排除过期决策。
-
-正文中的日期只属于正文。有效期通过设置页或 `ctx_remember` 的独立 `until` 字段指定，支持 `YYYY-MM-DD`、`Friday` / `周五`、`周末`、`下周`，按 UTC 日末解释。无法解析的新标签不会沿用旧 `untilAt`。清空 `until` 会同时移除时间戳，修改为新的相对期限则从本次编辑时计算；仅保存同一期限不会延长它。
-
-0.4.22 不批量删除旧数据的期限。被误标的记忆可重新通过 `ctx_find` 查到，也可在设置里勾选「显示过期决策」找到，清空 `until` 并保存；之后编辑含日期的正文不会再自动生成期限。
-
-### 芯片（记忆白名单）
-
-默认关。在设置里打开 **芯片（记忆白名单）** 后，标题栏立刻出现 **对话 / 轨迹 / 芯片**。选择立即保存，重启后仍在。改名、合并和全局开关在设置页处理。
-
-列出未归档的 preference / decision / entity（experience 不进芯片）。勾选后从下一轮注入（L0，≤300 token）。条上可新增、归档、删除。
-
-| 操作 | 生效时机 |
+| 命令 | 用途 |
 |---|---|
-| 勾上某条 | 当前这段里你再发的**下一条**带上它（L0，≤300 token） |
-| 取消勾选 | 再下一轮不再带 |
-| 新增 | 点一次写入一条；整段粘贴也是一条 |
-| 选择 → 归档 | 软删除：find / 短地图 / 芯片不再出现，节点还在 `.tdb` |
-| 选择 → 删除 | 从 `.tdb` 去掉，不可恢复 |
-| 已经发出去的轮次 | 不回写 |
-
-芯片按会话隔离。新开会话、fork 出的子会话默认都不勾。旧 `.tdb` 中遗留的历史 `episode` 节点继续安全隔离，不影响默认 `ctx_find`、短地图或芯片。0.9.5+ 的短地图随首次符合条件且被接纳的人类输入步骤投递，不占芯片位。
-
-### 设置页（Trivium 记忆）
-
-设置里的「Trivium 记忆」管库。宿主只给插件一个入口，所以卡内分成四页，另配 **Ctrl/Cmd+K** 按名字跳转：
-
-| 页面 | 回答什么 | 原来在哪 |
-|---|---|---|
-| **记忆库**（默认） | 存了什么；搜、类型快筛胶囊、内联「+ 新增记忆」、编辑、归档、删除、合并、更正与关联邻居直达跳转 | 列表标签 |
-| **上下文** | 任务续接、实体检索、文档依据、上一轮实际送达、只读试算与折叠的「高级查询与快照」 | 召回标签前半 |
-| **运行记录** | 上次抽取、卡住 / 已自愈、上次地图注入、版本链检查、待处理更正、恢复状态、记忆变化、召回轨迹 | 召回标签后半 + 原来无处安放的诊断 |
-| **设置** | 记忆行为、显示、数据、向量、关于 | 长页面底部常驻卡片 |
-
-开关立即写入当前设置文件，embedding 字段需要按「保存设置」。命令面板只做导航与聚焦。卡片宽度 ≥1000px 时在列表右侧显示节点详情，720–999px 用弹窗，低于 720px 行内展开。
-
-「运行记录」顶部四行写上一轮实际做了什么；没有观测到的值显示「没有记录」，不渲染成 `0`，也不当成成功。
-
-| 开关 | 默认 | 作用 |
-|---|---|---|
-| **芯片（记忆白名单）** | 关 | 标题栏「对话 / 轨迹」旁的标签。勾选的芯片是下一轮注入白名单（L0；与召回共用 300 token）。 |
-| **Git 旁路** | 关 | 图有改动后延迟写入 `.dsh/trivium.jsonl`（格式 v2：含版本关系，不含本机来源）。开着可 **生成**（从当前 `.tdb` 覆盖写出）；关掉可 **删除 jsonl**。clone / pull 会导回；两端冲突提供差异预览与保留本地/采纳文件操作。 |
-| **界面语言** | 跟随宿主 | 只改本插件设置页和芯片标签的中英文，不改 DSH。 |
-| **注入策略** | 关 | 「关闭（默认）/ 自动（autoRecall）」二选一；旧配置中的 `anchor` 自动降级为关。 |
-| **抽取** | 开 | compaction / 空闲后写入。 |
-| **embedding** | 关 | 要填 URL 并点「保存设置」；保存后仍未生效时可重启宿主。 |
-
-注入细节：autoRecall 在本步含用户文本时取最多 8 条候选，再按剩余共享预算选择 L0。已送达事实的更正先占共享预算，其次是芯片和召回。注入关闭或同轮预算不足时，更正保留并显示原因，不承诺下一条必定送达。后续 pre-step 会检查已送达决策是否自然到期；没有后台计时器，重启会清空投递账本。抽取失败进 pending，下次 session-start 重放（每批正文 ≤3000 字、最多 24 条）。
-
-- **条目** — 可搜、类型快筛胶囊、内联「+ 新增记忆」、可点击业务边邻居、「只看挂在这上面的」、默认隐藏过期决策。可改名 / 改正文 / 别名 / until，同类型合并，归档或删除。
-- **导出导入** — JSON 是真回写。Markdown 只读投影（给人看）。给 git 用的是 `.dsh/trivium.jsonl`（业务事实，自动写）。WorkBuddy `MEMORY.md`、Claude Code `CLAUDE.md`、Codex `AGENTS.md` 可一次性严导入。不监视那些文件，不导入会话 jsonl。
-- **检查更新** — 设置页对比已装版本和 npm latest。按目标版本说明完成准备后，桌面版从应用内管理插件，Web 使用原 Web profile 对应的命令。
-- **项目搬迁** — 支持更新工作区登记、重绑导入目录并保留旧引用。 [工作区维护](docs/workspace-maintenance.md)
-- **跨会话续接** — 在「上下文 → 任务记忆变更」输入实体名称或 ID，可选填关注的问题，点击「续接任务」。模型也能调用 `ctx_find({query:"发布决定", entity_name:"Atlas", resume:true})`。待核对正文可在面板查看。需要更新比较起点时，先查看变化，再手动保存基线。 [使用说明](docs/read-api.md#跨会话续接) · [实测开销](docs/reviews/TASK-RESUME-2026-12-03.md)
-
-### 来源、历史与只读试算
-
-面板分四个页面，条目详情分三个页签。
-
-| 位置 | 回答什么 |
-|---|---|
-| **记忆库** | 存了什么。已替代的版本默认收起；**显示已替代**与**显示过期**是两个独立开关。 |
-| **上下文** | 上一轮实际注入了什么（按估算 token），外加一次只读试算：候选、真实过滤原因、以及将要发送的原文。 |
-| **运行记录** | 上次抽取、卡住 / 已自愈、上次地图注入、版本链检查、待处理更正、恢复状态、记忆变化、召回轨迹。 |
-| **内容 / 来源 / 决策历史** | 正文、它从哪来、以及替代它的决策链。 |
-
-只有写入时确实记录了来源（`kind`、会话、消息、短引文），条目才知道自己从哪来。没有来源就直说没有，不猜会话也不猜作者；本进程无法确认的会话报「已不可用」，但保留已存的摘录。宿主没有会话定位接口，所以不提供跳转，也不拼一个假的 deep link。
-
-0.9.0 在「运行记录 → 待补写」提供来源待核对候选的处理入口：查看来源片段、补充依据后本地核对，或明确「确认记住」。依据不足会继续保留；确认保存为手动记忆，不替换、合并或删除旧事实，原来源和核对记录保留，不调用模型或 embedding。[真实模型对照与边界](docs/reviews/MEMORY-QUALITY-2026-11-17.md)记录了本轮 3 条冗余清零，以及相同预算下旧检索上下文 12/12、任务记忆包 10/12 的实际回答结果；这些改进已包含在 0.9.0。
-
-召回检查是只读的：不写库、不跑工具、不请求 embedding。没有查询向量时明确显示语义通道未运行。这些页签不会注入上下文，也不会调用模型。
-
-### 宿主运行时查询（0.8.9 已发布）
-
-向 `POST /api/dsh-trivium/query?cwd=...` 发送
-`{"tql":"MATCH (n)-[:about]->(hub) RETURN n, hub","params":{},"limit":200}`
-即可直接查询宿主打开的实时库。接口支持参数化只读 TQL，返回原生行、列和截断标记；
-同一入口也提供节点筛选、一跳邻居和孤立实体查询。
-
-需要固定审计时点或离线读取时，可请求独立快照。向
-`POST /api/dsh-trivium/snapshots?cwd=...` 发送空 JSON 对象即可捕获。
-随后在查询请求中指定 `snapshotId`，或运行
-`dsh-trivium-query --snapshot <目录> --tql 'MATCH (n) RETURN n LIMIT 20'`。
-`dsh-trivium-check --snapshot <目录> --json` 可以在源库仍由宿主持有时检查版本链。
-快照 TQL 在独立进程中执行，带时间和输出预算；它反映捕获时刻的状态。
-接口边界、示例与保留方式见[读接口说明](docs/read-api.md)。
-
-### 替代一条决策
-
-新决策不会让旧决策「过期」，而是替代它。决策上的**替代…**让你选另一条已有决策，并排展示两条、要求确认。旧正文与期限保留，不归档；之后面板把 **当前版本 / 已被替代** 作为独立一维显示，与 **已过期** 并列。
-
-首版是线性链：每个节点最多一个直接前驱与一个后继，不允许循环，最多 32 跳。写入在服务端按工作区排队校验，并带上两端 ETag，所以另一个窗口用旧视图确认时拿到 409 而不是覆盖。**撤销替代**只删这一条关系，且当下方还有更新版本时拒绝。
-
-链上的正文是已确认的历史：自动抽取、合并、改正文、删除、合并节点都会被拒绝（`REVISION_PROTECTED` / `REVISION_LINKED`）。名称、别名、期限、来源补充仍可改。新说法请新建一条决策，再让它替代旧的。
-
-自动召回只讲当前版本：命中旧正文会前向映射、去重，并带一条短 `matched_history` 指针。你手工钉的旧节点不会被改写，只标为历史并提示可以改钉当前版本。当前版本被归档或过期时，这条链直接不注入，也不会把旧版本复活。
-
-### 四个工具
-
-| 工具 | 说明 |
-|---|---|
-| `ctx_find` | 文本 / 可选向量 / 图关系检索；返回 L0 和路径。过期历史标记 `stale` 并降权；`include_stale: false` 排除过期条目 |
-| `ctx_read` | 按 id 读全文和入边 |
-| `ctx_remember` | 手动写入；可用独立 `until` 字段指定真实有效期，不从正文日期推断 |
-| `ctx_link` | 两点之间建有向边 |
-
-内核仍是这四个。芯片不加第五个工具。
-
-### 跨会话示例
-
-在隔离的测试工作区中，请助手记住一条合成事实，例如「本项目鉴权走 header X」，再新建会话并询问该项目的鉴权方式；确认轨迹中使用了 `ctx_find`，并检查返回的事实。若还建立了实体和决策之间的关联，可以查看返回的图路径。不要用真实凭据作为示例。[离线可复现示例](docs/guide-example.md)提供无需模型和 DSH 宿主的操作及预期结果；它验证存取和图关系，不代表真实模型一定会调用工具。
+| `npx dsh-trivium-check <工作区\|--snapshot 目录> [--json]` | 只读体检 `supersedes` 环、分叉、重复 URI 与悬空端点（退出码 `0` 干净、`2` 有问题、`1` 无法打开）。 |
+| `npx dsh-trivium-query --snapshot <目录> --tql '<查询>'` | 在独立子进程中对快照执行有界只读 TQL 并输出 JSON。 |
+| `npx dsh-trivium-upgrade <status\|check\|prepare\|migrate\|rollback\|relocate\|sources> <工作区>` | 检查格式兼容、留存升级前完整备份、内核迁移与回退、维护项目搬迁记录。 |
 
 ---
 
-## 界面截图
+## 界面导览
 
-设置页截图于 2026-11-03 在 DSH Web 与 `dsh-trivium@0.8.4` 上实拍（宿主中文界面）；会话、轨迹与芯片三张是 0.7.1 时期的旧图，界面未变。它们只是界面导览，不是验收证据；分版本证据及当前边界见[文档入口](docs/README.md)。插件默认跟随 DSH 宿主语言；也可在 **设置 → Trivium 记忆 → 设置 → 显示** 里锁定中文或英文。
+> 下方截图采集于 DSH Web（`0.8.4` / `0.7.1`），展示四页信息架构与对话链路。`1.0.0` 在此基础上全面升级了深浅主题令牌与视觉层次，新增顶部 KPI 概览栏、类型快筛胶囊、内联「+ 新增记忆」与邻接可点击跳转，并将芯片标签精简为轻量白名单（退场原情节画布）。
 
-### 会话 — `ctx_find("鉴权")`
+### 会话（`ctx_find`）与轨迹
 
 <img width="560" alt="ctx_find 鉴权" src="docs/screenshots/02-ctx-find.png">
-
-会话开头注入 `dsh-trivium` 短地图；模型调用 `ctx_find`，命中「本仓库鉴权走 header X」。
-
-### 轨迹 — 上下文注入可见
-
 <img width="560" alt="轨迹" src="docs/screenshots/03-trajectory.png">
 
-### 设置 — 记忆库（默认页）
+### 设置 — 记忆库 / 上下文 / 运行记录 / 设置
 
 <img width="560" alt="记忆库" src="docs/screenshots/10-settings-memory.png">
-
-工作区、类型筛选、搜索，以及**显示过期 / 显示已替代**两个独立开关；条目在原位展开：名称、正文、别名、期限、业务邻居，以及各自的归档 / 删除。已替代的版本默认收起。
-
-### 设置 — 上下文
-
 <img width="560" alt="上下文" src="docs/screenshots/11-settings-context.png">
-
-上半是**真实送达账本**（估算 token、进程内、重启清空），下半是一次**只读试算**：候选、被丢弃的真实原因、将要发送的原文。试算不调用模型，也不请求 embedding。
-
-### 设置 — 运行记录
-
 <img width="560" alt="运行记录" src="docs/screenshots/12-settings-activity.png">
-
-顶部四行诊断：上次抽取、卡住、已自愈、上次地图注入；随后是版本链体检、待处理更正、恢复状态、记忆变化与召回轨迹。没有观测到的行显示「没有记录」，不是 `0`。
-
-### 设置 — 设置
-
 <img width="560" alt="设置页" src="docs/screenshots/13-settings-page.png">
 
-按**记忆行为 → 显示 → 数据 → 向量 → 关于**分组：注入策略与高级「配置设置」在前，界面语言、导出导入、embedding 居中，检查更新在最后。
-
-### 命令面板 — `Ctrl/Cmd+K`
+### 命令面板（`Ctrl/Cmd+K`）与芯片标签
 
 <img width="560" alt="命令面板" src="docs/screenshots/14-command-palette.png">
-
-输入你记得的词（「恢复」「导入」「芯片」），面板列出匹配的页面与分区；↑↓ 选择、Enter 跳转、Esc 关闭。它只导航：不写任何设置，也不执行破坏性操作。
-
-### 芯片 — 可选，在对话 / 轨迹旁
-
 <img width="560" alt="芯片标签" src="docs/screenshots/07-chips.png">
 
-默认关。设置里打开 **芯片（记忆白名单）** 后，标题栏立刻出现轻量级 **芯片** 白名单（旧版会话层情节画布已于 1.0.0 退场）。
-
 ---
 
-## 限制
+## 验证与边界
 
-- 模型不调 `ctx_find`、也不勾芯片时，窗口里主要是开场短地图。
-- 抽取会漏；脏数据可在芯片条归档 / 删除，或到设置里改、合并。
-- 同一个 `.tdb` 不要两个 Node 进程同时打开（正常只开一个 `dsh web` 即可）。现在面板会给出一句可读说明，而不是原始 TDB 错误。
-- **支持宽度：900px 及以上。** 390px 时宿主固定保留 188px 设置侧栏，插件内容列只剩约 154px（卡片约 106px），布局会收缩但不可读。本版不声称支持手机宽度。
-- Markdown 导出是给人看的，不能再解析回去。能回写进 git 的是 `trivium.jsonl`，不是 Markdown。外部导入（WorkBuddy / Claude Code / Codex）是一次性，不是双向同步，也不会吃会话 jsonl。
-- `.tdb` 不要在 git 里合并（二进制）。跟踪 `trivium.jsonl`，忽略 `.tdb`。jsonl 冲突按普通文本解决，再打开工作区即可。
-- 芯片 / Git 旁路 / 注入 / 抽取开关拨一下即保存。Embedding URL 等字段要点「保存设置」；若保存后仍未生效，重启 `dsh web` 再检查。
-- **0.5.0 写出的 JSONL 是 `v: 2`，图 JSON 是 `version: 2`。** 都是增量格式，v1 文件仍可读，但不支持原地降级：旧版本会忽略版本关系，并在下次写出时把它们丢掉。要退回请恢复升级前的文件组（`.dsh/trivium.tdb` 与 `.dsh/trivium.jsonl`），不要让旧版重写一遍。
-- 这一版的决策链是线性的：一个前驱、一个后继。把一个版本拆成多条，或者多对一汇入，都会被拒绝，而不是半应用。
-- 从 JSONL 文件里删掉一条替代关系会被报告为冲突，不会直接生效；请在面板里撤销。
-- 宿主升到 rc.8 后，DSH 自己的旧会话库可能打不开（官方 SQLite 格式不兼容）。工作区里的 `.tdb` 图记忆还在；对不上号的旧情节方框可以当残留，不影响 `ctx_find`。
-
----
-
-## 验证与测试数据
-
-| 验证 | 结果与范围 |
-|---|---|
-| 离线回归 | 运行 `node scripts/run-all.mjs`。[当前源码结果](docs/CURRENT-STATE.md)注明了验证基线。[0.8.9 验收记录](docs/reviews/0.8.9-RESULTS-2026-11-12.md)包含严格成品安装、23 项真实宿主检查和 148 项 HTTP 负载检查。 |
-| 变更记录与恢复 | 10 月 30 日验证了回环 HTTP、真实子进程竞争和浏览器组件。[结果与适用范围](docs/HISTORY.md) |
-| 小样本真实模型 | [A5 基线](docs/HISTORY.md)使用单一模型、5 类合成场景各 5 次：候选和入库各 25/25，新会话答对 21/25；这是修复前的历史基线。后续 [A10](docs/HISTORY.md) 两个固定场景各 10 次新会话回答均为 10/10，但否定场景有 3/10 次准备阶段触发请求上限，部分运行由 agent 主动写入。不同批次不能合并当作通用准确率。 |
-| 历史证据清单 | `node scripts/verify-evidence.mjs` 校验历史 manifest 中 9 个文件的大小与哈希；它不验证实验设计，也不覆盖全部新证据。 |
-| 历史本地 embedding 实验；权重和运行环境不随包分发 | 36 条人工标注合成记忆、32 个问题，关键词 + 图的 Top-1 / Top-5 命中 **22/32、25/32**，本地 GTE 向量加查询指令后为 **27/32、31/32**。另用真实向量回填 5000 条：**5000/5000**，117.7s，313 次 flush，费用 ¥0。[运行方式、失败项与边界](docs/reviews/LOCAL-EMBEDDING-READ-RESULTS-2026-11-12.md) |
-
-源码提交 `6d28ed5` 的写路径优化位于 npm 0.8.9 发布之后。在同一台 Windows 机器上，用合成的 5000 节点、1536 维库测试 30 批、每批 8 条归档，结果如下。
-
-| 每批归档 8 条 | 优化前 | 优化源码 |
+| 验证层 | 结果 | 记录入口 |
 |---|---|---|
-| 中位延迟 | 5383ms | 162ms |
-| p95 延迟 | 8065ms | 946ms |
-| 每批 flush 次数 | 8 | 1 |
-| 每批全文索引喂入次数 | 40,000 | 0 |
+| 离线全量回归（`npm test`） | **132/132 passed**（独立子进程，Windows / Node 24） | [CURRENT-STATE.md](docs/CURRENT-STATE.md) |
+| 文档与链接门禁（`npm run test:docs`） | **14/14 passed** | [smoke-p91.mjs](scripts/smoke-p91.mjs) |
+| 独立消费目录成品验证 | **13/13 passed**（真实 DSH peers `0.2.2-rc.1`、3 个 CLI、`dsh-trivium/read`） | [NPM-RELEASE-1.0.0](docs/reviews/NPM-RELEASE-1.0.0-2026-12-25.json) |
+| 隔离 DSH Web 实机验收（`0.9.8` 基线） | 官方 DSH `0.2.2-rc.5` 干净安装、图交换、交接归档与 TDB 0.9.5 往返升级 | [RC-0.9.8.md](docs/reviews/RC-0.9.8.md) |
+| 历史模型 / 写延迟 / 向量评测 | 保留原日期、适用边界与勘误说明 | [docs/README.md](docs/README.md) · [HISTORY.md](docs/HISTORY.md) |
 
-插件合并批量落盘，省去归档时未变化文本的重复索引，并在芯片响应中只读取 payload。收益限于这套批量归档负载。单次写入的 flush 尖峰仍按 F-LAT-01 跟踪，内核和默认预算沿用当前值。报告含复现命令、计时数据、中途失败后的持久性验证和原 807ms 慢写入的拆分。[写延迟实测](docs/reviews/WRITE-LATENCY-RESULTS-2026-11-12.md)
+**已知边界**：
+- **`.tdb` 单写者**：不要用两个 Node 进程同时直开同一工作区的 `.dsh/trivium.tdb`；并发只读请走快照或宿主 HTTP 接口。
+- **窗口宽度**：面向 **900 px 及以上**宽度设计（窄屏下宿主固定设置侧栏会挤压插件区域）。
+- **写入卫生**：基于规则的疑似凭据过滤无法覆盖无上下文的任意密钥，不应将其视为唯一密钥防护边界。
+- **Git 旁路**：版本库只跟踪 `trivium.jsonl`，忽略 `.tdb`。两端同时修改时会自动暂停覆盖，并在设置页提供差异预览与保留本地/采纳外部文件操作。
+- **不做相似度自动合并**：语料实测证明同事实与冲突事实的向量分数重叠（[IDENTITY-CORPUS.md](docs/IDENTITY-CORPUS.md)），`1.0.0` 已彻底移除相似度自动合并开关。
 
-0.9.0 将向量写入按 16 条合并落盘。相同的 5000 节点库交替测试三轮，每轮更新 128 条缓存真实向量，中位总耗时 **17.466s → 0.920s**，flush **128 → 8**。这项对照隔离了网络与推理，没有重跑旧路径完整 5000 条网络回填。本地向量在小样本上改善了召回，但同事实与冲突事实的相似度仍重叠，自动语义合并继续关闭。这些优化和「上下文 → 事实查询」卡片（当前事实、1 跳关系、孤立实体，显示 live/snapshot 来源）均已包含在 0.9.0。[验收与证据](docs/reviews/LOCAL-EMBEDDING-READ-RESULTS-2026-11-12.md)
-
-混合检索唯一的 Top-5 漏题已完成归因：通用词的文本命中在加权排名融合中，将正确文档从纯向量第 1 压到第 19，随后被前 16 个候选截掉。单纯扩大候选池没有恢复 Top-5；关闭原生文本通道也造成部分 Top-1 退步。本轮保留生产排序。[归因与对照评测](docs/reviews/F-EMB-04-ATTRIBUTION-2026-11-12.md)
-
-后续[范围文本实验](docs/reviews/SCOPED-TEXT-CAPABILITY-2026-11-12.md)区分了原生条件过滤与任意 ID 集合文本排名，并在有声明关系真值的隔离库中评测 payload 备选方案。这些仍是开发诊断，工具和默认检索保持原状。
-
-实体范围面板分开返回词面和语义候选，查询 embedding 按需开启，记忆包预算默认 0。0.9.1 支持按名称或别名定位，有多个命中时可选定实体后再检索。`ctx_find` 可显式指定实体，返回紧凑记忆包，或按游标只取变化。[接口和参数](docs/read-api.md#按需任务记忆091)
-
-0.9.4 的「上下文 → 任务记忆变更」可为一个实体显式保存基线，再比较当前事实的净变化；不会订阅事件或自动注入。「上下文 → 文档依据」可选择最多八个已保存来源，查找确切修订的原文片段。合并展示相同引用，但保留每个事实的关联。 [任务基线](docs/read-api.md#任务记忆变更) · [来源检索](docs/read-api.md#在选定文档来源内查找原文)
-
-上述真实模型样本不能证明模型总会调用工具、完整会话效果或普遍降低成本。旧 D0 部分对照臂重复种植，D1 的 `0.51×` 模拟未计入完整注入历史和短地图；应按[独立审查](docs/HISTORY.md)的限制解读。
+---
 
 ## 更新说明
 
-- [1.0.0](docs/release-1.0.0.md) 交付 1.0 前端 UI 全面升级与记忆库手动新增、批量待复核、Git JSONL 冲突预览与采纳、续接待复核分层、`dsh-trivium/read` 公共只读导出，并完成全面瘦身（3 个核心 CLI、退场会话层画布与旧原型、注入策略收敛为二选一），稳守 TDB 0.9.5。
-- [0.9.8](docs/release-0.9.8.md) 升级至 TDB 0.9.5，支持逐条复核文档依据和迁移文档引用，保护 Git JSONL 冲突时的本地修改。
-- [0.9.7](docs/release-0.9.7.md) 支持跨会话续接、抽取跨批补实体关联和项目搬迁续跑。
-- [0.9.6](docs/release-0.9.6.md) 升级至 TDB 0.9.4，增加当前版本指引与可选 Pelorus 实验。
-- [0.9.5](docs/release-0.9.5.md) 修复不支持推理档位 `off` 的接口抽取、短地图仅随确认的人类输入步骤投递、现有向量库按原维数打开。
-- [0.9.4](docs/release-0.9.4.md) 新增任务记忆变更基线、按确切修订找原文和重复引用分组，修复读路径的行数边界。
-- [0.9.3](docs/release-0.9.3.md) 补上已有库的首次写入保护、双语证据和同任务续接，并将目录导入接到文档依据面板。
-- [0.9.2](docs/release-0.9.2.md) 交付 TDB 0.9.2、离线迁移与回退，改进跨语言追问、数字引用、文档定向复核和后台抽取防回显。
-- [0.9.1](docs/release-0.9.1.md) 加入实体名称查找、紧凑记忆包和变化游标、文档依据、本机 Worker 交接，并改进设置隔离、写入恢复、候选复核和按范围读取。
-- [0.9.0](docs/release-0.9.0.md)：卸载保留数据、TDB 0.9.1、抽取来源检查和同轮去冗余、候选核对入口、实体范围检索/显式记忆包及已测写入批处理；版本和文档发布沿用既有验证证据。
+- [1.0.0](docs/release-1.0.0.md) — 1.0 前端 UI 全面升级与记忆库内联「+ 新增记忆」（`POST /nodes`）、KPI 概览栏、邻接节点直达跳转、批量待复核、Git JSONL 冲突预览与采纳、维护命令向导、续接待复核分层、`dsh-trivium/read` 公开只读导出，并完成全面瘦身（3 个核心 CLI、退场会话层画布与旧原型、注入策略二选一），稳守 TDB `0.9.5`。
+- [0.9.8](docs/release-0.9.8.md) — 升级至 TDB `0.9.5`，支持逐条复核文档依据、v2 文档图交换与 Git JSONL 冲突保护。
+- [0.9.7](docs/release-0.9.7.md) — 跨会话续接、抽取跨批补实体关联与项目搬迁续跑。
+- [0.9.6](docs/release-0.9.6.md) — 升级至 TDB `0.9.4` 并新增当前版本指引。
+- [0.9.5](docs/release-0.9.5.md) — 适配拒绝推理档位 `off` 的接口、短地图仅随确认人类步骤投递、老向量库按原维数打开。
+- [0.9.4](docs/release-0.9.4.md) — 任务记忆变更基线、确切修订文档检索与重复引用分组。
+- [0.9.3](docs/release-0.9.3.md) — 已有库首次写入保护、双语文档证据检索与目录导入。
+- [0.9.2](docs/release-0.9.2.md) — 卸载保留记忆、TDB `0.9.2` 离线迁移/回退与后台抽取防回显。
+- [0.9.1](docs/release-0.9.1.md) — 实体名称查找、紧凑任务记忆包与游标、文档依据及本机 Worker 交接。
+- [0.9.0](docs/release-0.9.0.md) — 来源核验抽取、待补写人工复核、实体范围检索与批量写入优化。
+- 更早版本（`0.4.x`–`0.8.9`）：见 [docs/README.md](docs/README.md) 与 [docs/HISTORY-through-0.9.7.md](docs/HISTORY-through-0.9.7.md)。
 
-- [0.8.9](docs/release-0.8.9.md)：切库写入保护、规范路径令牌、芯片写锁、宿主 peer 兼容；在线只读 TQL、独立快照与查询 CLI；可配置每轮注入预算和工具恢复抽取。
-
-- [0.8.8](docs/release-0.8.8.md)：提案不再跨库（迟到响应按序号与工作区丢弃，服务端令牌带工作区）、确认与拒绝各有审计行、节点编辑/合并/归档/删除并入工作区锁、部分导入如实报告写入条数、运行记录页把提案卡片与候选正文提到最前。
-- [0.8.7](docs/release-0.8.7.md)：替代改为提案、由人确认（校验 ETag；同一事件重放不能撤销拒绝）、确认/拒绝/修订/撤销四类接口取工作区锁、提案写失败保留窗口、日期解析只加无歧义写法；0.8.6 自动建的边保持原样。
-- [0.8.6](docs/release-0.8.6.md)：抽取前的事件评分（只记分，不删事件、不改顺序）、地图热度、增量地图注入与新轮次键、卡住/自愈诊断、可见的待补写队列、批量写入、事实身份（默认关）；作用域继承与 Router 随包但默认关闭。
-- 0.8.5（只有内核）：`triviumdb@0.9.0`、`undefined` 写入适配、升级与回退演练；不含任何管线行为改动。
-- [0.8.4](docs/release-0.8.4.md)：设置卡重构为四页（记忆库 / 上下文 / 运行记录 / 设置），新增 Ctrl/Cmd+K 命令面板、宽屏并列详情、设计稿配色与设置分组。服务端行为未变。
-- [0.8.3](docs/release-0.8.3.md)：更正改为「新增决策 + 修订边」，长正文尾部、日期守卫与压缩后召回修复。
-- [0.8.2](docs/release-0.8.2.md)：修复抽取与决策正确性问题，增加逐条授权的偏好导出与校验。
-- [0.8.1](docs/release-0.8.1.md)：改进长事实注入与预算前候选选择。
-- [0.8.0](docs/release-0.8.0.md)：增加工作区切换、导入预览和投递记录。
-- 更早版本的发布说明见[文档入口](docs/README.md)。
+---
 
 ## 排障
 
 | 现象 | 处理 |
 |---|---|
-| 设置里没有「Trivium 记忆」 | 确认装的是 web profile，然后**重启** `dsh web`，再打开一个工作区。只刷新浏览器不够。 |
-| 英文宿主下设置卡 / 芯片标签显示中文 | 0.4.19 已修（[issue #2](https://github.com/QWQcool/dsh-trivium/issues/2)）。旧版本可在 **设置 → Trivium 记忆 → 配置设置 → 插件语言 → English** 手动选一次，会写进 `~/.dsh/trivium.json`，刷新页面即可，不用重启宿主。 |
-| 标题栏没有「芯片」 | 在设置里打开「芯片（记忆白名单）」（拨一下就会保存）。切回对话页，标签应立刻出现，不用重启。 |
-| 改了注入 / 抽取 / embedding / 芯片开关没生效 | 芯片 / 抽取 / 注入拨一下即保存。Embedding URL 等字段要点「保存设置」；若保存后仍未生效，重启 `dsh web` 再检查。 |
-| `ctx_find` 什么都没有 | 新会话默认只注入短地图，模型要自己调工具。也可以在设置页「+ 新增记忆」、芯片条「新增」或对模型说「记住：…」。闲聊和一次性改文件不会自动入库。 |
-| 报 `.tdb` 被占用 / 打不开 | 只开一个 `dsh web`。不要同时跑两份链接了本插件的 Node 进程。 |
-| embedding 填了但检索没变准 | 失败会退回关键词 + 图。检查当前设置文件中的 URL 是否为 OpenAI 兼容的 embeddings endpoint。保存后仍未生效时重启宿主再检查。 |
-| 卸载后记忆仍在 | 0.9.2 保留数据供重新安装使用。旧 0.8.9 应先按「更新」步骤替换，再执行卸载。 |
-| 检查更新失败 | 只请求 npm registry 拿最新版本号，不影响记忆；过一会儿再点即可。 |
-| rc.8 之后旧对话打不开 | 那是 DSH 自己的会话库格式变了，不是 `.tdb` 坏了。图记忆仍可 `ctx_find`；对不上号的旧方框可当情节残留。 |
-| 桌面端弹出「A JavaScript error occurred in the main process / EPIPE: broken pipe, write」 | 宿主侧问题，不是插件：`electron-updater` 往一个已经断开的控制台管道写日志（常见于用 `--inspect` 的测试启动器拉起、父进程随后退出）。栈里没有 `dsh-trivium`。点确定后从开始菜单正常启动；不要从会关闭的终端/测试器拉起。 |
-
-**维护命令**（`1.0.0` 随包分发 3 个核心 CLI）：
-
-- `npx dsh-trivium-check <工作区>` —— 以**只读**方式打开图，报告 `supersedes` 自环、循环、分叉、重复 URI、悬空端点与无法解析的链。退出码：0 干净，2 有问题，1 打不开。
-- `npx dsh-trivium-query --snapshot <目录> --tql '...'` —— 针对独立快照执行有界只读 TQL 或具名查询。
-- `npx dsh-trivium-upgrade <status|check|prepare|migrate|rollback|relocate|sources> <工作区>` —— 检查格式兼容、留存升级前完整备份、处理内核迁移与回退，以及维护工作区搬迁记录。
-
-本地联调：仓库里 `npm ci` 后 `node scripts/link-dsh.mjs`，再重启 `dsh web`。`triviumdb` 是原生模块，装不上时先看 Node 是否满足 `package.json` 的 `engines`（`^22.19.0 || >=24`）。
+| 设置里没有「Trivium 记忆」 | 确认装在对应 profile（`web` / `desktop`），**重启**宿主后打开工作区；仅刷新浏览器不够。 |
+| 标题栏没有「芯片」 | 在「设置 → Trivium 记忆 → 设置」打开「芯片（记忆白名单）」，开关即时生效，切回对话页无需重启。 |
+| `ctx_find` 什么都没有 | 新会话默认只注入短地图，模型按需调用工具。也可在记忆库点「+ 新增记忆」、在芯片条新增，或对模型说「记住：…」。闲聊与一次性改文件默认跳过。 |
+| `.tdb` 被占用 / 打不开 | 每个工作区保持单一 DSH 宿主，不要由第二个 Node 进程并发打开同一 `.tdb`。 |
+| 出现 Git 旁路冲突告警 | 在「设置 → Trivium 记忆」点击「查看冲突差异」核对本地与文件条数，再显式选择「保留本地并覆盖文件」或「采纳外部文件覆盖本地」。 |
+| 出现升级或搬迁告警 | 展开告警条内嵌的「维护命令向导」，一键复制按当前工作区生成的精确 `dsh-trivium-upgrade` 命令。 |
+| 填了 embedding 但检索无变化 | 失败会静默回退到关键词 + 图检索；请核对 OpenAI 兼容 URL 并点击「保存向量设置」（必要时重启 `dsh web`）。 |
+| 桌面端弹出主进程 `EPIPE: broken pipe` | 宿主 `electron-updater` 在终端父进程关闭后写日志所致；请从开始菜单直接启动桌面端。 |
 
 ---
 
 ## 发布信息
 
-开发分支的新增、改进、移除及数据兼容见[开发中变更与回退步骤](docs/UNRELEASED.md)。每个正式版本另有双语发布说明。
+`1.0.0` 之后的开发动态见 [UNRELEASED.md](docs/UNRELEASED.md)，`1.1.0` 单包 `dsh-trivium-mcp` 路线见 [ROADMAP.md](docs/ROADMAP.md)。
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
-- 已发布包：`1.0.0` · [npm](https://www.npmjs.com/package/dsh-trivium/v/1.0.0) · [发布说明](docs/release-1.0.0.md)
-- 0.9.8 在 Windows 上用官方 DSH `0.2.2-rc.5` 的隔离 Web profile 与合成工作区验收。[验收记录](docs/reviews/RC-0.9.8.md)
-- License: MIT（依赖 [TriviumDB](https://github.com/YoKONCy/TriviumDB) 为 Apache-2.0）
-
----
+- 已发布包：`1.0.0` · [npm](https://www.npmjs.com/package/dsh-trivium/v/1.0.0) · [发布说明与回执](docs/release-1.0.0.md)
+- 内核与环境：`triviumdb@0.9.5`（格式 15） · Node `^22.19.0 || >=24`
+- License: MIT（依赖 [TriviumDB](https://github.com/Astrmira/TriviumDB)，Apache-2.0）
 
 ## 致谢
 
-写入卫生闸门、npm 检查更新、跟随宿主语言的界面，以及 Claude Code / Codex 文件发现，部分借鉴自 [dsh-auto-memory](https://github.com/Aik358/dsh-auto-memory)（Aik358）。产品仍是图内核（节点、边、四个工具、默认安静），不是日记 / 日历伴侣。
+写入卫生闸门、npm 检查更新、跟随宿主语言的界面，以及 Claude Code / Codex 文件发现，部分借鉴自 [dsh-auto-memory](https://github.com/Aik358/dsh-auto-memory)（Aik358）。
