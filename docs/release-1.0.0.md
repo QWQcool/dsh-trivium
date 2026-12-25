@@ -32,3 +32,17 @@
 - **新工作区安装**：运行 `dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts` 后重启宿主。
 - **已有工作区升级**：退出所有使用该工作区的宿主与 Worker，完整备份 `.dsh` 与设置文件；若从 `0.9.7` 或更早版本升级，先按 [升级与回退](tdb-0.9.5-upgrade.md) 执行 `status` / `check` / `prepare`，再在原 profile 原位替换（跳过卸载）。若已在 `0.9.8`（同为 TDB 0.9.5），做好备份后即可原位替换。
 - **回退**：如需从 `1.0.0` 退回 `0.9.8`，停止宿主后恢复升级前保存的完整 `.dsh` 与设置副本并换回 `dsh-trivium@0.9.8`；如需从格式 15 回退到 `0.9.7`（TDB 0.9.4），请使用包内 `dsh-trivium-upgrade rollback` 流程。
+
+## 发布回执
+
+npm 于 `2026-12-25T08:16:51.027Z` 将 `1.0.0` 发布到 `latest`。本地标签 `v1.0.0` 指向已验收源码提交 `e54826f5eed8ac8898ed611cf62ef60e1ad234ce`。
+
+已验成品与 npm 下载包逐字节一致。成品共 83 个文件，压缩后 434,136 字节。包内 README 保留封包时的候选说明，仓库 README 已同步正式版状态。
+
+| 校验项 | 校验值 |
+|---|---|
+| SHA-256 | `dd949f20261938fa8bf83b608d8f36291d972823b05f21cb70624d8b24b64e1a` |
+| SHA-1 | `70d80a1107a80d35246af195269b2f99b9867f03` |
+| npm integrity | `sha512-2PRBTjDpws9Afi9ofcm1F/LvGmnccDOSJfDu+m7kMkdPqhhEFQgmboF1V6fYIUzPdg/3BQKC1Y+mdz4HCgvt9w==` |
+
+[npm](https://www.npmjs.com/package/dsh-trivium/v/1.0.0) · [结构化回执](reviews/NPM-RELEASE-1.0.0-2026-12-25.json)

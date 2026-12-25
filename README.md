@@ -8,13 +8,13 @@ In-process graph memory for DeepSeek Harness. One `.tdb` per workspace. No extra
 
 The kernel stays close to DSH: no extra process, no extra nav by default. Pin stable memory fragments with optional Chips whitelist inject loaded from Settings.
 
-> **Upgrading an existing library?** Stop all hosts, retain the complete library and follow the guide for the target plugin. [0.9.8 with TDB 0.9.5](docs/tdb-0.9.5-upgrade.en.md) · [0.9.7 with TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.en.md)
+> **Upgrading an existing library?** Stop all hosts, retain the complete library and follow the guide for the target plugin. [1.0.0 with TDB 0.9.5](docs/tdb-0.9.5-upgrade.en.md) · [0.9.7 with TDB 0.9.4](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-tdb-0.9.4-candidate.en.md)
 >
-> **Quick install for new workspaces**: `dsh plugin --profile web add dsh-trivium@0.9.8 --ignore-scripts` → restart **dsh web** → open a workspace (Settings shows **Trivium memory**; the **Chips** tab stays off until you turn it on). Details in [Installation](#installation).
+> **Quick install for new workspaces**: `dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts` → restart **dsh web** → open a workspace (Settings shows **Trivium memory**; the **Chips** tab stays off until you turn it on). Details in [Installation](#installation).
 
 [**English**](README.md) | [中文版](README.zh-CN.md)
 
-The published npm package is **0.9.8**. It uses TriviumDB 0.9.5, adds per-citation review and document transfer, checks numbers and negation during extraction, and protects local edits when Git JSONL changes. [Release notes, upgrade and rollback](https://github.com/QWQcool/dsh-trivium/blob/main/docs/release-0.9.8.en.md)
+The published npm package is **1.0.0**. It stays on stable TriviumDB 0.9.5, upgrades the panel UI with inline **+ New memory**, batch pending review, Git JSONL conflict recovery, `dsh-trivium/read` public export, and trims shipped CLIs and recall modes for a focused 1.0 baseline. [Release notes, upgrade and rollback](docs/release-1.0.0.en.md)
 
 ---
 
@@ -23,7 +23,7 @@ The published npm package is **0.9.8**. It uses TriviumDB 0.9.5, adds per-citati
 Install DeepSeek Harness and initialize the intended profile. Node must satisfy `^22.19.0 || >=24`. The published package pins `triviumdb@0.9.5`. Follow [Updating](#updating) for an existing library. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Host validation](docs/README.md)
 
 ```sh
-dsh plugin --profile web add dsh-trivium@0.9.8 --ignore-scripts
+dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts
 ```
 
 Restart **dsh web**. Memory lives in the current workspace:
@@ -65,11 +65,11 @@ Then restart `dsh web`.
 
 ## Updating
 
-Version 0.9.8 uses TDB 0.9.5. The upgrade guide covers direct format-15 opens, interrupted operations and rollback to 0.9.7 with TDB 0.9.4. [Upgrade and recovery commands](docs/tdb-0.9.5-upgrade.en.md)
+Version 1.0.0 uses TDB 0.9.5 (same format 15 as 0.9.8). The upgrade guide covers direct format-15 opens, interrupted operations and rollback to 0.9.7 with TDB 0.9.4. [Upgrade and recovery commands](docs/tdb-0.9.5-upgrade.en.md)
 
 1. Stop every host using the workspace, including the Desktop tray process. Save the complete `.dsh`, any `.dsh-trivium-upgrade` directory and the matching settings file together.
-2. Use the 0.9.8 CLI with the host’s settings. For example, run `npm exec --yes --package=dsh-trivium@0.9.8 -- dsh-trivium-upgrade status "D:/projects/Atlas"` for each workspace, substituting its path. Run `check` the same way. For format 15, run `prepare` when requested and verify the retained copy before replacing the plugin. Follow the migration guide for older formats. [Legacy migration](docs/kernel-upgrade.md#english)
-3. Replace the plugin directly in the original profile. Skip uninstall because the 0.8.9 uninstall hook may delete memory. For Web use `dsh plugin --profile web add dsh-trivium@0.9.8 --ignore-scripts`. For Desktop choose 0.9.8 in **Plugins** after preparation if available. For command-line replacement, keep Desktop closed and run `pnpm add dsh-trivium@0.9.8 --save-exact --ignore-scripts` with the bundled pnpm inside the actual Desktop profile (default `~/.dsh/profiles/desktop`). Restart and check the installed version and original library.
+2. Use the 1.0.0 CLI with the host’s settings. For example, run `npm exec --yes --package=dsh-trivium@1.0.0 -- dsh-trivium-upgrade status "D:/projects/Atlas"` for each workspace, substituting its path. Run `check` the same way. For format 15, run `prepare` when requested and verify the retained copy before replacing the plugin. Follow the migration guide for older formats. [Legacy migration](docs/kernel-upgrade.md#english)
+3. Replace the plugin directly in the original profile. Skip uninstall because the 0.8.9 uninstall hook may delete memory. For Web use `dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts`. For Desktop choose 1.0.0 in **Plugins** after preparation if available. For command-line replacement, keep Desktop closed and run `pnpm add dsh-trivium@1.0.0 --save-exact --ignore-scripts` with the bundled pnpm inside the actual Desktop profile (default `~/.dsh/profiles/desktop`). Restart and check the installed version and original library.
 
 ## Uninstall
 
@@ -434,8 +434,7 @@ Local source checkout: `npm ci`, then `node scripts/link-dsh.mjs`, then restart 
 See [Unreleased changes and rollback steps](docs/UNRELEASED.md) for development additions, improvements, removals, and data compatibility. Each published version has its own bilingual notes.
 
 - GitHub: https://github.com/QWQcool/dsh-trivium
-- Published package: `0.9.8` · [npm](https://www.npmjs.com/package/dsh-trivium/v/0.9.8) · [GitHub Release](https://github.com/QWQcool/dsh-trivium/releases/tag/v0.9.8)
-- Local release candidate: `1.0.0` ([Release notes](docs/release-1.0.0.en.md))
+- Published package: `1.0.0` · [npm](https://www.npmjs.com/package/dsh-trivium/v/1.0.0) · [Release notes](docs/release-1.0.0.en.md)
 - Tested for 0.9.8: official DSH `0.2.2-rc.5` on Windows, with an isolated Web profile and synthetic workspaces. [Acceptance record](docs/reviews/RC-0.9.8.md)
 - License: MIT (depends on [TriviumDB](https://github.com/YoKONCy/TriviumDB), Apache-2.0)
 

@@ -32,3 +32,17 @@ This release passed 132 offline regression cases, documentation link/version gat
 - **New workspaces**: Run `dsh plugin --profile web add dsh-trivium@1.0.0 --ignore-scripts` and restart the host.
 - **Existing workspaces**: Stop all hosts and workers, and retain a complete backup of `.dsh` and settings. When upgrading from `0.9.7` or earlier, run `status`, `check`, and `prepare` as documented in [TDB 0.9.5 upgrade and rollback](tdb-0.9.5-upgrade.en.md) before replacing in place (skip uninstall). Workspaces already on `0.9.8` (TDB 0.9.5) can replace in place after taking a backup.
 - **Rollback**: To revert from `1.0.0` to `0.9.8`, stop all hosts, restore the pre-upgrade `.dsh` and settings backup, and reinstall `dsh-trivium@0.9.8`. To roll back format 15 to `0.9.7` (TDB 0.9.4), follow `dsh-trivium-upgrade rollback`.
+
+## Publication receipt
+
+npm published `1.0.0` as `latest` at `2026-12-25T08:16:51.027Z`. Local tag `v1.0.0` points to the tested source commit `e54826f5eed8ac8898ed611cf62ef60e1ad234ce`.
+
+The tested archive and the npm download are byte-identical. The package contains 83 files and weighs 434,136 bytes. The bundled README reflects the candidate at packaging time; the repository tracks the published version.
+
+| Check | Value |
+|---|---|
+| SHA-256 | `dd949f20261938fa8bf83b608d8f36291d972823b05f21cb70624d8b24b64e1a` |
+| SHA-1 | `70d80a1107a80d35246af195269b2f99b9867f03` |
+| npm integrity | `sha512-2PRBTjDpws9Afi9ofcm1F/LvGmnccDOSJfDu+m7kMkdPqhhEFQgmboF1V6fYIUzPdg/3BQKC1Y+mdz4HCgvt9w==` |
+
+[npm](https://www.npmjs.com/package/dsh-trivium/v/1.0.0) · [Machine-readable receipt](reviews/NPM-RELEASE-1.0.0-2026-12-25.json)

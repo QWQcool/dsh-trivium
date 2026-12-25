@@ -1,13 +1,12 @@
 # 当前状态
 
-更新于 2026-12-10。这里记录已实现、已验证和尚未交付的边界。后续任务统一见 [ROADMAP](ROADMAP.md)。历史报告里的“当前/下一步”按原日期理解。
+更新于 2026-12-25。这里记录已实现、已验证和尚未交付的边界。后续任务统一见 [ROADMAP](ROADMAP.md)。历史报告里的“当前/下一步”按原日期理解。
 
 ## 发布包与源码
 
 | 范围 | 状态 |
 |---|---|
-| npm 发布包 | 正式版 `latest = 0.9.8`，运行内核 TDB 0.9.5，tag `v0.9.8`。 [发布回执](release-0.9.8.md#发布回执) · [English](release-0.9.8.en.md#publication-receipt) · [成品验收](reviews/RC-0.9.8.md) |
-| 本地发布候选 | `1.0.0`（固定 TDB 0.9.5；132/132 离线回归通过，1.0 UI 升级与 5 项瘦身减负完成）。 [中文说明](release-1.0.0.md) · [English](release-1.0.0.en.md) |
+| npm 发布包 | 正式版 `latest = 1.0.0`，运行内核 TDB 0.9.5，tag `v1.0.0`。 [发布回执](release-1.0.0.md#发布回执) · [English](release-1.0.0.en.md#publication-receipt) · [结构化回执](reviews/NPM-RELEASE-1.0.0-2026-12-25.json) |
 
 ## 当前能力与验证
 

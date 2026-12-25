@@ -1,6 +1,6 @@
 # dsh-trivium 产品与架构
 
-更新于 2026-12-25。已发布 npm `dsh-trivium@0.9.8` 与当前主线均使用 TDB 0.9.5（格式 15）。宿主与验证范围见 [CURRENT-STATE](docs/CURRENT-STATE.md)，开发中改动见 [UNRELEASED](docs/UNRELEASED.md)，后续路线见 [ROADMAP](docs/ROADMAP.md)。 [TDB 0.9.5 升级与回退](docs/tdb-0.9.5-upgrade.md)
+更新于 2026-12-25。已发布 npm `dsh-trivium@1.0.0` 与当前主线均使用 TDB 0.9.5（格式 15）。宿主与验证范围见 [CURRENT-STATE](docs/CURRENT-STATE.md)，开发中改动见 [UNRELEASED](docs/UNRELEASED.md)，后续路线见 [ROADMAP](docs/ROADMAP.md)。 [TDB 0.9.5 升级与回退](docs/tdb-0.9.5-upgrade.md)
 
 ## 产品定位
 

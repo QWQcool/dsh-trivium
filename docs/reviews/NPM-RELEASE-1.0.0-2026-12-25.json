@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "latest": "1.0.0",
+  "kernel": "0.9.5",
+  "npmPublishedAt": "2026-12-25T08:16:51.027Z",
+  "npmTarball": "https://registry.npmjs.org/dsh-trivium/-/dsh-trivium-1.0.0.tgz",
+  "bytes": 434136,
+  "entries": 83,
+  "sha1": "70d80a1107a80d35246af195269b2f99b9867f03",
+  "integrity": "sha512-2PRBTjDpws9Afi9ofcm1F/LvGmnccDOSJfDu+m7kMkdPqhhEFQgmboF1V6fYIUzPdg/3BQKC1Y+mdz4HCgvt9w==",
+  "sha256": "dd949f20261938fa8bf83b608d8f36291d972823b05f21cb70624d8b24b64e1a",
+  "tag": "v1.0.0",
+  "tagCommit": "e54826f5eed8ac8898ed611cf62ef60e1ad234ce",
+  "verifiedNpmTarballByteIdentical": true,
+  "offlineRegression": "132/132 passed",
+  "cleanConsumerCheck": "13/13 passed"
+}
